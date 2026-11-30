@@ -1,9 +1,9 @@
 # Stardew Alchemy
 
-A Stardew Valley SMAPI mod by afterian. Work in progress: the concept is still being decided.
+A Stardew Valley SMAPI mod by afterian, inspired by the Minecraft mod Witchery: transformations (starting with a werewolf), potions from a Witch's Cauldron, buffs, debuffs and pranks, unlocked through a mystery storyline. Work in progress.
 
 - [Handoff](docs/HANDOFF.md): status, decisions, next steps. **Start here.**
-- [Design plan](docs/design-plan.md): the design, once agreed.
+- [Design](https://claude.ai/artifact/KTb8iYQdr7MdkYjWpMeuyP) (living doc) and its [summary](docs/design-plan.md).
 - [Decisions](docs/decisions.md): confirmed choices and open questions.
 
 ## Layout

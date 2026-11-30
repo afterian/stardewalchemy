@@ -10,11 +10,12 @@ Date: 2026-11-30. Status: **scaffold only.** A hello-world SMAPI mod (`src/Stard
 
 ## Open items
 
-- [ ] **Concept:** what Alchemy is about. Ask the user, then write `docs/design-plan.md`.
+- [x] **Concept:** briefed 2026-11-30; draft plan in `docs/design-plan.md`.
+- [ ] **Plan review:** the user reviews the phases and open questions before work goes past the werewolf spike.
 - [ ] **First in-game load:** on a Steam Deck (or the PC), check SMAPI lists Stardew Alchemy.
 
 ## Next steps
 
-1. Agree the concept with the user and write the design plan.
+1. Get the user's answers on the plan; then Phase 1 (werewolf for a day).
 2. Put rules that don't need the game in `StardewAlchemy.Core`, with tests.
 3. Build the game side in `src/StardewAlchemy/`.
