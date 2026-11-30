@@ -23,7 +23,8 @@ public static class PreviewPage
             length = sim.LengthTicks,
             skippable = sim.Skippable,
             map = sim.Map == null ? null : new { width = sim.Map.Width, height = sim.Map.Height, grid = sim.Map.Rows, warps = sim.Map.Warps },
-            actors = sim.Actors.ToDictionary(kv => kv.Key, kv => kv.Value.Select(k => new { t = k.Tick, x = k.X, y = k.Y, f = k.Facing, fr = k.Frame, an = k.Anim, ms = k.AnimMs, v = k.Visible })),
+            actors = sim.Actors.ToDictionary(kv => kv.Key, kv => kv.Value.Select(k => new { t = k.Tick, x = k.X, y = k.Y, f = k.Facing, fr = k.Frame, an = k.Anim, ms = k.AnimMs, v = k.Visible, p = k.Pose })),
+            sprites = sim.Sprites.Select(sp => new { t = sp.Tick, e = sp.EndTick, n = sp.Sheet, x = sp.X, y = sp.Y, dx = sp.Dx, dy = sp.Dy, c = sp.Command }),
             beats = sim.Beats.Select(b => new { t = b.Tick, e = b.EndTick, k = b.Kind, a = b.Actor, x = b.Text, c = b.Command }),
             camera = sim.Camera.Select(c => new { t = c.Tick, x = c.X, y = c.Y }),
             commands = sim.Script.Commands.Select(c => new { i = c.Index, x = c.Text, t = sim.CommandTicks.TryGetValue(c.Index, out int ct) ? ct : -1 }),
@@ -109,7 +110,7 @@ const colorOf=n=>n==='farmer'?'#6a4fb3':palette[[...n].reduce((a,c)=>a+c.charCod
 const keyAt=(keys,t)=>{let i=0;while(i+1<keys.length&&keys[i+1].t<=t)i++;return i;};
 function actorAt(keys,t){const i=keyAt(keys,t),a=keys[i],b=keys[i+1];let x=a.x,y=a.y;
  if(b&&b.t>a.t&&(b.x!==a.x||b.y!==a.y)){const u=Math.min(1,Math.max(0,(t-a.t)/(b.t-a.t)));x=a.x+(b.x-a.x)*u;y=a.y+(b.y-a.y)*u;}
- let fr=a.fr;if(a.an&&a.an.length){fr=a.an[Math.floor((t-a.t)*1000/60/Math.max(1,a.ms))%a.an.length];}return{x,y,f:a.f,fr,v:a.v};}
+ let fr=a.fr;if(a.an&&a.an.length){fr=a.an[Math.floor((t-a.t)*1000/60/Math.max(1,a.ms))%a.an.length];}return{x,y,f:a.f,fr,v:a.v,p:a.p||''};}
 function camAt(t){const c=D.camera;let i=0;while(i+1<c.length&&c[i+1].t<=t)i++;const a=c[i],b=c[i+1];if(b&&b.t>a.t&&t<b.t){const u=(t-a.t)/(b.t-a.t);return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u};}return a;}
 const active=(t,k)=>D.beats.filter(b=>(!k||k.includes(b.k))&&b.t<=t&&t<Math.max(b.e,b.t+1));
 const sym={'?':'?','!':'!','...':'…','heart':'♥','happy':'☺','sad':'☹','angry':'✖','music':'♪','sleep':'z','x':'✕','blush':'✿'};
@@ -127,12 +128,17 @@ function draw(){const t=tick;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=css('--
   const px=a.x*T,py=a.y*T;let jump=0;for(const b of active(t,['jump']))if(b.a===n)jump=Math.sin(Math.PI*(t-b.t)/(b.e-b.t))*T*.5;
   ctx.fillStyle=colorOf(n);ctx.beginPath();ctx.roundRect(px+T*.1,py+T*.1-jump,T*.8,T*.8,T*.2);ctx.fill();
   ctx.fillStyle='#fff';const d=[[0,-1],[1,0],[0,1],[-1,0]][a.f]||[0,1];ctx.beginPath();ctx.arc(px+T*.5+d[0]*T*.25,py+T*.5+d[1]*T*.25-jump,T*.12,0,7);ctx.fill();
-  ctx.fillStyle=css('--ink');ctx.font=`600 ${Math.max(9,T*.36)}px system-ui`;ctx.textAlign='center';ctx.fillText(n+(a.fr>=0?' #'+a.fr:''),px+T*.5,py+T*1.3);ctx.textAlign='left';}
+  ctx.fillStyle=css('--ink');ctx.font=`600 ${Math.max(9,T*.36)}px system-ui`;ctx.textAlign='center';ctx.fillText(n+(a.p?' ['+a.p+']':a.fr>=0?' #'+a.fr:''),px+T*.5,py+T*1.3);ctx.textAlign='left';}
+ for(const sp of (D.sprites||[])){if(t<sp.t||t>=sp.e)continue;const u=t-sp.t,sx2=(sp.x+sp.dx*u)*T,sy2=(sp.y+sp.dy*u)*T;ctx.setLineDash([3,3]);ctx.strokeStyle=css('--warnc');ctx.lineWidth=1.5;ctx.strokeRect(sx2,sy2,T,T);ctx.setLineDash([]);ctx.fillStyle=css('--warnc');ctx.font=`${Math.max(8,T*.3)}px system-ui`;ctx.fillText(sp.n,sx2,sy2-2);}
  for(const b of active(t,['emote','above'])){const a=pos[b.a];if(!a)continue;const s=b.k==='emote'?(sym[b.x]||b.x):b.x;ctx.font=`600 ${Math.max(10,T*.5)}px system-ui`;
   const w=ctx.measureText(s).width+T*.4,bx=a.x*T+T*.5-w/2,by=a.y*T-T*.9;ctx.fillStyle='#fff';ctx.strokeStyle='#333';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(bx,by,w,T*.75,T*.2);ctx.fill();ctx.stroke();ctx.fillStyle='#222';ctx.textAlign='center';ctx.fillText(s,a.x*T+T*.5,by+T*.55);ctx.textAlign='left';}
  ctx.setTransform(1,0,0,1,0,0);let fade=0;for(const b of active(t,['fade'])){const u=(t-b.t)/Math.max(1,b.e-b.t);fade=b.x==='fade in'?1-u:u;}
  const lastFade=D.beats.filter(b=>b.k==='fade'&&b.e<=t).pop();if(!active(t,['fade']).length&&lastFade&&lastFade.x==='fade out')fade=1;
  if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade})`;ctx.fillRect(0,0,cv.width,cv.height);}
+ const label=(txt,y)=>{ctx.font=`600 ${Math.max(12,T*.6)}px system-ui`;ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(txt,cv.width/2,y);ctx.textAlign='left';};
+ for(const b of active(t,['overlay'])){ctx.fillStyle='rgba(60,40,90,.30)';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#fff';ctx.font=`${Math.max(10,T*.4)}px system-ui`;ctx.fillText('overlay: '+b.x,8,cv.height-8);}
+ for(const b of active(t,['card'])){ctx.fillStyle='rgba(10,8,16,.92)';ctx.fillRect(0,0,cv.width,cv.height);label('card: '+b.x,cv.height/2);}
+ for(const b of active(t,['title'])){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,cv.height*.08,cv.width,T*1.4);label(b.x,cv.height*.08+T);}
  for(const b of active(t,['flash'])){ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(0,0,cv.width,cv.height);}
  const say=active(t,['speak','message','question','answer']).pop();$('box').style.display=say?'block':'none';
  if(say){$('who').textContent=say.k==='answer'?'You choose':say.k==='message'?'':say.k==='question'?'Question':say.a;const shown=Math.floor((t-say.t));$('say').textContent=say.k==='answer'?say.x:say.x.slice(0,Math.max(0,shown));}

@@ -3,7 +3,7 @@ namespace StardewAlchemy.Core.Story.Cutscenes;
 /// <summary>
 /// A key moment of a cutscene to photograph and review against the script.
 /// <paramref name="At"/> says when: "start", "end", "cmd:12" (that command index), or text the command contains
-/// ("emote Werewolf 16"); text is matched in order, after the previous keyframe. The picture is taken once the command
+/// ("emote Werewolf 16"; "a|b" for either); text is matched in order, after the previous keyframe. The picture is taken once the command
 /// has started and <paramref name="DelayMs"/> have passed; for a line, once its box has typed out.
 /// <paramref name="Look"/> is what a reviewer should see ("the werewolf hunched at the fence, the farmer at the left").
 /// <paramref name="Checks"/> are checked by the game at that moment (see <see cref="KeyframeChecks"/>).
@@ -66,7 +66,7 @@ public static class Keyframes
             new Keyframe("arrive", "start", "The farmer at the farm entrance on the left; the werewolf hunched far right, gnawing.", new[] { "visible Werewolf" }),
             new Keyframe("farmer stops", "emote farmer 8", "The farmer has stopped mid-path with a ? over their head; the werewolf still hunched.", new[] { "at farmer 20 23", "at Werewolf 29 23" }, 300),
             new Keyframe("werewolf sees you", "emote Werewolf 16", "The werewolf startled, facing the farmer, ! over it.", new[] { "at Werewolf 29 23" }, 300),
-            new Keyframe("werewolf runs", "move Werewolf", "The werewolf running right toward town, the farmer watching.", null, 500),
+            new Keyframe("werewolf runs", "werewolf-lope|move Werewolf", "The werewolf running right toward town, the farmer watching.", null, 500),
             new Keyframe("what was that", "message", "Only the farmer on the path; the thought box reads ...What was THAT?", new[] { "line What was THAT" }),
         }),
         ["abigail-room"] = new(new[] { "outfit Abigail default", "place SeedShop" }, "Abigail's bedroom in Pierre's house, curtains drawn, dim. Abigail in her normal clothes (no hat)."),
@@ -94,7 +94,7 @@ public static class Keyframes
                     "start" => commands.FirstOrDefault(),
                     "end" => commands.LastOrDefault(c => c.Name == "end") ?? commands.LastOrDefault(),
                     _ when k.At.StartsWith("cmd:") && int.TryParse(k.At[4..], out int i) => commands.FirstOrDefault(c => c.Index == i),
-                    _ => commands.Skip(from).FirstOrDefault(c => c.Text.Contains(k.At, StringComparison.OrdinalIgnoreCase)),
+                    _ => commands.Skip(from).FirstOrDefault(c => k.At.Split('|').Any(a => c.Text.Contains(a.Trim(), StringComparison.OrdinalIgnoreCase))),
                 };
                 if (cmd == null)
                 {

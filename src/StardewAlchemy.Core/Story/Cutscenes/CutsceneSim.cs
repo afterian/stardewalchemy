@@ -3,7 +3,11 @@ using System.Text.RegularExpressions;
 namespace StardewAlchemy.Core.Story.Cutscenes;
 
 /// <summary>Where an actor is at a moment of the scene. Positions are in tiles (fractions while walking).</summary>
-public sealed record ActorKey(int Tick, double X, double Y, int Facing, int Frame, IReadOnlyList<int>? Anim, int AnimMs, bool Visible);
+public sealed record ActorKey(int Tick, double X, double Y, int Facing, int Frame, IReadOnlyList<int>? Anim, int AnimMs, bool Visible, string Pose = "");
+
+/// <summary>A temporary sprite (temporaryAnimatedSprite): its sheet, where it starts (tiles) and how far it moves a
+/// tick (tiles), from Tick to EndTick.</summary>
+public sealed record SpriteKey(int Tick, int EndTick, string Sheet, double X, double Y, double Dx, double Dy, int Command);
 
 /// <summary>Something that happens in the scene: a line, an emote, a sound, a fade, a flag set... from Tick to EndTick.</summary>
 public sealed record Beat(int Tick, int EndTick, string Kind, string Actor, string Text, int Command);
@@ -25,6 +29,7 @@ public sealed class SimResult
     public IReadOnlyDictionary<string, IReadOnlyList<ActorKey>> Actors { get; init; } = null!;
     public IReadOnlyList<Beat> Beats { get; init; } = null!;
     public IReadOnlyList<CameraKey> Camera { get; init; } = null!;
+    public IReadOnlyList<SpriteKey> Sprites { get; init; } = Array.Empty<SpriteKey>();
     public IReadOnlyList<SimIssue> Issues { get; init; } = null!;
 
     /// <summary>The scene's length in ticks (60 a second), reading each line at a comfortable pace.</summary>
@@ -95,9 +100,10 @@ public static class CutsceneSim
         public int Facing, Frame = -1, AnimMs, Speed = DefaultSpeed, BusyUntil;
         public List<int>? Anim;
         public bool Visible = true;
+        public string Pose = "";
         public readonly List<ActorKey> Keys = new();
 
-        public void Key(int tick) => Keys.Add(new ActorKey(tick, X, Y, Facing, Frame, Anim, AnimMs, Visible));
+        public void Key(int tick) => Keys.Add(new ActorKey(tick, X, Y, Facing, Frame, Anim, AnimMs, Visible, Pose));
     }
 
     /// <summary>Plays the script. <paramref name="answers"/> picks choices as Mod Master's PlayEvent does ("2", "~fur", "*").
@@ -121,6 +127,8 @@ public static class CutsceneSim
         }
         var beats = new List<Beat>();
         var camera = new List<CameraKey> { new(0, parsed.ViewportX, parsed.ViewportY) };
+        var sprites = new List<SpriteKey>();
+        Beat? overlayOn = null;
         var commandTicks = new Dictionary<int, int>();
         var answerQueue = new Queue<string>(SplitAnswers(answers));
         bool skippable = false, ended = false;
@@ -199,8 +207,60 @@ public static class CutsceneSim
                 issues.Add(new SimIssue("error", c.Index, $"unknown command \"{c.Name}\" (not a game command; a mod's own command must be listed as an extra command)"));
                 continue;
             }
-            switch (c.Name.ToLowerInvariant())
+            // A mod's own command (afterian.StardewAlchemy_card...) is handled by the part after the mod id.
+            string handler = GameCommands.Contains(c.Name) ? c.Name.ToLowerInvariant()
+                : "mod:" + (c.Name.Contains('_') ? c.Name[(c.Name.LastIndexOf('_') + 1)..] : c.Name).ToLowerInvariant();
+            switch (handler)
             {
+                case "mod:card":
+                {
+                    int ms = c.IntArg(2, 1000);
+                    beats.Add(new Beat(t, t + Ms(ms), "card", "", $"{SheetName(c.Arg(0))} #{c.Arg(1)}", c.Index));
+                    t += Ms(ms);
+                    break;
+                }
+                case "mod:pose":
+                    if (Find(c, c.Arg(0)) is { } pa)
+                    {
+                        pa.Pose = $"{SheetName(c.Arg(1))} #{c.Arg(2)}";
+                        pa.Key(t);
+                    }
+                    break;
+                case "mod:unpose":
+                    if (actors.TryGetValue(c.Arg(0), out var ua))
+                    {
+                        ua.Pose = "";
+                        ua.Key(t);
+                    }
+                    break;
+                case "mod:overlay":
+                    if (overlayOn != null)
+                        beats[beats.IndexOf(overlayOn)] = overlayOn with { EndTick = t };
+                    overlayOn = new Beat(t, int.MaxValue, "overlay", "", $"{c.Arg(0)} {SheetName(c.Arg(1))} at {c.Arg(3)}", c.Index);
+                    beats.Add(overlayOn);
+                    break;
+                case "mod:overlayoff":
+                    if (overlayOn != null)
+                        beats[beats.IndexOf(overlayOn)] = overlayOn with { EndTick = t };
+                    overlayOn = null;
+                    break;
+                case "mod:title":
+                    beats.Add(new Beat(t, t + Ms(3000), "title", "", "Episode " + c.Arg(0, "1"), c.Index));
+                    break;
+                case "temporaryanimatedsprite":
+                {
+                    // texture x y w h interval frames loops tileX tileY flicker flip sortTileY alphaFade scale scaleChange
+                    // rotation rotationChange, then flags such as "motion dx dy" or "hold_last_frame".
+                    int interval = c.IntArg(5, 100), frames = Math.Max(1, c.IntArg(6, 1)), loops = Math.Max(0, c.IntArg(7, 0));
+                    double dx = 0, dy = 0;
+                    int m = c.Args.ToList().FindIndex(a => a.Equals("motion", StringComparison.OrdinalIgnoreCase));
+                    if (m >= 0 && m + 2 < c.Args.Count && double.TryParse(c.Arg(m + 1), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out dx)
+                        && double.TryParse(c.Arg(m + 2), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out dy)) { }
+                    bool hold = c.Args.Any(a => a.Equals("hold_last_frame", StringComparison.OrdinalIgnoreCase));
+                    int life = Ms(interval * frames * (loops + 1));
+                    sprites.Add(new SpriteKey(t, hold ? int.MaxValue : t + life, SheetName(c.Arg(0)), c.IntArg(8), c.IntArg(9), dx / TilePixels, dy / TilePixels, c.Index));
+                    break;
+                }
                 case "move":
                 {
                     bool cont = c.Args.Count % 4 == 1 && c.BoolArg(c.Args.Count - 1);
@@ -332,6 +392,12 @@ public static class CutsceneSim
                         w.Key(t);
                         w.X = c.IntArg(1);
                         w.Y = c.IntArg(2);
+                        // Warping far off the map (-100 -100) is how a scene takes an actor away.
+                        if (w.X < -10 || w.Y < -10)
+                        {
+                            w.Visible = false;
+                            beats.Add(new Beat(t, t, "note", w.Name, w.Name + " leaves (warped off the map)", c.Index));
+                        }
                         w.Key(t);
                     }
                     break;
@@ -427,6 +493,9 @@ public static class CutsceneSim
                     beats.Add(new Beat(t, t, "note", "", "now in " + c.Arg(0), c.Index));
                     issues.Add(new SimIssue("note", c.Index, $"changeLocation {c.Arg(0)}: the preview keeps the first map"));
                     break;
+                case var mod when mod.StartsWith("mod:"):
+                    issues.Add(new SimIssue("note", c.Index, $"{c.Name} (the mod's own command) isn't drawn in the preview"));
+                    break;
                 default:
                     if (ProgressCommands.Contains(c.Name))
                         beats.Add(new Beat(t, t, "flag", "", c.Text, c.Index));
@@ -452,6 +521,7 @@ public static class CutsceneSim
             Actors = actors.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<ActorKey>)kv.Value.Keys.OrderBy(k => k.Tick).ToList()),
             Beats = beats.OrderBy(b => b.Tick).ToList(),
             Camera = camera,
+            Sprites = sprites.Select(sp => sp.EndTick == int.MaxValue ? sp with { EndTick = Math.Max(sp.Tick + 1, t) } : sp).ToList(),
             Issues = issues,
             LengthTicks = length,
             CommandTicks = commandTicks,
@@ -487,6 +557,9 @@ public static class CutsceneSim
         }
         return sb.ToString();
     }
+
+    /// <summary>A sheet's short name from its asset path (Mods\afterian.StardewAlchemy\werewolf-lope is werewolf-lope).</summary>
+    public static string SheetName(string asset) => asset.Replace((char)92, '/').Split('/').Last();
 
     public static int Ms(int ms) => (int)Math.Round(ms * 60 / 1000.0);
 

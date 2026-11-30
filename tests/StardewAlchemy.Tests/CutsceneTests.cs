@@ -186,7 +186,11 @@ public class CutsceneCatalogTests
         Assert.True(sim.Skippable);
         var farmer = sim.Actors["farmer"];
         Assert.Equal(IntroScene.FarmerStopX, farmer.Last().X);
-        Assert.True(sim.Actors[IntroScene.Actor].Last().X >= IntroScene.ExitX, "the werewolf runs off to town");
+        // It runs off to town: walking there (move), or posed, warped to the town edge and then away while a lope sprite runs.
+        var wolf = sim.Actors[IntroScene.Actor];
+        bool walked = wolf.Last().X >= IntroScene.ExitX;
+        bool warpedAway = wolf.Any(k => k.Visible && k.X >= IntroScene.ExitX - 1) && !wolf.Last().Visible;
+        Assert.True(walked || warpedAway, "the werewolf runs off to town");
         var emotes = sim.Beats.Where(b => b.Kind == "emote").Select(b => $"{b.Actor} {b.Text}").ToList();
         Assert.Equal(new[] { "farmer ?", "Werewolf !", "farmer !" }, emotes);
         Assert.Equal("...What was THAT?", sim.Beats.Single(b => b.Kind == "message").Text);
@@ -232,6 +236,7 @@ public class KeyframeTests
         Assert.Equal(new[] { "arrive", "farmer stops", "werewolf sees you", "werewolf runs", "what was that" }, plan.Select(k => k.Name));
         Assert.Equal(3, plan[0].Command);
         Assert.StartsWith("emote Werewolf 16", plan[2].CommandText);
+        Assert.True(plan[3].CommandText.Contains("werewolf-lope") || plan[3].CommandText.StartsWith("move Werewolf"), plan[3].CommandText);
         Assert.Equal("...What was THAT?", plan[4].Line);
     }
 
@@ -266,5 +271,48 @@ public class CutsceneCameraTests
         var sim = CutsceneSim.Run("none/10 10/farmer 10 10 2/viewport -1000 -1000/end");
         Assert.DoesNotContain(sim.Camera, c => c.X < 0);
         Assert.Contains(sim.Beats, b => b.Text.Contains("looks away"));
+    }
+}
+
+public class ModCommandTests
+{
+    private const string Mod = "afterian.StardewAlchemy_";
+    // An asset path as scripts write it (backslashes; a slash would end the command).
+    private static readonly string Dir = "Mods" + (char)92 + "x" + (char)92;
+    private static readonly string[] Extra = { Mod + "card", Mod + "pose", Mod + "unpose", Mod + "overlay", Mod + "overlayOff", Mod + "title" };
+
+    [Fact]
+    public void TheModsCommandsArePreviewed()
+    {
+        string script = "none/10 10/farmer 10 10 2 Abigail 12 10 3/"
+            + Mod + "title 1/"
+            + Mod + "card " + Dir + "story-cards 2 1000/"
+            + Mod + "pose Abigail " + Dir + "abigail-poses 3 0 16 32/pause 500/" + Mod + "unpose Abigail/"
+            + Mod + "overlay fog " + Dir + "fog 0 0.4/pause 500/" + Mod + "overlayOff/end";
+        var sim = CutsceneSim.Run(script, extraCommands: Extra);
+        Assert.Empty(sim.Errors);
+        Assert.Contains(sim.Beats, b => b.Kind == "title" && b.Text == "Episode 1");
+        var card = sim.Beats.Single(b => b.Kind == "card");
+        Assert.Equal("story-cards #2", card.Text);
+        Assert.Equal(CutsceneSim.Ms(1000), card.EndTick - card.Tick);
+        Assert.Contains(sim.Actors["Abigail"], k => k.Pose == "abigail-poses #3");
+        Assert.Equal("", sim.Actors["Abigail"].Last().Pose);
+        var fog = sim.Beats.Single(b => b.Kind == "overlay");
+        Assert.True(fog.EndTick > fog.Tick && fog.EndTick < sim.LengthTicks + 1);
+    }
+
+    [Fact]
+    public void TemporarySpritesMoveAndWarpingAwayHides()
+    {
+        string script = "none/10 10/farmer 10 10 2/addTemporaryActor Wolf 32 32 12 10 1 false Character Wolf/"
+            + "temporaryAnimatedSprite " + Dir + "werewolf-lope 0 32 48 32 90 6 4 11 9 false false 10 0 1 0 0 0 motion 8 0/"
+            + "pause 1000/warp Wolf -100 -100/end";
+        var sim = CutsceneSim.Run(script);
+        Assert.Empty(sim.Errors);
+        var lope = sim.Sprites.Single();
+        Assert.Equal("werewolf-lope", lope.Sheet);
+        Assert.Equal(8.0 / CutsceneSim.TilePixels, lope.Dx);
+        Assert.Equal(CutsceneSim.Ms(90 * 6 * 5), lope.EndTick - lope.Tick);
+        Assert.False(sim.Actors["Wolf"].Last().Visible);
     }
 }
