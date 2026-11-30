@@ -54,9 +54,9 @@ public class FormRulesTests
 public class WerewolfSheetTests
 {
     [Theory]
-    [InlineData(0, 0)]
+    [InlineData(2, 0)]
     [InlineData(1, 32)]
-    [InlineData(2, 64)]
+    [InlineData(0, 64)]
     [InlineData(3, 96)]
     public void RowFollowsFacing(int facing, int y) => Assert.Equal(y, WerewolfSheet.Source(facing, false, 0).Y);
 
@@ -71,7 +71,7 @@ public class WerewolfSheetTests
     }
 
     [Fact]
-    public void UnknownFacingFacesDown() => Assert.Equal(64, WerewolfSheet.Source(7, false, 0).Y);
+    public void UnknownFacingFacesDown() => Assert.Equal(0, WerewolfSheet.Source(7, false, 0).Y);
 
     [Fact]
     public void ExportMatchesLayout()

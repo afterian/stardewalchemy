@@ -2,7 +2,7 @@
 
 Date: 2026-11-30. Status: **Phase 1 (werewolf for a day) built, waiting for its first in-game run.** `alchemy_wolf` / `alchemy_human` / `alchemy_potion` console commands, the Moonlit Draught test potion, werewolf drawing (Harmony prefix on `Farmer.draw`), speed buff, tools blocked (`Game1.pressUseToolButton` prefix), back to human at day end. Play tests `alchemy:wolf-transform`, `alchemy:wolf-render`, `alchemy:wolf-new-day` through Mod Master's test API (`alchemy_test` in the SMAPI console).
 
-Art: `artwork/source/draw_werewolf.py` draws `werewolf.png` (layout in `WerewolfSheet.cs`) and `moonlit-draught.png`; preview in `artwork/review/`. First pass, not yet seen in game.
+Art: `artwork/source/draw_werewolf.py` draws `werewolf.png` (layout in `WerewolfSheet.cs`) and `moonlit-draught.png`; preview in `artwork/review/`. Claude's stand-ins, only to prove the code: the art team draws the real art from `docs/art-asset-list.md` (user, 2026-11-30). Hold Phase 2 until the user says so.
 
 ## Read these, in order
 

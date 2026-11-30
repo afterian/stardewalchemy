@@ -7,7 +7,7 @@ Needs Python 3 and Pillow. Writes:
   artwork/review/werewolf-preview.png  the sheet at 6x on a grass colour, for review
 
 Sheet layout (must match WerewolfSheet in src/StardewAlchemy.Core/Forms/WerewolfSheet.cs):
-  rows    = facing direction as the game numbers it: 0 up (back view), 1 right, 2 down (front view), 3 left
+  rows    = down (front view), right, up (back view), left
   columns = 0 standing, 1-4 walk cycle
   the feet sit on the bottom row of each cell, centred on x = 16
 Each body part is drawn on its own layer, shaded and outlined, then stacked, so arms and
@@ -288,9 +288,9 @@ def sheet():
     out = Image.new("RGBA", (CELL * COLS, CELL * ROWS))
     for col in range(COLS):
         frames = {
-            0: front_frame(col, back=True),
+            0: front_frame(col),
             1: side_frame(col),
-            2: front_frame(col),
+            2: front_frame(col, back=True),
         }
         frames[3] = frames[1].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         for row in range(ROWS):
