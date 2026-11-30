@@ -55,3 +55,21 @@ All 74 checks pass. Pictures: `%LOCALAPPDATA%\StardewAlchemy\keyframes\<scene>\`
 | 1.5 Stakeout | Night now: dark, with a lantern glow by the silo. The werewolf comes out of the trees on the left, closes in toward the ranch, and is gone after "It's gone." Abigail runs after it. | No hen is carried off (needs a prop or actor). They stand rather than crouch behind the coop (art pose). |
 
 Kit: the picture for a question used to be named after Abigail's reply; it is now named "question: <choices>".
+
+# Episodes 1-3 with the batch 6b art, 2026-11-30 21:40
+
+8 scenes, 103 pictures. The only failed checks were "outfit Abigail default" on her own pose sheets, which now count
+as her outfit (e40d852).
+
+| Scene | Looks right | Off |
+| --- | --- | --- |
+| P.1 Bus stop | All five beats. | Nothing new. |
+| 1.1 Abigail's room | Her bedroom, the pinned wall map, the books and the desk-lamp glow; she poses with the notebook. | Nothing. |
+| 1.5 Stakeout | Night, the lantern by the silo, Abigail crouched (pose), the werewolf from the trees, then gone. | Still no hen carried off. |
+| 2.x Wizard (lore) | Dim purple tower, the Wizard by the cauldron, the farmer facing him; the question shows its choices. | Nothing. |
+| 3.x Wizard (warden) | Same staging, with the Wizard stepping left at "The thing in the forest". | Nothing. |
+| 2.x Lake | Night at the mountain lake; Sam, Abigail and Sebastian all in place, with lines and portraits right. | First 7 pictures are whole-window (kit: Sam waiting at -99, -99 pulled the close-up off the map; fixed in cffdb89). One long line ("He's crouching... One, two...") was caught mid-typing (kit wait raised to 6 s). |
+| 2.x Empty tent | Abigail and the farmer at Linus's tent. | **The campfire is burning** while Abigail says "His fire's cold". The torn tent flap (row 129), cold fire prop (row 130), claw marks on the tree (row 97) and blanket on the bush (row 131) are missing. "Look at the tree": no tree with marks is in the frame. Rain in the run is the save's weather, since the scene doesn't set any. |
+| 3.x Linus returns | Linus, Abigail and the farmer on the path by the tent; the lines and the question are right. | Linus's bitten arm doesn't show (art?). Raining (the save's weather) again. |
+
+Retake after the tent staging: `alchemy:keyframes-empty-tent,alchemy:keyframes-lake,alchemy:keyframes-stakeout`.
