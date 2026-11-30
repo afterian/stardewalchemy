@@ -8,19 +8,9 @@ The werewolf sheet and potion icon in `artwork/exports/` right now were drawn by
 
 A witchcraft mod for Stardew Valley, inspired by the Minecraft mod Witchery in its ideas only. You brew potions in a **Witch's Cauldron** that you can **transform** with, starting with turning into a **werewolf for a day**. Other brews give buffs and debuffs, or play harmless **pranks** on villagers and other players. The cauldron grows stronger from the **witchy decorations** you craft and place around it, so players end up building a cozy witch's room. Everything is unlocked by solving a **werewolf mystery** in town, told through letters, diary pages and cutscenes.
 
-## What we need from you first: the style
+## How to read this list
 
-1. **Style guide:** palette, outline and shading rules, and how brews and magic glow.
-2. **Werewolf concept:** an upright wolf-person, about a head taller than the farmer, that still reads as "you". Front, side and back. Ripped trousers are our suggestion; it's yours to change.
-3. **Cauldron concept:** the cauldron on its fire, plus three or four decoration pieces around it, so we can judge the witch's room at game scale.
-4. **An in-game mock-up** of the werewolf standing next to a farmer and a door, and of a decorated cauldron corner next to vanilla furniture.
-
-## Direction from the owner
-
-- It should feel like Stardew: warm, cozy, a bit spooky and funny. Witchy, never gory.
-- **The werewolf is the showpiece** and must be fun to walk around as.
-- **The witch's room is the second showpiece.** Decorations should look good together and make people want to fill a room with them.
-- Original art only: don't copy or trace Witchery or vanilla Stardew sprites.
+The art team owns the look of everything. Each row says only what the code needs: the file name, the cell size, the frames and facings, and what the asset is for in the game. Anything about appearance is yours to decide. Original art only: don't copy Witchery or vanilla Stardew sprites.
 
 ## Technical rules (fixed by the game and our code)
 
@@ -40,26 +30,47 @@ A witchcraft mod for Stardew Valley, inspired by the Minecraft mod Witchery in i
 - **Sheets:** frames left to right in the order listed. Where there are facings, one row per facing, top to bottom: **down, right, up, left**. Every frame in a sheet is the same size and lines up on the same feet/base point.
 - "Tintable" means draw it in white and greys; the game colours it (brew colours).
 - File names lower case with dashes, exactly as listed. Finished files go in `artwork/exports/`, editable originals in `artwork/source/`.
-- If you need a bigger cell for the werewolf (say 32 x 48 for a taller one), tell us: it's one number in the code.
+- If a set needs a bigger cell than listed (a taller werewolf, a longer leap), tell us: it's one number in the code.
+- Speeds in the werewolf rows are how fast the code plays a set; tell us if your animation needs other timing.
 
 ## Asset list
 
 Batches follow the build order. Batch 1 is needed first; batch 2 is small. Batches 5 and later may change as the design firms up.
 
-### Batch 1: Werewolf for a day (Phase 1, needed first)
+### Batch 1: Werewolf form (needed first)
 
-| # | File | Size | Frames | What it is |
-| --- | --- | --- | --- | --- |
-| 1 | `werewolf.png` | 32x32 | 5 across (stand, walk 1-4) x 4 facings | **In use now.** Standing pose and a 4-frame walk cycle. The game plays the walk at about 8 frames a second, faster than the farmer's |
-| 2 | `werewolf-idle.png` | 32x32 | 4 across x 4 facings | Standing still: breathing, ear twitch, tail sway. Loops |
-| 3 | `werewolf-howl.png` | 32x32 | 6, facing down | Head back, howl, settle. Plays once when you change, and later as an emote |
-| 4 | `werewolf-sniff.png` | 32x32 | 4 across x 4 facings | Nose down, sniffing. Later used for digging up buried clues |
-| 5 | `werewolf-hurt.png` | 32x32 | 1 x 4 facings | Flinch when hit |
-| 6 | `werewolf-faint.png` | 32x32 | 3, facing down | Slumps and lies down: passing out at 2 AM or at zero health |
-| 7 | `transform-burst.png` | 48x48 | 8 | A swirl of silver mist and fur tufts that hides the farmer while they change (and back). Drawn over the player, centred on their feet. Must work for any farmer look, so it fully covers a 16 x 32 farmer at its peak (frames 3-5) |
-| 8 | `moonlit-draught.png` | 16x16 | 1 | **In use now.** The test potion that turns you into a werewolf. Later replaced by the Werewolf Draught (row 36) |
-| 9 | `buff-werewolf.png` | 16x16 | 1 | Buff bar icon while you're a werewolf: a paw or a wolf head |
-| 10 | `werewolf-portrait.png` | 16x32 | 1 | The werewolf as the inventory menu shows the player (the menu's farmer picture) |
+What each set is used for and when it plays is in [werewolf-design.md](werewolf-design.md). All werewolf body sheets: one row per facing (down, right, up, left) unless it says "down only"; feet on the bottom row, body centred (x = 16 in 32-wide cells, x = 24 in 48-wide cells), the same registration in every sheet so the code can switch sets mid-move.
+
+| # | File | Size | Frames | Speed | Used for |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `werewolf.png` | 32x32 | 5 across (stand, walk 1-4) x 4 facings | walk 130 ms | **In use now (stand-in).** Standing and walking |
+| 2 | `werewolf-idle.png` | 32x32 | 4 x 4 facings, loops | 250 ms | Standing still |
+| 3 | `werewolf-howl.png` | 32x32 | 6 x 4 facings, holds frame 4 | 120 ms, hold 600 ms | Howl ability; end of changing into a werewolf |
+| 4 | `werewolf-sniff.png` | 32x32 | 4 x 4 facings, loops | 160 ms | Sniff ability |
+| 5 | `werewolf-hurt.png` | 32x32 | 2 x 4 facings | 100 ms | Hit by a monster |
+| 6 | `werewolf-faint.png` | 32x32 | 3, down only, holds the last | 150 ms | Passing out at 2 AM or at zero health |
+| 7 | `transform-burst.png` | 48x48 | 8 | 80 ms | Effect drawn over the player, centred on the feet, while they change either way. Frames 3-5 must fully hide a 16 x 32 farmer and the 32 x 32 werewolf (the swap happens behind it) |
+| 8 | `moonlit-draught.png` | 16x16 | 1 | - | **In use now (stand-in).** Test potion item. Later replaced by row 36 |
+| 9 | `buff-werewolf.png` | 16x16 | 1 | - | Buff bar icon while in werewolf form |
+| 10 | `werewolf-portrait.png` | 16x32 | 1 | - | The player picture in the inventory menu while in werewolf form |
+| 60 | `werewolf-lope.png` | 48x32 | 6 x 4 facings, loops | 90 ms | Lope (fast run after 1.5 s in a straight line) |
+| 61 | `werewolf-swipe.png` | 48x48 | 8 across (4 first hit, 4 second hit) x 4 facings | 60 ms | Claw swipe: the hit lands on frames 3 and 7. Reach covers the tile in front of the feet |
+| 62 | `swipe-slash.png` | 32x32 | 4 x 4 facings | 60 ms | Hit effect drawn on the tile in front |
+| 63 | `werewolf-pounce.png` | 48x48 | 7 across (charge 2, leap 3, land 2) x 4 facings | 80 ms; charge holds frame 2 | Pounce. The code moves the player along the leap; draw the leap in place |
+| 64 | `pounce-land.png` | 32x16 | 5 | 70 ms | Effect where a pounce lands |
+| 65 | `werewolf-dig.png` | 32x32 | 6 x 4 facings, loops twice | 80 ms | Dig ability |
+| 66 | `dig-dirt.png` | 16x16 | 6 | 70 ms | Effect on the dug tile |
+| 67 | `sniff-marker.png` | 16x16 | 8, loops | 100 ms | Marker over each thing Sniff finds |
+| 68 | `werewolf-eat.png` | 32x32 | 6, down only | 100 ms | Eating or drinking |
+| 69 | `werewolf-hold-up.png` | 32x32 | 2, down only, holds | - | Holding a picked-up item for the "you got" moment; the item is drawn at the frame map's paw point |
+| 70 | `werewolf-sit.png` | 32x32 | 1 x 4 facings | - | Sitting on chairs and benches |
+| 71 | `werewolf-sleep.png` | 32x32 | 2, down only, loops | 600 ms | In bed; asleep after passing out |
+| 72 | `werewolf-swim.png` | 32x32 | 4 x 4 facings, loops | 150 ms | P2: in the bath house pool |
+| 73 | `werewolf-fidget.png` | 32x32 | 3 rows, down only: fidget A 6, fidget B 5, fidget C 4 | 120 ms | P2: random idle fidgets after 8 s still |
+| 74 | `werewolf-shake.png` | 32x32 | 5, down only | 80 ms | Right after changing into a werewolf, before the howl |
+| 75 | `howl-effect.png` | 48x48 | 6 | 100 ms | Effect around the player while howling (shows the stun area, 5 tiles) |
+| 76 | `night-eyes.png` | 8x8 | 2, loops | 400 ms | Glow drawn at the frame map's eye point at night and in the Mines |
+| 77 | `werewolf-frame-layout.json` | - | - | - | For every frame of every werewolf body sheet: `head` (hat point), `eyes` (glow point) and `paw` (held item point), in cell pixels. Same shape as Stardew Meow's `jon-snow-frame-layout.json` |
 
 ### Batch 2: Story framework test (Phase 2)
 
@@ -160,5 +171,5 @@ The real storyline. Who gives the quest is still open (the Wizard, a new charact
 
 | # | File | Size | Frames | What it is |
 | --- | --- | --- | --- | --- |
-| 57 | `mod-icon.png` | 64x64 | 1 | Wolf head over a bubbling cauldron |
-| 58 | `nexus-banner.png` | 480x120 | 1 | Night scene: a werewolf farmer outside a glowing witch's cottage, with the title |
+| 57 | `mod-icon.png` | 64x64 | 1 | Mod icon (Nexus, mod managers) |
+| 58 | `nexus-banner.png` | 480x120 | 1 | Nexus page banner with the title |
