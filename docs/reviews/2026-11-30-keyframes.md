@@ -43,3 +43,15 @@ Scene-wide: daylight blue morning light, with no dusk tint (the direction's "if 
 
 `alchemy:keyframes-bus-stop,alchemy:keyframes-abigail-room,alchemy:keyframes-stakeout` (launched run) after the
 stakeout light and werewolf exit are fixed.
+
+# Retake, 2026-11-30 21:00 (close-ups at Steam Deck framing, lines on screen)
+
+All 74 checks pass. Pictures: `%LOCALAPPDATA%\StardewAlchemy\keyframes\<scene>\` (close-up plus `-whole`).
+
+| Scene | Fixed | Still open |
+| --- | --- | --- |
+| P.1 Bus stop | The first picture is no longer black. The werewolf is hunched at the fence, startles with !, and runs off right; the thought box reads "...What was THAT?". | Runs upright (art). Its run ends on a blocked tile (45, 23) at the town edge (the preview warns; harmless, it's off screen). No dusk tint (not built). |
+| 1.1 Abigail's room | Her real bedroom (top left). The farmer is in the doorway facing in, and Abigail at the desk with her back to the door. Normal outfit and portrait. The choice box shows the three answers. | The dimming is hard to see in the whole-house view; the close-ups look normally lit. The wall map, desk lamp and props aren't in yet (art rows 105-107). |
+| 1.5 Stakeout | Night now: dark, with a lantern glow by the silo. The werewolf comes out of the trees on the left, closes in toward the ranch, and is gone after "It's gone." Abigail runs after it. | No hen is carried off (needs a prop or actor). They stand rather than crouch behind the coop (art pose). |
+
+Kit: the picture for a question used to be named after Abigail's reply; it is now named "question: <choices>".

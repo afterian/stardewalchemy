@@ -118,7 +118,11 @@ public static class Keyframes
             if (picks.Any(p => p.Command == b.Command && p.What != "start" && b.Kind is "speak" or "message" or "question"))
                 continue; // one picture for a line's first page (and one per answer branch line)
             var cmd = commands.FirstOrDefault(c => c.Index == b.Command);
-            picks.Add((b.Command, cmd?.Text ?? "", $"{b.Kind} {(b.Actor.Length > 0 ? b.Actor + " " : "")}{Short(b.Text)}", b.Tick));
+            // A question's branch lines share its command, and the game shows the choices then: name it for that.
+            string what = cmd?.Name is "quickQuestion" or "question"
+                ? "question: " + Short(string.Join(" / ", CutsceneSim.Unescape(cmd.Text[cmd.Name.Length..]).Split("(break)")[0].Split('#').Skip(1)))
+                : $"{b.Kind} {(b.Actor.Length > 0 ? b.Actor + " " : "")}{Short(b.Text)}";
+            picks.Add((b.Command, cmd?.Text ?? "", what, b.Tick));
         }
         var end = commands.LastOrDefault(c => c.Name == "end");
         if (end != null)
