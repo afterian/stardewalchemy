@@ -320,6 +320,31 @@ def potion():
     return im
 
 
+def crouch(frame, drop, lean):
+    """Hunch a standing frame: everything above the hips sinks and leans forward; the legs stay put."""
+    out = Image.new("RGBA", (CELL, CELL))
+    out.alpha_composite(frame.crop((0, 21, CELL, CELL)), (0, 21))
+    top = frame.crop((0, 0, CELL, 21 + drop))
+    out.alpha_composite(top, (lean, drop))
+    return out
+
+
+def actor_sheet(walk):
+    """The cutscene actor (an NPC sheet): 4 walk frames x rows down, right, up, left, then a row of poses:
+    16-17 hunched over facing right (gnawing loop), 18 startled looking back left, 19 crouched facing left."""
+    out = Image.new("RGBA", (CELL * 4, CELL * 5))
+    for row in range(4):
+        for col in range(4):
+            out.alpha_composite(walk.crop(((col + 1) * CELL, row * CELL, (col + 2) * CELL, (row + 1) * CELL)), (col * CELL, row * CELL))
+    right = walk.crop((0, CELL, CELL, 2 * CELL))
+    left = walk.crop((0, 3 * CELL, CELL, 4 * CELL))
+    out.alpha_composite(crouch(right, 4, 2), (0, 4 * CELL))
+    out.alpha_composite(crouch(right, 5, 3), (CELL, 4 * CELL))
+    out.alpha_composite(crouch(left, 2, -1), (2 * CELL, 4 * CELL))
+    out.alpha_composite(crouch(left, 4, -2), (3 * CELL, 4 * CELL))
+    return out
+
+
 def save(im, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     Image.frombytes("RGBA", im.size, im.tobytes()).save(path)
@@ -329,6 +354,11 @@ def main():
     s = sheet()
     save(s, ROOT / "artwork/exports/werewolf.png")
     save(potion(), ROOT / "artwork/exports/moonlit-draught.png")
+    actor = actor_sheet(s)
+    save(actor, ROOT / "artwork/exports/werewolf-actor.png")
+    view = Image.new("RGBA", actor.size, (118, 164, 84, 255))
+    view.alpha_composite(actor)
+    save(view.resize((actor.width * 6, actor.height * 6), Image.Resampling.NEAREST), ROOT / "artwork/review/werewolf-actor-preview.png")
     preview = Image.new("RGBA", s.size, (118, 164, 84, 255))
     preview.alpha_composite(s)
     save(preview.resize((s.width * 6, s.height * 6), Image.Resampling.NEAREST), ROOT / "artwork/review/werewolf-preview.png")

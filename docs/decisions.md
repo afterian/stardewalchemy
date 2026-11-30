@@ -14,6 +14,7 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
 - Cauldron power (user, 2026-11-30): no separate altar. The cauldron gets power from crafted witchy pieces placed around it; stronger brews need more power, so players build up a decorated witch's room. This is the cauldron's own progression beside the storyline.
 - Werewolf for Phase 1 (read from "pretty good", the recommendations): upright wolf-person, 32x32 cells (sprite: see Art below). Faster (+2 speed), no tools or weapons, doors/chests/menus work. Human during cutscenes, festivals, riding, swimming and sitting for now.
 - Art (user, 2026-11-30): the art team designs and draws the art from `docs/art-asset-list.md`; the werewolf sheet and potion Claude drew are stand-ins. Slow down: no storyline work until the user says so.
+- Story test (user, 2026-11-30): the first time you walk from the farm to the bus stop, the game takes control; a werewolf hunched over on the path sees you and runs off right. Next morning, a letter from Abigail: "I know you saw it too. Come see me." Stand-in werewolf art is fine for this test. Built in 0.2.0; "go see Abigail" is not built yet.
 - Sheet convention: facings top to bottom down, right, up, left (same as Thaumaturge).
 - Order (user brief): first prove the werewolf transformation, then the storyline framework, then the rest. Nothing past the werewolf spike until the user reviews the plan.
 

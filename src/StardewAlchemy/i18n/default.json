@@ -7,5 +7,7 @@
   "wolf.buff": "Werewolf",
   "wolf.buff.description": "Fast on your feet. Paws can't hold tools.",
   "potion.name": "Moonlit Draught",
-  "potion.description": "A silvery test brew. Drink it to become a werewolf until morning."
+  "potion.description": "A silvery test brew. Drink it to become a werewolf until morning.",
+  "story.intro.thought": "...What was THAT?",
+  "story.abigail-letter": "@,^^I know you saw it too. By the bus stop.^^Come see me. Don't tell anyone else, okay?^^   -Abigail[#]I Know You Saw It"
 }

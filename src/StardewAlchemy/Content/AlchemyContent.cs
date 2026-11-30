@@ -1,4 +1,5 @@
 using StardewAlchemy.Core;
+using StardewAlchemy.Core.Story;
 using StardewAlchemy.Forms;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
@@ -25,6 +26,10 @@ internal sealed class AlchemyContent
             e.LoadFromModFile<Microsoft.Xna.Framework.Graphics.Texture2D>("assets/sprites/werewolf.png", AssetLoadPriority.Exclusive);
         else if (e.NameWithoutLocale.IsEquivalentTo(PotionTexture))
             e.LoadFromModFile<Microsoft.Xna.Framework.Graphics.Texture2D>("assets/sprites/moonlit-draught.png", AssetLoadPriority.Exclusive);
+        else if (e.NameWithoutLocale.IsEquivalentTo("Characters/" + IntroScene.ActorSprite))
+            e.LoadFromModFile<Microsoft.Xna.Framework.Graphics.Texture2D>("assets/sprites/werewolf-actor.png", AssetLoadPriority.Exclusive);
+        else if (e.NameWithoutLocale.IsEquivalentTo("Data/mail"))
+            e.Edit(asset => asset.AsDictionary<string, string>().Data[Stories.AbigailLetterId] = helper.Translation.Get("story.abigail-letter"));
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Objects"))
             e.Edit(asset =>
             {

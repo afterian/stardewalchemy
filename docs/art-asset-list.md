@@ -63,7 +63,7 @@ Batches follow the build order. Batch 1 is needed first; batch 2 is small. Batch
 
 ### Batch 2: Story framework test (Phase 2)
 
-A short three-step test story: a strange letter, a torn diary page found in the forest at night, and a riddle answered by bringing an item to the Wizard.
+The test story the owner chose: the first time you walk from the farm to the bus stop, a cutscene shows a werewolf hunched over on the path. It sees you and runs off toward town. The next morning Abigail writes: "I know you saw it too."
 
 | # | File | Size | Frames | What it is |
 | --- | --- | --- | --- | --- |
@@ -71,6 +71,7 @@ A short three-step test story: a strange letter, a torn diary page found in the 
 | 12 | `diary-page.png` | 16x16 | 1 | A torn diary page (a clue item) |
 | 13 | `clue-sparkle.png` | 16x16 | 6 | Faint glint on the ground where a clue can be found. Loops |
 | 14 | `quest-mystery.png` | 16x16 | 1 | Small moon-and-question-mark icon for mystery quests |
+| 59 | `werewolf-actor.png` | 32x32 | 4 across x 5 rows | **In use now (stand-in).** The werewolf as a cutscene character, laid out like a villager sheet: rows 1-4 are the 4-frame walk facing down, right, up, left; row 5 is poses: 2 frames hunched over something on the ground facing right (loops), 1 frame startled looking back over its shoulder to the left, 1 frame crouched facing left. First used in the bus stop scene, where it runs off to the right |
 
 ### Batch 3: Witch's Cauldron and the witch's room (Phase 3)
 

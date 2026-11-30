@@ -3,6 +3,7 @@ using StardewAlchemy.Content;
 using StardewAlchemy.Core;
 using StardewAlchemy.Forms;
 using StardewAlchemy.Patches;
+using StardewAlchemy.Story;
 using StardewAlchemy.Testing;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
@@ -25,6 +26,7 @@ public sealed class ModEntry : Mod
 
         Werewolf.Init(helper, Monitor);
         _ = new AlchemyContent(helper);
+        _ = new StoryService(helper, Monitor);
         FormPatches.Apply(new Harmony(ModManifest.UniqueID), helper, Monitor);
 
         helper.Events.GameLoop.DayEnding += (_, _) => Werewolf.Revert(Game1.player, quiet: true);
