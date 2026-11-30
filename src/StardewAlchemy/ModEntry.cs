@@ -5,6 +5,8 @@ using StardewAlchemy.Forms;
 using StardewAlchemy.Patches;
 using StardewAlchemy.Story;
 using StardewAlchemy.Testing;
+using StardewAlchemy.Witchcraft;
+using StardewAlchemy.Core.Witchcraft;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
@@ -29,7 +31,12 @@ public sealed class ModEntry : Mod
         _ = new WerewolfAbilities(helper, Monitor, config);
         _ = new AlchemyContent(helper);
         _ = new StoryService(helper, Monitor);
-        FormPatches.Apply(new Harmony(ModManifest.UniqueID), helper, Monitor);
+        var harmony = new Harmony(ModManifest.UniqueID);
+        FormPatches.Apply(harmony, helper, Monitor);
+        _ = new WitchContent(helper);
+        CauldronMenu.Helper = helper;
+        Witchcraft.Witchcraft.Init(helper, Monitor, harmony);
+        Pranks.Init(helper, Monitor, config, harmony);
 
         helper.Events.GameLoop.DayEnding += (_, _) => Werewolf.Revert(Game1.player, quiet: true);
         helper.Events.GameLoop.DayStarted += (_, _) => Werewolf.Revert(Game1.player, quiet: true);
@@ -43,6 +50,21 @@ public sealed class ModEntry : Mod
         helper.ConsoleCommands.Add("alchemy_human", "Turns you back into a human.", (_, _) => IfReady(() => Werewolf.Revert(Game1.player, animate: true)));
         helper.ConsoleCommands.Add("alchemy_potion", "Puts a Moonlit Draught (the werewolf test potion) in your backpack.", (_, _) => IfReady(() =>
             Game1.player.addItemByMenuIfNecessary(ItemRegistry.Create(BuildInfo.MoonlitDraughtQualifiedId))));
+        helper.ConsoleCommands.Add("alchemy_unlock", "Gives the Witch's Cauldron and its recipes (as the end of the story will). Add 'all' for every decoration, ingredient and brew too.", (_, args) => IfReady(() =>
+        {
+            Witchcraft.Witchcraft.Unlock(Game1.player, giveCauldron: true);
+            if (args.Length > 0 && args[0] == "all")
+            {
+                var who = Game1.player;
+                who.modData[Witchcraft.Witchcraft.BrewsMadeKey] = "10";
+                Witchcraft.Witchcraft.LearnRecipes(who);
+                foreach (var d in WitchDecor.Decorations)
+                    who.addItemByMenuIfNecessary(ItemRegistry.Create(d.QualifiedId));
+                foreach (var i in WitchItems.Objects.Where(i => i.Kind is WitchItems.Ingredient or WitchItems.Seed or WitchItems.Brew))
+                    who.addItemByMenuIfNecessary(ItemRegistry.Create(i.QualifiedId, i.Kind == WitchItems.Brew ? 1 : 5));
+            }
+            Monitor.Log("Witchcraft unlocked.", LogLevel.Info);
+        }));
     }
 
     private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)

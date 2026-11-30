@@ -4,6 +4,8 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
 
 ## Confirmed
 
+- Witchcraft (2026-11-30, Claude's design within the approved plan): the cauldron is 2 x 1 furniture. Fill it with a watering can or milk, add one main ingredient and up to two add-ins (Moonpetal, Mandrake Root and Honey raise potency, which is the bottle's quality star; Sap makes one more bottle), Brew, wait in game time, then Bottle into Empty Vials (crafted from Refined Quartz). Recipes are found by trying ingredients; only the Werewolf and Wolfsbane draughts must be taught (story episode 6). Power = the tier of each decoration within 7 tiles, two of a kind at most (max 48); decoration recipes open by tier after 0, 3 and 10 brews. Krobus sells the witch seeds once you have the cauldron. Pranks are used on a villager (action button) or a player (config `PranksOnMe` to opt out); no friendship change. Seed packets have no art yet (they show the plant).
+
 - Werewolf art (2026-11-30): the art team's batch 1 sheets are wired in as delivered (no changes to the art). Tool button: tap = claw swipe, hold 0.25 s = pounce charge. Howl on H / left stick click (config `HowlKey`). The howl ring is drawn world-scaled to the 5-tile stun radius, as the art handoff asks.
 
 - Project name: Stardew Alchemy; mod UniqueID `afterian.StardewAlchemy`, author `afterian` (2026-11-30).

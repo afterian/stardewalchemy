@@ -1,0 +1,303 @@
+using Microsoft.Xna.Framework;
+using StardewAlchemy.Core.Witchcraft;
+using StardewAlchemy.Forms;
+using StardewAlchemy.Witchcraft;
+using StardewValley;
+using StardewValley.Objects;
+using StardewValley.TerrainFeatures;
+using SObject = StardewValley.Object;
+using WC = StardewAlchemy.Witchcraft.Witchcraft;
+
+namespace StardewAlchemy.Testing;
+
+/// <summary>Play tests for the Witch's Cauldron, the witch's room, crops, brews and pranks.</summary>
+internal static class WitchPlayTests
+{
+    public static void Register(IModMasterTestApi tests)
+    {
+        tests.AddScenario("witch-data", "Witch items, furniture, crops and recipes are in the game's data, with their art", Data);
+        tests.AddScenario("witch-cauldron", "Fill the cauldron, add an ingredient, need power from decorations, brew in game time, bottle into vials", Cauldron);
+        tests.AddScenario("witch-room", "Every decoration draws (animated ones animate) and counts for the cauldron's power", Room);
+        tests.AddScenario("witch-crops", "Wolfsbane, mandrake and moonpetal grow through their stages and harvest", Crops);
+        tests.AddScenario("witch-brews", "Every brew does what it says: buffs, night vision, the Werewolf and Wolfsbane draughts", Brews);
+        tests.AddScenario("witch-pranks", "Pranks on a villager: toads, sneezes, squeaks and a hat swap, with no friendship change", PranksTest);
+        tests.AddCoverage("witchcraft", "The Witch's Cauldron, the witch's room, crops and brews (phases 3-4)",
+            new[] { "witch-data", "witch-cauldron", "witch-room", "witch-crops", "witch-brews" });
+        tests.AddCoverage("pranks", "Pranks (phase 5)", new[] { "witch-pranks" });
+    }
+
+    private static Farmer Who => Game1.player;
+
+    /// <summary>Mod Master's Reset leaves furniture: clear it too.</summary>
+    private static void Clear(IPlayTest t)
+    {
+        t.Reset();
+        t.Location.furniture.Clear();
+    }
+
+    private static Furniture PlaceFurniture(IPlayTest t, string qualifiedId, Vector2 tile)
+    {
+        var f = ItemRegistry.Create<Furniture>(qualifiedId);
+        f.SetPlacement(tile);
+        t.Location.furniture.Add(f);
+        return f;
+    }
+
+    private static IEnumerable<object?> Data(IPlayTest t)
+    {
+        foreach (var item in WitchItems.Objects)
+        {
+            var made = ItemRegistry.Create(item.QualifiedId);
+            t.Check($"{item.Name} exists", !ItemRegistry.GetDataOrErrorItem(item.QualifiedId).IsErrorItem, made.DisplayName);
+        }
+        foreach (var f in WitchDecor.All)
+        {
+            var data = ItemRegistry.GetDataOrErrorItem(f.QualifiedId);
+            t.Check($"{f.Name} exists", !data.IsErrorItem, data.DisplayName);
+            var furniture = ItemRegistry.Create<Furniture>(f.QualifiedId);
+            t.Check($"{f.Name} is {f.Width / 16}x{f.Height / 16} tiles drawn, {f.FootprintWidth} wide", furniture.sourceRect.Width == f.Width && furniture.sourceRect.Height == f.Height,
+                $"source {furniture.sourceRect.Value}");
+            t.Check($"{f.Name} has a crafting recipe", CraftingRecipe.craftingRecipes.ContainsKey(f.Id));
+        }
+        var crops = DataLoader.Crops(Game1.content);
+        foreach (var c in WitchCrops.All)
+            t.Check($"{c.Harvest.Name} crop", crops.TryGetValue(c.Seed.Id, out var cd) && cd.HarvestItemId == c.Harvest.QualifiedId);
+        var tex = Game1.content.Load<Microsoft.Xna.Framework.Graphics.Texture2D>(WitchContent.CropTexture);
+        t.Check("the crop sheet is repacked into the game's layout", tex.Width == 256 && tex.Height == 64, $"{tex.Width}x{tex.Height}");
+        var shop = DataLoader.Shops(Game1.content);
+        t.Check("Krobus sells the witch seeds", shop["ShadowShop"].Items.Any(i => i.ItemId == WitchItems.MandrakeSeeds.QualifiedId));
+        yield return t.WaitTicks(1);
+    }
+
+    private static IEnumerable<object?> Cauldron(IPlayTest t)
+    {
+        Clear(t);
+        var who = Who;
+        Werewolf.Revert(who, quiet: true);
+        WC.Unlock(who, giveCauldron: false);
+        var cauldron = PlaceFurniture(t, WitchDecor.Cauldron.QualifiedId, t.Tile(4, 2));
+        t.StandAt(t.Tile(4, 3), 0);
+        yield return t.WaitTicks(5);
+
+        t.Step("fill with water from the watering can");
+        t.Hold("(T)WateringCan");
+        if (who.CurrentTool is StardewValley.Tools.WateringCan can)
+            can.WaterLeft = can.waterCanMax;
+        t.Check("the action fills the pot", cauldron.checkForAction(who));
+        t.Check("water is in", WC.StateOf(cauldron).Base == BrewBase.Water, WC.StateOf(cauldron).Encode());
+        t.CloseMenu();
+        t.HoldNothing();
+
+        t.Step("add moonpetal and try with no decorations");
+        t.Give(WitchItems.Moonpetal.QualifiedId, 2);
+        WC.SetState(cauldron, WC.StateOf(cauldron).WithMain(WitchItems.Moonpetal.QualifiedId));
+        t.Check("no power, no brew", WC.StartBrew(cauldron, t.Location, who) == "low-power");
+        Game1.activeClickableMenu = new CauldronMenu(cauldron, t.Location);
+        yield return t.WaitTicks(10);
+        yield return t.Screenshot("cauldron menu: no power yet");
+        t.CloseMenu();
+
+        t.Step("decorate");
+        PlaceFurniture(t, WitchDecor.CandleCluster.QualifiedId, t.Tile(2, 2));
+        PlaceFurniture(t, WitchDecor.CandleCluster.QualifiedId, t.Tile(7, 2));
+        PlaceFurniture(t, WitchDecor.SkullCandle.QualifiedId, t.Tile(1, 4));
+        int power = WC.PowerOf(t.Location, cauldron);
+        t.Check("decorations give power", power == 1 + 1 + 2, $"power {power}");
+
+        t.Step("brew Owl's Eye");
+        t.Check("the brew starts", WC.StartBrew(cauldron, t.Location, who) == "");
+        t.Check("brewing", WC.StateOf(cauldron).PhaseAt(WC.Now) == CauldronPhase.Brewing);
+        yield return t.WaitTicks(30);
+        yield return t.Screenshot("cauldron brewing among the candles");
+        foreach (var s in t.TimePasses(Brewing.OwlsEye.Minutes / 10))
+            yield return s;
+        t.Check("ready after two game hours", WC.StateOf(cauldron).PhaseAt(WC.Now) == CauldronPhase.Ready, $"left {WC.StateOf(cauldron).MinutesLeft(WC.Now)} min");
+        yield return t.WaitTicks(20);
+        yield return t.Screenshot("cauldron ready");
+
+        t.Step("bottle it");
+        t.Check("no vials, no bottles", WC.Bottle(cauldron, t.Location, who) == 0);
+        t.Give(WitchItems.EmptyVial.QualifiedId, 5);
+        int made = WC.Bottle(cauldron, t.Location, who);
+        t.Check("two bottles of Owl's Eye", made == Brewing.OwlsEye.Doses && t.Carried(WitchItems.OwlsEye.QualifiedId) == made, $"made {made}");
+        t.Check("vials used", t.Carried(WitchItems.EmptyVial.QualifiedId) == 5 - made);
+        t.Check("the pot is empty again", WC.StateOf(cauldron).PhaseAt(WC.Now) == CauldronPhase.Empty);
+        t.Check("the brew counts", WC.BrewsMade(who) >= made);
+
+        t.Step("a stronger brew needs more power");
+        WC.SetState(cauldron, CauldronState.Empty.WithBase(BrewBase.Water).WithMain(WitchItems.Moonpetal.QualifiedId).WithAddIn("(O)340"));
+        t.Check("honey makes it need more power", WC.StartBrew(cauldron, t.Location, who) == "low-power");
+        PlaceFurniture(t, WitchDecor.CrystalBall.QualifiedId, t.Tile(8, 4));
+        PlaceFurniture(t, WitchDecor.MortarPestle.QualifiedId, t.Tile(0, 2));
+        t.Check("with more pieces it brews", WC.StartBrew(cauldron, t.Location, who) == "", $"power {WC.PowerOf(t.Location, cauldron)}");
+        foreach (var s in t.TimePasses(Brewing.OwlsEye.Minutes / 10))
+            yield return s;
+        WC.Bottle(cauldron, t.Location, who);
+        t.Check("the bottles are silver quality", who.Items.Any(i => i?.QualifiedItemId == WitchItems.OwlsEye.QualifiedId && i.Quality == 1));
+        Clear(t);
+    }
+
+    private static IEnumerable<object?> Room(IPlayTest t)
+    {
+        Clear(t);
+        var cauldron = PlaceFurniture(t, WitchDecor.Cauldron.QualifiedId, t.Tile(4, 3));
+        int x = 0;
+        foreach (var d in WitchDecor.Decorations)
+        {
+            int col = x % 10, row = x / 10 == 0 ? 0 : 4;
+            PlaceFurniture(t, d.QualifiedId, t.Tile(col, row));
+            x += d.Width / 16;
+        }
+        WC.SetState(cauldron, CauldronState.Empty.WithBase(BrewBase.Water).WithMain(WitchItems.Moonpetal.QualifiedId).Start(Brewing.OwlsEye, WC.Now));
+        t.StandAt(t.Tile(3, 5), 2);
+        int power = WC.PowerOf(t.Location, cauldron);
+        int expected = WitchDecor.Power(WitchDecor.Decorations.Select(d => d.Id));
+        t.Check("one of every piece counts", power == expected, $"power {power}, expected {expected} of {WitchDecor.MaxPower}");
+        yield return t.WaitTicks(40);
+        yield return t.Screenshot("the witch's room: every decoration, cauldron brewing");
+        yield return t.CaptureFrames("witch room animation", 8, 15);
+        Clear(t);
+    }
+
+    private static IEnumerable<object?> Crops(IPlayTest t)
+    {
+        Clear(t);
+        int i = 0;
+        var dirts = new List<(WitchCrop Crop, HoeDirt Dirt, Vector2 Tile)>();
+        foreach (var c in WitchCrops.All)
+        {
+            var tile = t.Tile(1 + i * 3, 2);
+            var dirt = new HoeDirt(1, t.Location);
+            t.Location.terrainFeatures.Add(tile, dirt);
+            dirt.crop = new Crop(c.Seed.Id, (int)tile.X, (int)tile.Y, t.Location);
+            dirts.Add((c, dirt, tile));
+            i++;
+        }
+        yield return t.WaitTicks(5);
+        t.Step("grow day by day");
+        for (int day = 0; day < 12; day++)
+            foreach (var (c, dirt, _) in dirts)
+            {
+                dirt.state.Value = 1;
+                if (dirt.crop != null && !dirt.crop.fullyGrown.Value && dirt.crop.currentPhase.Value < dirt.crop.phaseDays.Count - 1)
+                    dirt.crop.newDay(1);
+            }
+        foreach (var (c, dirt, tile) in dirts)
+        {
+            bool grown = dirt.crop != null && dirt.crop.currentPhase.Value >= dirt.crop.phaseDays.Count - 1;
+            t.Check($"{c.Harvest.Name} grows to harvest", grown, $"phase {dirt.crop?.currentPhase.Value}");
+        }
+        t.StandAt(t.Tile(4, 4), 0);
+        yield return t.WaitTicks(5);
+        yield return t.Screenshot("witch crops ready to harvest");
+
+        t.Step("every growth stage, side by side");
+        Clear(t);
+        int col = 0;
+        foreach (var c in WitchCrops.All)
+            for (int phase = 0; phase <= c.DaysInPhase.Length; phase++, col++)
+            {
+                var tile = t.Tile(col % 10, 1 + col / 10 * 2);
+                var dirt = new HoeDirt(1, t.Location);
+                t.Location.terrainFeatures.Add(tile, dirt);
+                dirt.crop = new Crop(c.Seed.Id, (int)tile.X, (int)tile.Y, t.Location);
+                dirt.crop.currentPhase.Value = Math.Min(phase, c.DaysInPhase.Length);
+                dirt.crop.updateDrawMath(tile);
+            }
+        yield return t.WaitTicks(5);
+        yield return t.Screenshot("witch crops: every stage of the three crops");
+
+        t.Step("harvest");
+        var first = t.Location.terrainFeatures.Pairs.Select(p => p.Value).OfType<HoeDirt>().FirstOrDefault(d => d.crop != null && d.crop.currentPhase.Value >= d.crop.phaseDays.Count - 1);
+        int before = t.Carried(WitchItems.Wolfsbane.QualifiedId) + t.Carried(WitchItems.MandrakeRoot.QualifiedId) + t.Carried(WitchItems.Moonpetal.QualifiedId);
+        bool harvested = first != null && first.crop.harvest((int)first.Tile.X, (int)first.Tile.Y, first, null, false);
+        yield return t.WaitTicks(60);
+        int after = t.Carried(WitchItems.Wolfsbane.QualifiedId) + t.Carried(WitchItems.MandrakeRoot.QualifiedId) + t.Carried(WitchItems.Moonpetal.QualifiedId);
+        t.Check("harvesting gives the ingredient", harvested && (after > before || t.Location.debris.Count > 0), $"{before} -> {after}");
+        Clear(t);
+    }
+
+    private static IEnumerable<object?> Brews(IPlayTest t)
+    {
+        var who = Who;
+        Werewolf.Revert(who, quiet: true);
+        t.StandAt(t.Tile(4, 3), 2);
+        foreach (var b in new[] { "OwlsEye", "LuckyClover", "FeatherStep", "IronSkin", "MagnetTonic", "SleepySyrup" })
+        {
+            t.Step("drink " + b);
+            var effect = BrewEffects.For(b, 1)!;
+            float speed = who.buffs.Speed;
+            WC.Drink(who, WitchItems.ByName(b)!, 1);
+            yield return t.WaitTicks(2);
+            if (b == "FeatherStep")
+                t.Check("Feather Step is faster", who.buffs.Speed > speed, $"{speed} -> {who.buffs.Speed}");
+            if (b == "SleepySyrup")
+                t.Check("Sleepy Syrup is slower", who.buffs.Speed < speed, $"{speed} -> {who.buffs.Speed}");
+            t.Check($"{b}: its buff is on, with its icon", who.buffs.AppliedBuffs.TryGetValue(effect.BuffId, out var buff) && buff.iconTexture != null && buff.iconSheetIndex == effect.BuffIconIndex);
+        }
+        t.Check("Iron Skin adds defence", who.buffs.Defense >= BrewEffects.For("IronSkin", 1)!.Defense);
+        yield return t.WaitTicks(5);
+        t.Check("Owl's Eye lights the way", Game1.currentLightSources.ContainsKey(WC.NightVisionLightId));
+        yield return t.Screenshot("every buff brew at once");
+        foreach (var b in new[] { "OwlsEye", "LuckyClover", "FeatherStep", "IronSkin", "MagnetTonic", "SleepySyrup" })
+            who.buffs.Remove(BrewEffects.For(b, 1)!.BuffId);
+
+        t.Step("the Werewolf Draught and the Wolfsbane Draught");
+        WC.Drink(who, WitchItems.WerewolfDraught, 0);
+        yield return t.WaitUntil(() => Werewolf.IsWerewolf(who) && who.CanMove, "a werewolf", 400);
+        t.Check("the Werewolf Draught changes you", Werewolf.IsWerewolf(who));
+        WC.Drink(who, WitchItems.WolfsbaneDraught, 0);
+        yield return t.WaitUntil(() => !Werewolf.IsWerewolf(who), "human again", 200);
+        t.Check("the Wolfsbane Draught changes you back", !Werewolf.IsWerewolf(who));
+        yield return t.WaitUntil(() => who.CanMove, "free", 200);
+    }
+
+    private static IEnumerable<object?> PranksTest(IPlayTest t)
+    {
+        Clear(t);
+        var who = Who;
+        Werewolf.Revert(who, quiet: true);
+        t.StandAt(t.Tile(3, 3), 1);
+        var npc = new NPC(new AnimatedSprite("Characters\\Abigail", 0, 16, 32), t.Tile(4, 3) * 64f, 2, "Abigail");
+        t.Location.characters.Add(npc);
+        int points = who.friendshipData.TryGetValue("Abigail", out var f) ? f.Points : 0;
+        var oldHat = who.hat.Value;
+        try
+        {
+            t.Step("toad in a jar");
+            t.Hold(WitchItems.ToadJar.QualifiedId);
+            int sprites = t.Location.temporarySprites.Count;
+            t.Check("the villager is pranked", npc.checkAction(who, t.Location));
+            t.Check("the jar is used", who.ActiveObject == null);
+            t.Check("toads rain down", t.Location.temporarySprites.Skip(sprites).Any(s => s.textureName == Ids.Texture("toad")));
+            t.Check("no dialogue", Game1.activeClickableMenu == null);
+            yield return t.WaitTicks(50);
+            yield return t.Screenshot("toad shower");
+
+            t.Step("sneezing snuff and squeaky powder");
+            t.Hold(WitchItems.SneezingSnuff.QualifiedId);
+            npc.checkAction(who, t.Location);
+            t.Hold(WitchItems.SqueakyPowder.QualifiedId);
+            npc.checkAction(who, t.Location);
+            t.Check("both run", Pranks.Active.Contains("Abigail:SneezingSnuff") && Pranks.Active.Contains("Abigail:SqueakyPowder"), string.Join(", ", Pranks.Active));
+            yield return t.WaitTicks(90);
+            yield return t.Screenshot("sneezing and squeaking");
+
+            t.Step("hat swap");
+            who.hat.Value = ItemRegistry.Create<Hat>("(H)0");
+            t.Hold(WitchItems.HatSwapCharm.QualifiedId);
+            t.Check("the hat swap works with a hat on", npc.checkAction(who, t.Location));
+            t.Check("your hat is on the villager", who.hat.Value == null && who.modData.ContainsKey(Pranks.HatKey));
+            yield return t.WaitTicks(20);
+            yield return t.Screenshot("villager wearing your hat");
+            t.Check("friendship unchanged", (who.friendshipData.TryGetValue("Abigail", out f) ? f.Points : 0) == points);
+        }
+        finally
+        {
+            t.Location.characters.Remove(npc);
+            who.modData.Remove(Pranks.HatKey);
+            who.hat.Value = oldHat;
+            t.HoldNothing();
+        }
+    }
+}

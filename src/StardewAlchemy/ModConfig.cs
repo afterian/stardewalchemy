@@ -13,4 +13,7 @@ public sealed class ModConfig
 
     /// <summary>The werewolf's howl: H on a keyboard, clicking the left stick on a controller.</summary>
     public KeybindList HowlKey { get; set; } = KeybindList.Parse("H, LeftStick");
+
+    /// <summary>Whether other players can play pranks on you (toads, sneezes, hat swaps). Villagers don't mind.</summary>
+    public bool PranksOnMe { get; set; } = true;
 }

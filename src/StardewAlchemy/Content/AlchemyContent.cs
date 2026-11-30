@@ -28,6 +28,18 @@ internal sealed class AlchemyContent
                 e.LoadFromModFile<Microsoft.Xna.Framework.Graphics.Texture2D>("assets/sprites/" + file, AssetLoadPriority.Exclusive);
                 return;
             }
+        // Any other art team sheet: Mods/afterian.StardewAlchemy/<file name without .png>.
+        const string prefix = "Mods/" + BuildInfo.UniqueId + "/";
+        string asked = e.NameWithoutLocale.BaseName.Replace('\\', '/');
+        if (asked.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            string file = asked[prefix.Length..] + ".png";
+            if (File.Exists(Path.Combine(helper.DirectoryPath, "assets", "sprites", file)))
+            {
+                e.LoadFromModFile<Microsoft.Xna.Framework.Graphics.Texture2D>("assets/sprites/" + file, AssetLoadPriority.Exclusive);
+                return;
+            }
+        }
         if (e.NameWithoutLocale.IsEquivalentTo(PotionTexture))
             e.LoadFromModFile<Microsoft.Xna.Framework.Graphics.Texture2D>("assets/sprites/moonlit-draught.png", AssetLoadPriority.Exclusive);
         else if (e.NameWithoutLocale.IsEquivalentTo("Characters/" + IntroScene.ActorSprite))
