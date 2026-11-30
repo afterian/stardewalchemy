@@ -62,6 +62,30 @@ mm_cutscene StardewAlchemy/cutscenes/bus-stop.txt
 Edit the file and save it: the scene plays again. `mm_cutscene <file> 12 4` starts at command 12 at 4x. The files are
 rewritten from the code at every start, so copy changes you keep into the scene's code.
 
+## Keyframe review (pictures of the key moments)
+
+`alchemy:keyframes-<id>` (only when named) plays a scene in the game and photographs its key moments, so someone
+(Claude included) can look at each one against the script: blocking, light, costumes and whether the beat lands.
+
+- **Which moments:** `src/StardewAlchemy.Core/Story/Cutscenes/Keyframes.cs`. A scene can list its own keyframes
+  (`At`: `start`, `end`, `cmd:12`, or text of the command such as `emote Werewolf 16`; `Look`: what should be seen;
+  `Checks`), as the bus stop does. Otherwise they come from the script: the start, every line, emote, jump and fade,
+  and the end (at most 24). A scene's `SceneLook` adds checks for every moment, such as `night` for the stakeout and
+  `outfit Abigail default` (her normal sprite, no seasonal outfit or hat).
+- **Checks the game makes at each moment:** `night` / `day` (the game's dark-out time and the picture's
+  brightness), `outfit <npc> default`, `at <actor> <x> <y>`, `facing <actor> <0-3>`, `visible` / `hidden <actor>`,
+  `line <text>`, `place <location>`. Each is a check in the run's result.
+- **Real conditions:** a scene with a `SceneTest` is prepared and triggered the way its play test does, so the
+  stakeout plays at night. Those runs need a launched session.
+- **What it writes** in `files/alchemy_keyframes-<id>/`: `k01-<name>.png`... (960 wide), `keyframes.html` (every
+  picture with its beat, the line on screen, what should be seen and the check results), `review.md` (a checklist to
+  fill in per picture: blocking, light, costumes, beat) and `keyframes.json`.
+- **Reviewing:** read each picture next to its `review.md` entry and the scene's direction in `docs/story/`, tick the
+  boxes, and write what's wrong under Notes. Keep the filled review with the run, or paste the problems into the
+  scene's thread.
+
+The offline preview lists the same key moments (click one to jump to it).
+
 ## In-game recordings and play tests
 
 - `alchemy:cutscene-<id>` (only when named) goes to the scene's place, plays it and records
@@ -76,5 +100,5 @@ From a cloud session, ask the PC with a play-test issue in afterian/stardewmodma
 
 ```bash
 gh api repos/afterian/stardewmodmaster/issues -f title="Play-test: Alchemy story" -f 'labels[]=play-test' \
-  -f body='{ "only": "alchemy:scene-*,alchemy:cutscenes-load,alchemy:cutscene-bus-stop,alchemy:map-export", "minutes": 20, "pack": true }'
+  -f body='{ "only": "alchemy:scene-*,alchemy:cutscenes-load,alchemy:keyframes-bus-stop,alchemy:map-export", "minutes": 20, "pack": true }'
 ```

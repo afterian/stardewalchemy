@@ -363,7 +363,13 @@ public static class CutsceneSim
                         camera.Add(new CameraKey(t + ms, last.X + c.IntArg(1), last.Y + c.IntArg(2)));
                     }
                     else if (int.TryParse(c.Arg(0), out int vx) && int.TryParse(c.Arg(1), out int vy))
-                        camera.Add(new CameraKey(t, vx, vy));
+                    {
+                        // "viewport -1000 -1000" is the game's way to look away (a blank screen), not a place.
+                        if (vx < -100 || vy < -100)
+                            beats.Add(new Beat(t, t, "note", "", "the camera looks away (blank screen)", c.Index));
+                        else
+                            camera.Add(new CameraKey(t, vx, vy));
+                    }
                     break;
                 case "fade":
                 case "globalfade":

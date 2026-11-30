@@ -27,7 +27,7 @@ foreach (var scene in CutsceneCatalog.All.Where(s => only == null || s.Id.Equals
     var map = MapGrid.Load(maps, scene.Location);
     var sim = CutsceneSim.Run(scene.Build(tr.Get), map, scene.Answers, scene.ExtraCommands);
     string file = scene.Id + ".html";
-    File.WriteAllText(Path.Combine(outDir, file), PreviewPage.Build(scene, sim, built));
+    File.WriteAllText(Path.Combine(outDir, file), PreviewPage.Build(scene, sim, built, Keyframes.Plan(scene, sim)));
     File.WriteAllText(Path.Combine(outDir, scene.Id + ".txt"), CutsceneCatalog.LabFile(scene, tr.Get));
     done.Add((scene, sim, file));
     Console.WriteLine($"{scene.Id}: {sim.Seconds:0.0} s, {sim.Script.Commands.Count} commands{(map == null ? ", no map export (grid only)" : "")}");

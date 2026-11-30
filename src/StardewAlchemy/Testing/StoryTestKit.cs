@@ -42,6 +42,8 @@ internal static class StoryTestKit
     private static IMonitor monitor = null!;
     private static IModMasterTestApi api = null!;
 
+    internal static IModMasterTestApi Api => api;
+
     public static void Register(IModMasterTestApi tests, IModHelper modHelper, IMonitor modMonitor)
     {
         api = tests;
@@ -57,6 +59,8 @@ internal static class StoryTestKit
         tests.AddScenario("cutscenes-load", "Every cutscene's script, sounds, actors and place load in the game", CutscenesLoad);
         foreach (var c in CutsceneCatalog.All)
             tests.AddScenario("cutscene-" + c.Id, $"Records {c.Title} as a flipbook (args: every=<ticks>)", t => Record(t, c), onlyWhenNamed: true);
+        foreach (var c in CutsceneCatalog.All)
+            tests.AddScenario("keyframes-" + c.Id, $"Photographs {c.Title}'s key moments and checks light, outfits and blocking (review sheet in the run's files)", t => KeyframeShots.Run(t, c), onlyWhenNamed: true);
         tests.AddScenario("map-export", "Exports the walkable grid of every cutscene's place for the offline previewer (args: locations=A,B)", MapExport, onlyWhenNamed: true);
         tests.AddCoverage("story-scenes", "Every story scene plays, sets its flags, and still sets them when skipped",
             StoryScenes.All.SelectMany(s => new[] { "scene-" + s.Id, "scene-" + s.Id + "-skip" }).Append("cutscenes-load").ToArray());
@@ -222,7 +226,7 @@ internal static class StoryTestKit
         }
     }
 
-    private static string Translate(string key) => helper.Translation.Get(key).ToString();
+    internal static string Translate(string key) => helper.Translation.Get(key).ToString();
 
     private static bool TryLoad(string asset)
     {

@@ -10,7 +10,7 @@ namespace StardewAlchemy.Core.Story.Cutscenes;
 /// </summary>
 public static class PreviewPage
 {
-    public static string Build(Cutscene scene, SimResult sim, DateTime built)
+    public static string Build(Cutscene scene, SimResult sim, DateTime built, IReadOnlyList<PlannedKeyframe>? keyframes = null)
     {
         var data = new
         {
@@ -28,6 +28,8 @@ public static class PreviewPage
             camera = sim.Camera.Select(c => new { t = c.Tick, x = c.X, y = c.Y }),
             commands = sim.Script.Commands.Select(c => new { i = c.Index, x = c.Text, t = sim.CommandTicks.TryGetValue(c.Index, out int ct) ? ct : -1 }),
             issues = sim.Issues.Select(i => new { s = i.Severity, c = i.Command, x = i.Text }),
+            keys = (keyframes ?? Keyframes.Plan(scene, sim)).Select(k => new { o = k.Order, n = k.Name, t = k.SimTick + CutsceneSim.Ms(k.DelayMs), c = k.Command, l = k.Look, ch = k.Checks }),
+            look = Keyframes.For(scene.Id).Look,
         };
         string json = JsonSerializer.Serialize(data).Replace("</", "<\\/");
         return Template
@@ -85,7 +87,7 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;
 <div class="controls"><button id="play">Play</button><input type="range" id="scrub" min="0" value="0"><span class="time" id="time"></span>
 <select id="speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select></div>
 <div class="now" id="now"></div>
-<div class="cols"><div><h2>Commands</h2><ol class="cmds" id="cmds"></ol></div><div><h2>Problems</h2><ul class="issues" id="issues"></ul><h2 style="margin-top:14px">What the scene gives</h2><ul class="issues" id="gives"></ul></div></div>
+<div class="cols"><div><h2>Key moments</h2><ol class="cmds" id="keys"></ol><h2 style="margin-top:14px">Commands</h2><ol class="cmds" id="cmds"></ol></div><div><h2>Problems</h2><ul class="issues" id="issues"></ul><h2 style="margin-top:14px">What the scene gives</h2><ul class="issues" id="gives"></ul></div></div>
 </main>
 <script type="application/json" id="data">{{DATA}}</script>
 <script>
@@ -143,6 +145,8 @@ $('scrub').oninput=e=>{tick=+e.target.value;};$('speed').onchange=e=>{speed=+e.t
 document.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();$('play').click();}if(e.key==='ArrowRight')tick=Math.min(D.length,tick+30);if(e.key==='ArrowLeft')tick=Math.max(0,tick-30);});
 $('cmds').innerHTML=D.commands.map(c=>`<li data-i="${c.i}" data-t="${c.t}"><i>${c.i}</i>${c.x.replace(/</g,'&lt;')}</li>`).join('');
 $('cmds').onclick=e=>{const li=e.target.closest('li');if(li&&+li.dataset.t>=0)tick=+li.dataset.t;};
+$('keys').innerHTML=D.keys.map(k=>`<li data-t="${k.t}"><i>${k.o}</i><b>${k.n.replace(/</g,'&lt;')}</b>${k.l?' &middot; '+k.l.replace(/</g,'&lt;'):''}${k.ch.length?' <span class=note>['+k.ch.join('; ').replace(/</g,'&lt;')+']</span>':''}</li>`).join('')||'<li class=note>none</li>';
+$('keys').onclick=e=>{const li=e.target.closest('li');if(li&&+li.dataset.t>=0)tick=+li.dataset.t;};
 const cls={error:'bad',warning:'warn',note:'note'};
 $('issues').innerHTML=D.issues.length?D.issues.map(i=>`<li class="${cls[i.s]}">${i.s} at #${i.c}: ${i.x.replace(/</g,'&lt;')}</li>`).join(''):'<li class="ok">none found</li>';
 const g=D.beats.filter(b=>b.k==='flag');$('gives').innerHTML=g.length?g.map(b=>`<li>#${b.c} ${b.x.replace(/</g,'&lt;')}</li>`).join(''):'<li class="note">nothing in the script (flags set in code when the event ends don\'t show here)</li>';

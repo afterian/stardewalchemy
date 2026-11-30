@@ -203,3 +203,68 @@ public class CutsceneCatalogTests
         Assert.Contains("\"eventId\":\"" + scene.EventId + "\"", html);
     }
 }
+
+/// <summary>The key moments the game photographs for review.</summary>
+public class KeyframeTests
+{
+    private static readonly Translations I18n = Translations.Load(Path.Combine(RepoPaths.Root, "src", "StardewAlchemy", "i18n", "default.json"));
+
+    [Fact]
+    public void EveryCheckCanBeRead() => Assert.Empty(Keyframes.Problems());
+
+    [Theory]
+    [MemberData(nameof(CutsceneCatalogTests.Scenes), MemberType = typeof(CutsceneCatalogTests))]
+    public void EveryKeyframeFindsItsCommand(string id)
+    {
+        var scene = CutsceneCatalog.Get(id)!;
+        var plan = Keyframes.Plan(scene, CutsceneSim.Run(scene.Build(I18n.Get), null, scene.Answers, scene.ExtraCommands));
+        Assert.NotEmpty(plan);
+        Assert.All(plan, k => Assert.True(k.Command >= 3, $"keyframe {k.Order} {k.Name} matches no command"));
+        Assert.True(plan.Count <= Math.Max(Keyframes.MaxAuto, Keyframes.For(id).Keyframes?.Count ?? 0));
+        Assert.Equal(plan.Select(k => k.SimTick).OrderBy(x => x), plan.Select(k => k.SimTick));
+    }
+
+    [Fact]
+    public void TheBusStopKeyframesAreItsBeats()
+    {
+        var scene = CutsceneCatalog.Get("bus-stop")!;
+        var plan = Keyframes.Plan(scene, CutsceneSim.Run(scene.Build(I18n.Get)));
+        Assert.Equal(new[] { "arrive", "farmer stops", "werewolf sees you", "werewolf runs", "what was that" }, plan.Select(k => k.Name));
+        Assert.Equal(3, plan[0].Command);
+        Assert.StartsWith("emote Werewolf 16", plan[2].CommandText);
+        Assert.Equal("...What was THAT?", plan[4].Line);
+    }
+
+    [Fact]
+    public void AutomaticKeyframesCoverStartLinesAndEnd()
+    {
+        var scene = new Cutscene("test-auto", "Test", "Town", BuildInfo.UniqueId + "_Test",
+            _ => "none/1 1/farmer 1 1 2 Abigail 2 1 3/speak Abigail \"One\"/emote Abigail 16/speak Abigail \"Two#$b#Three\"/end");
+        var plan = Keyframes.Plan(scene, CutsceneSim.Run(scene.Build(_ => "")));
+        Assert.Equal(new[] { "start", "speak Abigail One", "emote Abigail !", "speak Abigail Two", "end" }, plan.Select(k => k.Name));
+    }
+
+    [Theory]
+    [InlineData("night", true)]
+    [InlineData("outfit Abigail default", true)]
+    [InlineData("at farmer 20 23", true)]
+    [InlineData("facing Werewolf 4", false)]
+    [InlineData("outfit Abigail", false)]
+    [InlineData("sunny", false)]
+    public void ChecksAreRead(string check, bool ok) => Assert.Equal(ok, KeyframeChecks.Problem(check) == null);
+
+    [Fact]
+    public void CommandsCompareIgnoringQuotesAndEscapes() =>
+        Assert.Equal(Keyframes.Normalize("speak Abigail \"Hi there\""), Keyframes.Normalize("speak Abigail \\\"Hi there\\\""));
+}
+
+public class CutsceneCameraTests
+{
+    [Fact]
+    public void LookingAwayIsNotAPlace()
+    {
+        var sim = CutsceneSim.Run("none/10 10/farmer 10 10 2/viewport -1000 -1000/end");
+        Assert.DoesNotContain(sim.Camera, c => c.X < 0);
+        Assert.Contains(sim.Beats, b => b.Text.Contains("looks away"));
+    }
+}
