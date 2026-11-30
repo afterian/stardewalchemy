@@ -94,8 +94,9 @@ internal static class StoryTestKit
 
         t.ExpectProgress(scene.Expect, "{mod}");
         string log = t.StoryLog();
-        t.Check(skip ? "the scene was skipped" : "the scene played to its end",
-            log.Contains($"\"id\":\"{scene.EventId}\"") && log.Contains(skip ? "\"how\":\"skipped\"" : "\"how\":\"finished\""), Shorten(log));
+        string how = HowEnded(log, scene.EventId);
+        t.Check(skip ? "the scene was skipped" : "the scene played to its end", how == (skip ? "skipped" : "finished"),
+            $"story log says how={(how == "" ? "(not in the log)" : how)}; {Shorten(log)}");
         scene.After?.Invoke(t);
 
         if (scene.OnlyOnce)
@@ -232,6 +233,24 @@ internal static class StoryTestKit
         catch
         {
             return false;
+        }
+    }
+
+    /// <summary>How the story log says the last run of an event ended ("finished", "skipped"...), or "" if it isn't there.</summary>
+    internal static string HowEnded(string storyLog, string eventId)
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(storyLog);
+            string how = "";
+            foreach (var e in doc.RootElement.GetProperty("events").EnumerateArray())
+                if (e.TryGetProperty("id", out var id) && id.GetString() == eventId && e.TryGetProperty("how", out var h))
+                    how = h.GetString() ?? "";
+            return how;
+        }
+        catch (Exception)
+        {
+            return "";
         }
     }
 
