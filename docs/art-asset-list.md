@@ -168,11 +168,11 @@ From the story script in [docs/story/](story/00-conventions.md). Each row says w
 
 | # | File | Size | Frames | Used for |
 | --- | --- | --- | --- | --- |
-| 50 | `clue-items.png` | 16x16 | 6: Grey Fur Tuft, Torn Diary Page, Silver Shot, Hollow Wolf Fur, Abigail's Note, Abigail's Lure | Story items (episodes 1, 3, 4, 5) |
+| 50 | `clue-items.png` | 16x16 | 7: Strange Grey Fur, Grey Fur Tuft, Torn Diary Page, Silver Shot, Hollow Wolf Fur, Abigail's Note, Abigail's Lure | Story items (the Strange Grey Fur starts the story; episodes 1, 3, 4, 5) |
 | 51 | `paw-prints.png` | 16x16 | 4 (one print, 4 facings: down, right, up, left) | The trails in scenes 2.3 and 5.2 |
 | 52 | `hester-seal.png` | 16x16 | 2: whole, broken | The broken seal at the den entrance (scene 5.3) |
-| 53 | `witch.png` | 16x32 | 4 x 4 facings | The Witch as a character in her hut (episodes 3, 4, 6) |
-| 85 | `witch-portraits.png` | 64x64 | 6: neutral, happy, sad, annoyed, sly, surprised | The Witch's dialogue portraits (vanilla portrait sheet layout, 2 across) |
+| 53 | `witch.png` | 16x32 | 4 x 4 facings | Optional: the Witch in her hut, only for players who have met her in the base game (story scene "The Witch remembers"). Lower priority than the rest of this batch |
+| 85 | `witch-portraits.png` | 64x64 | 6: neutral, happy, sad, annoyed, sly, surprised | Optional: the Witch's dialogue portraits for the same scene (vanilla portrait sheet layout, 2 across) |
 | 86 | `hollow-wolf.png` | 64x64 | stand + walk 4 x 4 facings | The boss moving (scene 5.5). Feet on the bottom row, centred |
 | 87 | `hollow-wolf-attacks.png` | 64x64 | per attack, 4 facings: lunge (windup 2, strike 3, recover 2), swipe (windup 2, strike 2, recover 1), leap (crouch 2, air 2, land 2), howl (4), last leap (climb 3, hold 1, land 2) | The boss's attacks; each windup pose must read as that attack (the telegraph) |
 | 88 | `hollow-wolf-states.png` | 64x64 | stagger 2, pant (tired) 2 loop, stunned 2 loop, defeat lie-down 3 | Stagger, Act 3 rests, the stun after the Last Leap, the defeat |
@@ -185,7 +185,7 @@ From the story script in [docs/story/](story/00-conventions.md). Each row says w
 | 95 | `hollow-den.png` | tilesheet, 16x16 tiles | as needed | The Hollow Den map (about 20 x 16 tiles): cave floor, walls, roof cracks, grass nests |
 | 96 | `den-crack.png` | 32x48 | 2: hidden, open | The crack behind the waterfall in Cindersap |
 | 97 | `claw-marks.png` | 16x32 | 1 | On the tree by Linus's tent (scene 2.6) |
-| 98 | `moon-phases.png` | 12x12 | 4: new, waxing, full, waning | The moon icon by the clock and in the Grimoire |
+| 98 | `moon-phases.png` | 12x12 | 4: new, waxing, full, waning | The player's own Hollow Moon icon by the clock and in the Grimoire |
 | 99 | `linus-changing.png` | 64x64 portraits (4) and 16x32 sprite (4 x 4) | as listed | Linus while he is changing (episodes 3-4) |
 | 100 | `abigail-slingshot.png` | 16x32 | aim 2, shoot 3 x 4 facings | Abigail fighting beside you (scene 5.5) and practising (scene 4.5) |
 

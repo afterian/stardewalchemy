@@ -2,7 +2,7 @@
 
 Conventions, ids and rules: [00-conventions.md](00-conventions.md).
 
-Goal: get ready for the full moon. Clint makes silver shot, you grow wolfsbane, the Wizard brews a draught that holds
+Goal: get ready for the full Hollow Moon. Clint makes silver shot, you grow wolfsbane, the Wizard brews a draught that holds
 off Linus's change, Linus smells out the den, and Abigail makes you promise to go together. The three preparation
 steps can be done in any order; the countdown quest `SA_Q4_Countdown` ticks each one off.
 
@@ -28,29 +28,28 @@ steps can be done in any order; the countdown quest `SA_Q4_Countdown` ticks each
 - **Id:** `SA_F4_Wolfsbane`
 - **Gameplay:** plant the 5 seeds from scene 3.3. The crop (art list rows 38, 42) grows in 6 days in any season, also
   in a garden pot indoors. Harvest gives 1 Wolfsbane each. **Done when** the player carries 3 Wolfsbane.
-- **Safety:** if the countdown has 6 days or fewer left when this step is still not done, the Witch sends a letter
-  (`SA_L4_WitchWolfsbane`) with 3 grown Wolfsbane attached:
+- **Safety:** if the countdown has 6 nights or fewer left when this step is still not done, the Wizard sends a letter
+  (`SA_L4_WizardWolfsbane`) with 3 grown Wolfsbane attached:
   > Farmer,
   >
   > Your wolfsbane is dawdling. So is the moon, but not by much.
   >
-  > Here. I grew some in my own soup. Don't ask.
+  > Enclosed: three I grew in a teacup on my windowsill. Do not ask about the teacup.
   >
-  > Take them to the old goat in his tower. Even HE can brew a wolfsbane draught.
+  > Bring them to the tower and I shall brew what is needed.
   >
-  > -The Witch
-- If the player grew their own, the same letter comes without the attachment, first line: "Your wolfsbane looks healthy. Good. You might live."
+  > -M. Rasmodius, Wizard
+- If the player grew their own, no letter comes.
 
 ### Scene 4.3: The Wizard brews the draught
 
 - **Id:** `SA_E4_WizardBrews`
-- **Trigger:** enter the Wizard's tower 6 AM to 11 PM carrying 3 Wolfsbane, after the Witch's letter or after harvesting.
+- **Trigger:** enter the Wizard's tower 6 AM to 11 PM carrying 3 Wolfsbane.
 - **Cast:** the Wizard.
 - **Dialogue:**
-  - Wizard: "Wolfsbane. And that unmistakable smell of... her. She told you I could brew this, didn't she."
-  - Wizard: "Of COURSE I can brew it. I could brew it in my sleep. I have, in fact, brewed things in my sleep. It was a difficult decade."
+  - Wizard: "Wolfsbane. Good. I could brew this in my sleep. I have, in fact, brewed things in my sleep. It was a difficult decade."
   - *He takes the wolfsbane, drops it in his cauldron. Green smoke; he coughs.*
-  - Wizard: "Ugh. She always did use too much. Come back tomorrow, farmer. It must sit under the stars for one night."
+  - Wizard: "Ugh. Potent stuff. Come back tomorrow, farmer. It must sit under the stars for one night."
 - **Next day** (enter the tower):
   - Wizard: "Your draught. It will hold back the change for a little while. A cure, it is not."
   - Wizard: "Only the Hollow Wolf can release what the Hollow Wolf has claimed. Remember that."
@@ -76,15 +75,15 @@ steps can be done in any order; the countdown quest `SA_Q4_Countdown` ticks each
 - **Sets:** event seen. Countdown objective 3 ticks. Linus's portrait goes back to normal; the "changing" walk stops.
   The den entrance (scene 5.3) is now marked in the Grimoire. (Engineers: pick the den entrance tile at a Cindersap
   waterfall or the river cliffs with the map probe; it stays a blank cliff until Episode 5.)
-- **If the countdown runs out first:** on the full moon night Linus locks himself in his tent and the Witch's crow
-  brings a note: "I've put a sleeping charm on your hermit. It will hold for one more moon. ONE. -W." The countdown resets
-  to the next full moon at least 5 days away. This happens once; after that the charm simply keeps holding (we never
-  punish the player with a permanent loss).
+- **If the countdown runs out first:** on the full Hollow Moon night the Wizard's letter arrives at once: "I have put
+  a sleeping charm on your hermit. It will hold for one more moon. One. -M.R." The player's Hollow Moon is set 7 nights ahead
+  again. This happens once; after that the charm simply keeps holding (we never punish the player with a permanent loss).
 
 ### Scene 4.5: Abigail's promise
 
 - **Id:** `SA_E4_Promise`
-- **Trigger:** all three countdown objectives done. Enter Town between 6 PM and 10 PM, not raining, not on the full moon itself.
+- **Trigger:** all three countdown objectives done. Enter Town between 6 PM and 10 PM, not raining, not on the player's full Hollow Moon night itself.
+  If all three are done with fewer than 2 nights left, the player's Hollow Moon moves to 2 nights after this scene, so there is always a night between the promise and the climax.
 - **Cast:** Abigail.
 - **Location:** the graveyard at the south of Town (where Abigail likes to spend evenings). She is lining up tin cans on a gravestone wall.
 - **Beats:** Abigail is practising with her slingshot. She misses twice, then hits three cans in a row. She talks about being scared. She makes you promise.
@@ -103,6 +102,6 @@ steps can be done in any order; the countdown quest `SA_Q4_Countdown` ticks each
     1. "I promise." → Abigail: "Pinky swear. No, seriously, give me your pinky.$h"
     2. "Only if you promise too." → Abigail: "...Fine. I promise. Pinky swear.$h"
   - Abigail: "Okay. Full moon. My place at eight. Bring the silver. Bring snacks. Mostly the silver."
-- **Sets:** event seen. Quest `SA_Q4_Countdown` completes. Quest `SA_Q5_FullMoon`: "The Full Moon" / "You promised Abigail you'd face the Hollow Wolf together." / Objective: "Meet Abigail at her house at 8 PM on the {{fullMoonDate}}."
+- **Sets:** event seen. Quest `SA_Q4_Countdown` completes. Quest `SA_Q5_FullMoon`: "The Hollow Moon" / "You promised Abigail you'd face the Hollow Wolf together." / Objective: "Meet Abigail at her house at 8 PM when the Hollow Moon is full ({{nights}} nights)."
 - **Done when:** event seen.
-- **Play test:** with all three objectives done, entering Town at 7 PM plays the event; the full moon quest names the right date.
+- **Play test:** with all three objectives done, entering Town at 7 PM plays the event; the quest counts the right nights, and moves the moon when it was 1 night away.

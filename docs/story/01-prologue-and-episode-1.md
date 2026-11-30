@@ -2,14 +2,36 @@
 
 Conventions, ids and rules: [00-conventions.md](00-conventions.md).
 
-## Prologue: Eyes at the Bus Stop (built in 0.2.0)
+## Prologue: Eyes at the Bus Stop
 
-Already in the game. Kept here so the whole story reads in one place. Built ids: event `afterian.StardewAlchemy_Intro`
-(= `SA_E0_BusStop`) and letter `afterian.StardewAlchemy_AbigailLetter` (= `SA_L0_Abigail`); keep the built ids.
+Scenes P.1 and P.2 are built (0.2.0). Built ids: event `afterian.StardewAlchemy_Intro` (= `SA_E0_BusStop`) and letter
+`afterian.StardewAlchemy_AbigailLetter` (= `SA_L0_Abigail`); keep them. **New:** scene P.0 now starts the story, and the
+built bus stop scene must wait for it (code change: `StoryService.CanStartIntro` also needs `SA_F0_FoundFur`).
+
+### Scene P.0: The strange fur (starts the story)
+
+- **Id:** `SA_F0_FoundFur`
+- **Where:** Cindersap Forest, on the path south of the farm's forest exit, by the bushes near the river bridge (tile
+  picked with the map probe; it must be on the way most players walk, but not on the farm itself).
+- **When:** any day, any season, any year, any time. Each player who hasn't started sees their own clue sparkle
+  (art: `clue-sparkle`) there. A player who has started doesn't.
+- **Interaction:** action button on the sparkle.
+- **Dialogue:**
+  - Farmer (thought): "A clump of grey fur, snagged on the thorns. It's coarse as wire, and far too long for a fox."
+  - Farmer (thought): "It's warm. Like whatever it came off was here a moment ago."
+  - *A faint howl, far off. The sparkle is gone.*
+- **Rewards:** item `SA_StrangeFur` (can't be sold or trashed while the story runs). The player's Hollow Moon starts
+  (see [00-conventions.md](00-conventions.md)).
+- **Hint if nobody finds it:** from the 7th day a player has played without finding it, Linus's first chat of the day
+  (once) is: "Something's been leaving fur on the thornbushes down by the river, @. Grey fur. I don't know any animal
+  in these woods with fur like that." Nothing else nudges the player; the story is theirs to find.
+- **Done when:** item picked up.
+- **Play test:** a player who hasn't started sees the sparkle; picking it up gives the item and sets the moon start; a
+  second (farmhand) player still sees their own sparkle.
 
 ### Scene P.1: The bus stop (built)
 
-- **Trigger:** walking from the Farm into the Bus Stop, first time. Not on festival days. **Change for the script:** also needs Spring 3, Year 1 or later.
+- **Trigger:** walking from the Farm into the Bus Stop, first time after scene P.0 (the same day or any day after). Not on festival days.
 - **Beats:** the game takes control at the farm entrance (11, 23). The farmer walks to (20, 23). A hunched creature at
   (29, 23) is gnawing at something. The farmer stops (*?* emote). The creature looks back (*!* emote, a bark-like sound),
   then runs right off the path toward town. The farmer: *!* emote.
@@ -105,11 +127,12 @@ Only in the Saloon (5 PM to midnight). Anywhere else he gives his normal line.
 ### Scene 1.3: The first clue
 
 - **Id:** world clue `SA_C1_FurTuft`
-- **Trigger:** after `SA_F1_TalkedMarnie`, a clue sparkle (art: `clue-sparkle`) shows on the fence by Marnie's coop
-  (Forest, beside the ranch; tile to check). Day or night.
+- **Trigger:** after `SA_F1_TalkedMarnie`, a clue sparkle (art: `clue-sparkle`) shows for that player on the fence by
+  Marnie's coop (Forest, beside the ranch; tile to check). Day or night.
 - **Interaction:** action button on the sparkle.
 - **Dialogue:**
   - Farmer (thought): "Grey fur, coarse as wire. It smells like rain and wet earth... and something else. Something wild."
+  - Farmer (thought): "It's the same as the fur I found by the river. The same animal. If it is an animal."
 - **Rewards:** item `SA_GreyFurTuft`; the Grimoire's Mystery chapter gets its first clue entry.
 - **Done when:** item picked up (flag `SA_F1_FurTuft`).
 
@@ -119,6 +142,7 @@ Only in the Saloon (5 PM to midnight). Anywhere else he gives his normal line.
 - **Trigger:** all three witness flags and `SA_F1_FurTuft`. Talk to Abigail anywhere (dialogue), any time.
 - **Dialogue:**
   - Abigail: "You found FUR? Let me see. ...Ugh, it smells like a wet dog that rolled in a swamp. This is amazing.$h"
+  - Abigail: "Wait. You've got TWO? One from the river and one from Marnie's? It's been all the way across the forest."
   - Abigail: "Okay, putting it together: it's big, it walks on two legs, it's been at Marnie's, and it watches Linus's fire."
   - Abigail: "It keeps coming back to the ranch. So that's where we wait for it."
   - Abigail: "Tonight. Ten o'clock. Meet me behind Marnie's coop. Bring a flashlight. Or a sword. Or both. Both is good.$h"

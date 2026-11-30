@@ -18,6 +18,8 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
 - Art team owns the look (user, 2026-11-30): Claude designs the code and abilities and asks for assets in the art list (sizes, frames, facings, timing, purpose), no visual direction, and draws nothing new. Werewolf abilities: `docs/werewolf-design.md`.
 - Werewolf (user, 2026-11-30): lope is automatic after a few steps in one direction; villagers are surprised and can't be talked to, gifted or shown items while you're a werewolf, without breaking quests, festivals or story events; hats stay off.
 - Guide book (user, 2026-11-30): yes, like Thaumaturge's Almanac. Working name "the Grimoire"; entries open from story progress and discoveries, no research currency. Art rows 78-84.
+- Story is per player and calendar-free (user, 2026-11-30): it starts when a player picks up the Strange Grey Fur in Cindersap Forest, any day, any season; each co-op player has their own story and their own Hollow Moon (14-day cycle from their own start; the climax countdown is 7 nights); story changes to Linus, the hens and the den are per player, never the shared world.
+- The Witch (user, 2026-11-30): not in the main line and never mentioned before the player meets her in vanilla; the Wizard carries the lore, brewing and the lesson. One optional scene, "The Witch remembers", plays once the player has met her, during or after the story.
 - Sheet convention: facings top to bottom down, right, up, left (same as Thaumaturge).
 - Order (user brief): first prove the werewolf transformation, then the storyline framework, then the rest. Nothing past the werewolf spike until the user reviews the plan.
 

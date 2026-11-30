@@ -28,7 +28,7 @@ Sebastian (a funny red herring); and Linus goes missing.
 - **Cast:** the Wizard.
 - **Beats:** the Wizard is at his cauldron and speaks without turning around. The room darkens; a projection of the
   valley appears over the cauldron with wolves running through old trees (a simple screen tint and the cutscene werewolf
-  shadow; art: none new, uses tints and emotes). He turns. A choice. He gives the moon calendar.
+  shadow; art: none new, uses tints and emotes). He turns. A choice. He tells you about the Hollow Moon.
 - **Dialogue:**
   - Wizard: "You've come about the creature. Don't look so surprised. The forest has been whispering about it for weeks."
   - Wizard: "Sit. No. Not there. That stool bites."
@@ -39,12 +39,13 @@ Sebastian (a funny red herring); and Linus goes missing.
   - [?] Farmer:
     1. "Fill itself with what?" → Wizard: "With a new pack, of course. First the small and the easy. Chickens. Then larger things.$u" → continues.
     2. "So it's a ghost wolf?" → Wizard: "Crude. But not wrong. A ghost with teeth.$u" → continues.
-  - Wizard: "It grows strongest under the full moon. I have marked the moon's turnings for you. You will need them."
-  - *He waves a hand. A small pale moon appears beside the clock for a moment (the moon icon unlocks).*
-  - Wizard: "The next full moon is on the {{nextFullMoon}}. Watch the forest that night. And watch it from a distance."
+  - Wizard: "And you have touched its fur. I can see it on you. A faint silver, like frost on a window."
+  - Wizard: "Those touched by a pack spirit see the moon it hunts by. The Hollow Moon. The rest of the valley sees only the sky."
+  - *He waves a hand. A small pale moon appears beside the clock (the moon icon unlocks, showing this player's Hollow Moon).*
+  - Wizard: "It grows strongest when that moon is full. Yours will be full in {{nightsToHollowMoon}} nights. Watch it. And watch the forest from a distance."
   - Wizard: "It leaves a trail when it hunts. Look for it at night in Cindersap Forest. And, farmer..."
   - Wizard: "Do not let it bite you."
-- **Rewards:** the moon calendar (moon icon by the clock; Grimoire calendar page). Quest `SA_Q2_Wizard` completes.
+- **Rewards:** the Hollow Moon icon by the clock (this player's own phase) and the Grimoire's moon page. Quest `SA_Q2_Wizard` completes.
   New quest `SA_Q2_Tracks`: "Tracks by Moonlight" / "The Wizard says the creature leaves a trail when it hunts." / Objective: "Search Cindersap Forest at night."
 - **Done when:** event seen.
 
@@ -110,16 +111,17 @@ Sebastian (a funny red herring); and Linus goes missing.
   - *Sebastian and Sam go back to the telescope. Abigail walks the farmer to the path.*
   - Abigail: "Well. That was the most embarrassing moment of my life. And I once fell into the fountain at the Egg Festival."
   - Abigail: "At least we know who it isn't. Let's call it a night. Tomorrow I want to check on Linus. He's closest to the woods."
-- **Sets:** event seen. Quest `SA_Q2_Suspect` completes. World flag `SA_W2_LinusMissing` set at day end (the host's flag drives the world).
+- **Sets:** event seen. Quest `SA_Q2_Suspect` completes. Flag `SA_F2_LinusMissing` (this player's) set at day end.
 - **Play test:** at 11:30 PM by the lake with the quest active, the event plays and the Linus flag is set at day end.
 
 ### Scene 2.6: Linus is gone
 
 - **Id:** `SA_E2_EmptyTent`
 - **Trigger:** enter the Mountain map between 6 AM and 6 PM on any day after `SA_E2_Lake`.
-- **World change from the start of that day:** Linus is removed from the world (not drawn, schedule skipped, his tent is
-  open and empty, the campfire cold) while `SA_W2_LinusMissing` is set and `SA_E3_LinusReturns` isn't. Code removes him
-  each day start and puts him back the day the flag clears, so nothing is left behind.
+- **What changes, for this player only:** while `SA_F2_LinusMissing` is set and `SA_E3_LinusReturns` isn't, Linus
+  isn't drawn for this player and they can't talk to him or bump into him; his tent looks ripped open and the campfire
+  cold to them. His schedule, his real position and what other players see don't change, so nothing in the shared
+  world is touched and nothing is left behind if the story is reset or the mod removed.
 - **Cast:** Abigail.
 - **Beats:** Abigail stands by the cold campfire. She shows the farmer the tent flap ripped open and three deep claw marks
   on a tree beside it (map decoration, art: claw marks). A torn page flutters by the tent (the first diary page; picking
@@ -140,4 +142,4 @@ Sebastian (a funny red herring); and Linus goes missing.
   - Marnie: "Linus is missing? Oh, the poor dear. He was the only one who ever believed me about the coop.$s"
   - Gus: "Linus used to come by the back door for leftovers. Three nights, now. I've been leaving the plate out anyway."
   - Pam: "First the chickens, now people. I'm keeping the bus lights on all night, and I don't care what Lewis says."
-- **Play test:** the day after the lake, Linus is not on the Mountain map, the event plays at the tent; a reset puts him back the next day.
+- **Play test:** the day after the lake, Linus isn't drawn for this player and can't be talked to, the event plays at the tent; a second player still sees and talks to Linus; a reset shows him again at once.

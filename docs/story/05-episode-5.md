@@ -1,19 +1,19 @@
-# Episode 5: The Full Moon
+# Episode 5: The Hollow Moon
 
 Conventions, ids and rules: [00-conventions.md](00-conventions.md). Boss rules follow Stardew Baddies'
 [world-boss rules](https://github.com/afterian/stardewbaddies/blob/main/docs/world-boss-fights.md); the fight is built
 inside Stardew Alchemy with no dependency on Baddies.
 
-Goal: on the full moon night Abigail breaks the promise and goes alone. You follow her trail through the forest to the
+Goal: on the night the player's Hollow Moon is full, Abigail breaks the promise and goes alone. You follow her trail through the forest to the
 den behind the waterfall, and the two of you face the Hollow Wolf.
 
 ### Scene 5.1: Abigail is gone
 
 - **Id:** `SA_E5_AbigailGone`
-- **Trigger:** enter Pierre's General Store between 8 PM and 11 PM on the full moon named by `SA_Q5_FullMoon` (the
+- **Trigger:** enter Pierre's General Store between 8 PM and 11 PM on the player's full Hollow Moon night named by `SA_Q5_FullMoon` (the
   store's back door is open that night for the story). If the player hasn't come by 11 PM, Caroline sends a letter that
   arrives at once (`SA_L5_Caroline`: "@, have you seen Abigail? She isn't in her room and her window is open. -Caroline")
-  and the scene plays the next time the store is entered that night; if the night ends, the whole episode waits for the next full moon.
+  and the scene plays the next time the store is entered that night; if the night ends, the player's Hollow Moon is set 3 nights ahead and the episode waits for it.
 - **Cast:** Pierre, Caroline.
 - **Beats:** Pierre and Caroline are in the shop, worried. Caroline holds a folded note. They give it to the farmer.
 - **Dialogue:**
@@ -50,10 +50,10 @@ den behind the waterfall, and the two of you face the Hollow Wolf.
   3. Paw print: "Big. Bigger than at Marnie's. It's grown."
   4. A strand of purple hair caught on a branch: "Abigail went this way. Running."
   5. Paw print, with a hen feather: "It brought something back this way too."
-  6. *Two shadow wolves step out of the dark* (the boss's small adds, see 5.5; 30 health each, weak). After they're beaten: "Shadows that bite. The Witch didn't mention those."
+  6. *Two shadow wolves step out of the dark* (the boss's small adds, see 5.5; 30 health each, weak). After they're beaten: "Shadows that bite. The Wizard didn't mention those."
   7. Abigail's slingshot pebbles scattered on the path: "She was shooting at something here."
   8. At the river cliffs: "The prints go straight into the falling water."
-- **Safety:** if the player faints on the trail, they wake at home the next morning, the quest says "Abigail came home at dawn, shaken. She wants to try again next full moon.", and the episode waits for the next full moon (Abigail's lines in 5.1 change to "I'm not going without you this time. I mean it.").
+- **Safety:** if the player faints on the trail, they wake at home the next morning, the quest says "Abigail came home at dawn, shaken. She wants to try again in three nights.", the player's Hollow Moon is set 3 nights ahead, and the episode waits for the next full moon (Abigail's lines in 5.1 change to "I'm not going without you this time. I mean it.").
 - **Sets:** `SA_F5_Trail`.
 
 ### Scene 5.3: Behind the falling water
@@ -192,6 +192,6 @@ time, warns past 6 minutes); a render test checks eyes-only outside the shafts a
   - Abigail: "Grab that fur. It's glowing. Glowing things are always important."
   - Abigail: "Come on. Let's get these hens home before Marnie has a heart attack. And then I'm going to sleep for a week."
 - **Rewards:** `SA_HollowWolfFur`. The den's hens are returned to Marnie (shown at her ranch from the next day).
-  Quest `SA_Q5_FullMoon` completes. Letters for tomorrow: `SA_L6_Marnie`, `SA_L6_Witch` (Episode 6).
+  Quest `SA_Q5_FullMoon` completes. Letters for tomorrow: `SA_L6_Marnie`, `SA_L6_Wizard` (Episode 6).
 - **Then:** fade out; the farmer wakes at home the next morning (the night ends; no 2 AM faint penalty that night).
 - **Play test (launched only):** goto 5.4, run the fight with the Dodger bot, check the victory event, the fur, both letters the next day, and that Linus's changing state is cleared.
