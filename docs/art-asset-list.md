@@ -162,16 +162,32 @@ About six brews. Each needs a bottle and a buff bar icon. Names are working name
 | 48 | `sneeze-puff.png` | 16x16 | 4 | Sneeze cloud from a pranked villager |
 | 49 | `squeak-notes.png` | 16x16 | 4 | Squeaky little notes over someone with a squeaky voice |
 
-### Batch 6: The werewolf mystery (Phase 6, later, may change)
+### Batch 6: The Hollow Moon story
 
-The real storyline. Who gives the quest is still open (the Wizard, a new character, or a townsperson with a secret), so these rows wait for that choice.
+From the story script in [docs/story/](story/00-conventions.md). Each row says where it is used; the look is yours.
 
-| # | File | Size | Frames | What it is |
+| # | File | Size | Frames | Used for |
 | --- | --- | --- | --- | --- |
-| 50 | `clue-items.png` | 16x16 | about 6 | Story clue items (torn collar, silver bullet, old photo, map scrap, paw-print cast, locket) |
-| 51 | `paw-prints.png` | 16x16 | 4 | Paw-print trail on the ground to follow at night |
-| 52 | `wolf-shrine.png` | 32x48 | 4 | An old shrine in the woods where the mystery ends. Moonlight shimmer |
-| 53 | New character (if chosen) | 64x64 portraits; 16x32 walking sheet | about 6 expressions; 4 x 4 | Only if the quest giver is a new character |
+| 50 | `clue-items.png` | 16x16 | 6: Grey Fur Tuft, Torn Diary Page, Silver Shot, Hollow Wolf Fur, Abigail's Note, Abigail's Lure | Story items (episodes 1, 3, 4, 5) |
+| 51 | `paw-prints.png` | 16x16 | 4 (one print, 4 facings: down, right, up, left) | The trails in scenes 2.3 and 5.2 |
+| 52 | `hester-seal.png` | 16x16 | 2: whole, broken | The broken seal at the den entrance (scene 5.3) |
+| 53 | `witch.png` | 16x32 | 4 x 4 facings | The Witch as a character in her hut (episodes 3, 4, 6) |
+| 85 | `witch-portraits.png` | 64x64 | 6: neutral, happy, sad, annoyed, sly, surprised | The Witch's dialogue portraits (vanilla portrait sheet layout, 2 across) |
+| 86 | `hollow-wolf.png` | 64x64 | stand + walk 4 x 4 facings | The boss moving (scene 5.5). Feet on the bottom row, centred |
+| 87 | `hollow-wolf-attacks.png` | 64x64 | per attack, 4 facings: lunge (windup 2, strike 3, recover 2), swipe (windup 2, strike 2, recover 1), leap (crouch 2, air 2, land 2), howl (4), last leap (climb 3, hold 1, land 2) | The boss's attacks; each windup pose must read as that attack (the telegraph) |
+| 88 | `hollow-wolf-states.png` | 64x64 | stagger 2, pant (tired) 2 loop, stunned 2 loop, defeat lie-down 3 | Stagger, Act 3 rests, the stun after the Last Leap, the defeat |
+| 89 | `hollow-wolf-eyes.png` | 32x16 | 4 (blink, look left, look right, glare) | How the boss is drawn outside moonlight (eyes only), and "eyes in the dark" sightings |
+| 90 | `hollow-wolf-spirit.png` | 64x64 | 8 | The defeat turning into a spirit and fading (scene 5.6) |
+| 91 | `hollow-wolf-parts.png` | 32x32 | mane intact/broken, claws intact/broken (4) | Overlays showing the two breakable parts |
+| 92 | `shadow-wolf.png` | 32x32 | walk 4 x 4 facings, bite 3 x 4 facings, fade 4 | The small adds (scenes 5.2, 5.5) |
+| 93 | `telegraph-zones.png` | 16x16 | line, circle, half circle, cone edge (tintable) | Marked attack zones on the ground. Alchemy draws its own (no Baddies art) |
+| 94 | `moon-shaft.png` | 48x48 | 4, loops | A shaft of moonlight in the den |
+| 95 | `hollow-den.png` | tilesheet, 16x16 tiles | as needed | The Hollow Den map (about 20 x 16 tiles): cave floor, walls, roof cracks, grass nests |
+| 96 | `den-crack.png` | 32x48 | 2: hidden, open | The crack behind the waterfall in Cindersap |
+| 97 | `claw-marks.png` | 16x32 | 1 | On the tree by Linus's tent (scene 2.6) |
+| 98 | `moon-phases.png` | 12x12 | 4: new, waxing, full, waning | The moon icon by the clock and in the Grimoire |
+| 99 | `linus-changing.png` | 64x64 portraits (4) and 16x32 sprite (4 x 4) | as listed | Linus while he is changing (episodes 3-4) |
+| 100 | `abigail-slingshot.png` | 16x32 | aim 2, shoot 3 x 4 facings | Abigail fighting beside you (scene 5.5) and practising (scene 4.5) |
 
 ### Batch 7: More forms (Phase 7, later, may change)
 
