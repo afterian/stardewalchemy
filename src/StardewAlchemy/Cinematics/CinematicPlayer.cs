@@ -64,6 +64,7 @@ public static class CinematicPlayer
     {
         if (Active.Value is { Event: null })
             Active.Value = null;
+        SyncHud();
     }
 
     public static void Register(IModHelper modHelper, IMonitor log)
@@ -122,8 +123,27 @@ public static class CinematicPlayer
         }
     }
 
+    private static readonly PerScreen<bool> HidHud = new();
+
+    /// <summary>A shot played on its own hides the HUD (clock, toolbar) while it plays; events already hide it.</summary>
+    private static void SyncHud()
+    {
+        bool hide = Active.Value is { Event: null, Done: false };
+        if (hide && !HidHud.Value && Game1.displayHUD)
+        {
+            Game1.displayHUD = false;
+            HidHud.Value = true;
+        }
+        else if (!hide && HidHud.Value)
+        {
+            Game1.displayHUD = true;
+            HidHud.Value = false;
+        }
+    }
+
     private static void Advance()
     {
+        SyncHud();
         var run = Active.Value;
         if (run == null || run.Done)
             return;
@@ -151,6 +171,7 @@ public static class CinematicPlayer
             if (run.Event == null)
                 Active.Value = null;
         }
+        SyncHud();
     }
 
     private static void PlayCue(Cue cue)
@@ -168,6 +189,15 @@ public static class CinematicPlayer
     }
 
     // ---------------------------------------------------------------- drawing
+
+    /// <summary>Additive light for the game's premultiplied textures (BlendState.Additive would square the alpha and dim it).</summary>
+    private static readonly BlendState AddLight = new()
+    {
+        ColorSourceBlend = Microsoft.Xna.Framework.Graphics.Blend.One,
+        ColorDestinationBlend = Microsoft.Xna.Framework.Graphics.Blend.One,
+        AlphaSourceBlend = Microsoft.Xna.Framework.Graphics.Blend.One,
+        AlphaDestinationBlend = Microsoft.Xna.Framework.Graphics.Blend.One,
+    };
 
     private static readonly RasterizerState Clip = new() { ScissorTestEnable = true, CullMode = CullMode.None };
 
@@ -252,7 +282,7 @@ public static class CinematicPlayer
     private static void Begin(SpriteBatch b, Blend blend, bool clip)
     {
         b.End();
-        b.Begin(SpriteSortMode.Deferred, blend == Blend.Additive ? BlendState.Additive : BlendState.AlphaBlend, SamplerState.PointClamp,
+        b.Begin(SpriteSortMode.Deferred, blend == Blend.Additive ? AddLight : BlendState.AlphaBlend, SamplerState.PointClamp,
             rasterizerState: clip ? Clip : null);
     }
 
