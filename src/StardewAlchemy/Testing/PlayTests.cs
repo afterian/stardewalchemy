@@ -31,6 +31,7 @@ internal static class PlayTests
         WitchPlayTests.Register(tests);
         StoryTestKit.Register(tests, helper, monitor);
         tests.AddInputHandler(WerewolfAbilities.Instance);
+        tests.AddInputHandler(new StardewAlchemy.Witchcraft.GrimoireInput());
         tests.AddScenario("wolf-new-day", "A werewolf wakes up human the next morning", NewDay, launchedOnly: true);
         tests.AddScenario("map-busstop", "Logs the bus stop's warps and walkable tiles (for writing cutscenes)", MapProbe.BusStop, onlyWhenNamed: true);
         tests.AddScenario("story-data", "The story's letter, cutscene script and werewolf actor load", StoryData);

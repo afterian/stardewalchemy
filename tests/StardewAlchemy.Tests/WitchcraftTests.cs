@@ -222,3 +222,69 @@ public class BrewingTests
     public void BuffIconsAreInSheetOrder() =>
         Assert.Equal(new[] { 0, 1, 2, 3, 4, 5 }, new[] { "OwlsEye", "LuckyClover", "FeatherStep", "IronSkin", "MagnetTonic", "SleepySyrup" }.Select(b => BrewEffects.For(b, 0)!.BuffIconIndex));
 }
+
+public class GrimoireTests
+{
+    private static readonly Lazy<Dictionary<string, string>> I18n = new(() =>
+        System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(RepoPaths.Root, "src", "StardewAlchemy", "i18n", "default.json")))!);
+
+    [Fact]
+    public void EveryPageHasText()
+    {
+        foreach (var e in Grimoire.Entries)
+        {
+            Assert.True(I18n.Value.ContainsKey($"grimoire.{e.Id}.title"), e.Id + " title");
+            Assert.True(I18n.Value.ContainsKey($"grimoire.{e.Id}.text"), e.Id + " text");
+            foreach (var g in e.Goals)
+                Assert.True(I18n.Value.ContainsKey(e.Id.StartsWith("recipe.") ? "grimoire.goal.brew" : $"grimoire.goal.{e.Id}.{g.Key}"), e.Id + " goal " + g.Key);
+        }
+        for (int c = 1; c <= Grimoire.Chapters; c++)
+            Assert.True(I18n.Value.ContainsKey($"grimoire.chapter.{c}"));
+    }
+
+    [Fact]
+    public void IdsAreUnique() => Assert.Equal(Grimoire.Entries.Length, Grimoire.Entries.Select(e => e.Id).Distinct().Count());
+
+    [Fact]
+    public void ChaptersOpenWithTheirFlags()
+    {
+        var flags = new HashSet<string>();
+        bool Has(string f) => flags.Contains(f);
+        Assert.All(Enumerable.Range(1, Grimoire.Chapters), c => Assert.False(Grimoire.ChapterOpen(c, Has)));
+        flags.Add(Grimoire.FirstChange);
+        Assert.True(Grimoire.ChapterOpen(Grimoire.Werewolf, Has));
+        Assert.False(Grimoire.ChapterOpen(Grimoire.Cauldron, Has));
+        flags.Add(Grimoire.CauldronFlag);
+        Assert.True(Grimoire.ChapterOpen(Grimoire.Cauldron, Has));
+        Assert.False(Grimoire.ChapterOpen(Grimoire.Brews, Has));
+        flags.Add(Grimoire.Brewed(Brewing.OwlsEye));
+        Assert.True(Grimoire.ChapterOpen(Grimoire.Brews, Has));
+        flags.Add(Grimoire.Story("E1_AbigailRoom"));
+        Assert.True(Grimoire.ChapterOpen(Grimoire.Mystery, Has));
+    }
+
+    [Fact]
+    public void GoalsCount()
+    {
+        var flags = new HashSet<string> { Grimoire.Used("Swipe"), Grimoire.Used("Howl") };
+        Assert.Equal((2, 6), Grimoire.Goals(Grimoire.Werewolf, flags.Contains));
+    }
+
+    [Fact]
+    public void EveryRecipeAndDecorationHasAPage()
+    {
+        Assert.All(Brewing.All, r => Assert.Contains(Grimoire.Entries, e => e.Recipe == r));
+        Assert.All(WitchDecor.Decorations.Where(d => d.Kind == d.Name), d => Assert.Contains(Grimoire.Entries, e => e.Decoration == d));
+    }
+
+    [Fact]
+    public void GrimoireArt()
+    {
+        string Sheet(string n) => Path.Combine(RepoPaths.Root, "artwork", "exports", n + ".png");
+        Assert.Equal((7 * 16, 16), Png.Size(Sheet("grimoire-chapters")));
+        Assert.Equal((3 * 24, 24), Png.Size(Sheet("grimoire-tab")));
+        Assert.Equal((18, 9), Png.Size(Sheet("grimoire-goal")));
+        Assert.Equal((7 * 128, 32), Png.Size(Sheet("grimoire-headers")));
+        Assert.Equal((48, 48), Png.Size(Sheet("grimoire-frame")));
+    }
+}

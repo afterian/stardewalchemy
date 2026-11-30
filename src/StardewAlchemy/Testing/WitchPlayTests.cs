@@ -7,6 +7,7 @@ using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
 using SObject = StardewValley.Object;
 using WC = StardewAlchemy.Witchcraft.Witchcraft;
+using Grimoire = StardewAlchemy.Core.Witchcraft.Grimoire;
 
 namespace StardewAlchemy.Testing;
 
@@ -23,7 +24,9 @@ internal static class WitchPlayTests
         tests.AddScenario("witch-pranks", "Pranks on a villager: toads, sneezes, squeaks and a hat swap, with no friendship change", PranksTest);
         tests.AddCoverage("witchcraft", "The Witch's Cauldron, the witch's room, crops and brews (phases 3-4)",
             new[] { "witch-data", "witch-cauldron", "witch-room", "witch-crops", "witch-brews" });
+        tests.AddScenario("witch-grimoire", "The Grimoire opens from its item, its chapters open as you go, and every open chapter draws", GrimoireTest);
         tests.AddCoverage("pranks", "Pranks (phase 5)", new[] { "witch-pranks" });
+        tests.AddCoverage("grimoire", "The Grimoire guide book", new[] { "witch-grimoire" });
     }
 
     private static Farmer Who => Game1.player;
@@ -299,5 +302,44 @@ internal static class WitchPlayTests
             who.hat.Value = oldHat;
             t.HoldNothing();
         }
+    }
+
+    private static IEnumerable<object?> GrimoireTest(IPlayTest t)
+    {
+        Clear(t);
+        var who = Who;
+        WC.Unlock(who, giveCauldron: false);
+        who.mailReceived.Add(Grimoire.FirstChange);
+        who.mailReceived.Add(Grimoire.Used("Swipe"));
+        who.mailReceived.Add(Grimoire.Brewed(Brewing.OwlsEye));
+        who.mailReceived.Add(Grimoire.Brewed(Brewing.ToadJar));
+        who.eventsSeen.Add(Core.Story.Stories.IntroEventId);
+        t.StandAt(t.Tile(4, 3), 2);
+
+        t.Step("use the Grimoire item");
+        t.Hold(WitchItems.Grimoire.QualifiedId);
+        t.Check("the action button opens the book", t.Action(t.Tile(4, 4)) && Game1.activeClickableMenu is GrimoireMenu);
+        if (Game1.activeClickableMenu is not GrimoireMenu menu)
+            yield break;
+        var has = GrimoireBook.Has(who);
+        foreach (int c in Enumerable.Range(1, Grimoire.Chapters))
+        {
+            bool open = Grimoire.ChapterOpen(c, has);
+            if (c == Grimoire.OtherForms)
+                t.Check("Other Forms waits for the forms", !open);
+            if (!open)
+                continue;
+            menu.ShowChapter(c);
+            var first = Grimoire.InChapter(c).First(e => e.IsOpen(has));
+            menu.Choose(first.Id);
+            yield return t.WaitTicks(5);
+            yield return t.Screenshot("grimoire chapter " + c);
+        }
+        t.Check("the mystery has the bus stop page", Grimoire.Entries.First(e => e.Id == "mystery.busstop").IsOpen(has));
+        t.Check("Brews shows Owl's Eye", Grimoire.Entries.First(e => e.Recipe == Brewing.OwlsEye).IsOpen(has));
+        t.Check("Brews hides recipes not brewed yet", !Grimoire.Entries.First(e => e.Recipe == Brewing.IronSkin).IsOpen(has));
+        t.Check("room tier 1 is open", has(Grimoire.TierFlag(1)));
+        t.CloseMenu();
+        t.HoldNothing();
     }
 }

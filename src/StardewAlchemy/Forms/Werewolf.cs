@@ -114,6 +114,8 @@ internal static class Werewolf
     private static void SetWolf(Farmer who, bool quiet)
     {
         who.modData[FormState.ModDataKey] = new FormState(FormState.Werewolf, Today).Encode();
+        if (who.IsLocalPlayer)
+            who.mailReceived.Add(Core.Witchcraft.Grimoire.FirstChange);
         WolfActors.Forget(who);
         ApplyBuff(who);
         if (!quiet)
@@ -154,6 +156,7 @@ internal static class Werewolf
             who.buffs.Remove(LopeBuffId);
             return;
         }
+        who.mailReceived.Add(Core.Witchcraft.Grimoire.Used("Lope"));
         var effects = new BuffEffects();
         effects.Speed.Value = WerewolfRules.LopeSpeedBonus;
         who.applyBuff(new Buff(LopeBuffId, BuildInfo.ModName, duration: Buff.ENDLESS, effects: effects) { visible = false });

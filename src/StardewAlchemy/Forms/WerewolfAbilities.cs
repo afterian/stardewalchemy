@@ -206,6 +206,7 @@ internal sealed class WerewolfAbilities
             return false;
         var who = Player;
         Actor.Start(who, WerewolfActions.Swipe);
+        who.mailReceived.Add(Core.Witchcraft.Grimoire.Used("Swipe"));
         who.freezePause = WerewolfSets.Swipe.DurationMs;
         who.currentLocation.playSound("daggerswipe");
         swipeStart = Now;
@@ -328,6 +329,7 @@ internal sealed class WerewolfAbilities
     {
         var who = Player;
         Actor.Start(who, WerewolfActions.PounceLeap);
+        who.mailReceived.Add(Core.Witchcraft.Grimoire.Used("Pounce"));
         who.Stamina -= WerewolfRules.PounceEnergy;
         who.freezePause = WerewolfSets.PounceLeap.DurationMs;
         who.currentLocation.playSound("dwop");
@@ -428,6 +430,7 @@ internal sealed class WerewolfAbilities
         hoe ??= new Hoe();
         hoe.lastUser = who;
         who.Stamina -= WerewolfRules.DigEnergy;
+        who.mailReceived.Add(Core.Witchcraft.Grimoire.Used("Dig"));
         obj.performToolAction(hoe);
     }
 
@@ -440,6 +443,7 @@ internal sealed class WerewolfAbilities
         if (!CanAct || Actor.Busy)
             return -1;
         Actor.Start(who, WerewolfActions.Sniff);
+        who.mailReceived.Add(Core.Witchcraft.Grimoire.Used("Sniff"));
         who.freezePause = WerewolfActions.SniffMs;
         who.currentLocation.playSound("breathin");
         LastSniffed.Clear();
@@ -475,6 +479,7 @@ internal sealed class WerewolfAbilities
         howlReadyAt = Now + WerewolfRules.HowlCooldownMs;
         LastHowlAt = Now;
         Actor.Start(who, WerewolfActions.Howl);
+        who.mailReceived.Add(Core.Witchcraft.Grimoire.Used("Howl"));
         who.freezePause = WerewolfSets.Howl.DurationMs;
         var location = who.currentLocation;
         DelayedAction.playSoundAfterDelay("dog_bark", 360, location);

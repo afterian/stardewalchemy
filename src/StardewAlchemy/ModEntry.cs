@@ -37,6 +37,8 @@ public sealed class ModEntry : Mod
         CauldronMenu.Helper = helper;
         Witchcraft.Witchcraft.Init(helper, Monitor, harmony);
         Pranks.Init(helper, Monitor, config, harmony);
+        GrimoireMenu.Helper = helper;
+        GrimoireBook.Init(helper);
 
         helper.Events.GameLoop.DayEnding += (_, _) => Werewolf.Revert(Game1.player, quiet: true);
         helper.Events.GameLoop.DayStarted += (_, _) => Werewolf.Revert(Game1.player, quiet: true);
@@ -50,6 +52,12 @@ public sealed class ModEntry : Mod
         helper.ConsoleCommands.Add("alchemy_human", "Turns you back into a human.", (_, _) => IfReady(() => Werewolf.Revert(Game1.player, animate: true)));
         helper.ConsoleCommands.Add("alchemy_potion", "Puts a Moonlit Draught (the werewolf test potion) in your backpack.", (_, _) => IfReady(() =>
             Game1.player.addItemByMenuIfNecessary(ItemRegistry.Create(BuildInfo.MoonlitDraughtQualifiedId))));
+        helper.ConsoleCommands.Add("alchemy_grimoire", "Gives you the Grimoire (the story's guide book) and opens it.", (_, _) => IfReady(() =>
+        {
+            if (!Game1.player.Items.ContainsId(WitchItems.Grimoire.QualifiedId))
+                Game1.player.addItemByMenuIfNecessary(ItemRegistry.Create(WitchItems.Grimoire.QualifiedId));
+            GrimoireBook.Open();
+        }));
         helper.ConsoleCommands.Add("alchemy_unlock", "Gives the Witch's Cauldron and its recipes (as the end of the story will). Add 'all' for every decoration, ingredient and brew too.", (_, args) => IfReady(() =>
         {
             Witchcraft.Witchcraft.Unlock(Game1.player, giveCauldron: true);

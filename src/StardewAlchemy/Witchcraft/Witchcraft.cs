@@ -65,8 +65,11 @@ internal static class Witchcraft
         who.mailReceived.Add(Brewing.WerewolfDraught.LearnFlag);
         who.mailReceived.Add(Brewing.WolfsbaneDraught.LearnFlag);
         LearnRecipes(who);
+        GrimoireBook.Refresh(who);
         if (giveCauldron)
             who.addItemByMenuIfNecessary(ItemRegistry.Create(WitchDecor.Cauldron.QualifiedId));
+        if (giveCauldron && !who.Items.ContainsId(WitchItems.Grimoire.QualifiedId))
+            who.addItemByMenuIfNecessary(ItemRegistry.Create(WitchItems.Grimoire.QualifiedId));
     }
 
     /// <summary>Teaches the crafting recipes for the tiers the player has reached (tier 1 with the cauldron, 2 after 3 brews, 3 after 10).</summary>
@@ -182,6 +185,9 @@ internal static class Witchcraft
         {
             SetState(cauldron, state.Doses > 0 && state.Brewing != null ? state : CauldronState.Empty);
             who.modData[BrewsMadeKey] = (BrewsMade(who) + bottled).ToString();
+            who.mailReceived.Add(Grimoire.Brewed(recipe));
+            who.mailReceived.Add(Ids.Flag("FirstBrew"));
+            GrimoireBook.Refresh(who);
             LearnRecipes(who);
             location.playSound("bubbles");
             var fx = new TemporaryAnimatedSprite(Ids.Texture("cauldron-bottle"), new Rectangle(0, 0, 32, 32), 120f, 6, 0, DrawPosition(cauldron),

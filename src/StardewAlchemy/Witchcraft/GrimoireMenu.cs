@@ -1,0 +1,202 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using StardewAlchemy.Core.Witchcraft;
+using StardewModdingAPI;
+using StardewValley;
+using StardewValley.BellsAndWhistles;
+using StardewValley.Menus;
+
+namespace StardewAlchemy.Witchcraft;
+
+/// <summary>
+/// The Grimoire: a two-page book. Chapter tabs along the top (the art team's tab and icon per chapter, locked until a
+/// page in it opens), the chapter header and its pages on the left, the chosen page on the right with its goals, a live
+/// recipe or decoration, and how many goals of the chapter are done.
+/// </summary>
+internal sealed class GrimoireMenu : IClickableMenu
+{
+    private const int Rows = 8;
+    public static IModHelper Helper = null!;
+    private static string T(string key, object? tokens = null) => Helper.Translation.Get(key, tokens);
+
+    private readonly List<ClickableComponent> tabs = new(), rows = new();
+    private readonly Func<string, bool> has;
+    private int scroll;
+
+    public int Chapter { get; private set; }
+    public string? Selected { get; private set; }
+
+    public GrimoireMenu(int chapter = 0)
+        : base(0, 0, Math.Min(1200, Game1.uiViewport.Width - 64), Math.Min(760, Game1.uiViewport.Height - 64), true)
+    {
+        has = GrimoireBook.Has(Game1.player);
+        Chapter = chapter > 0 ? chapter : Enumerable.Range(1, Grimoire.Chapters).FirstOrDefault(c => Grimoire.ChapterOpen(c, has), 1);
+        Layout();
+        Game1.playSound("shwip");
+    }
+
+    private int LeftX => xPositionOnScreen + 64;
+    private int RightX => xPositionOnScreen + width / 2 + 40;
+    private int PageW => width / 2 - 104;
+    private List<GrimoireEntry> Entries => Grimoire.InChapter(Chapter).ToList();
+
+    private void Layout()
+    {
+        xPositionOnScreen = (Game1.uiViewport.Width - width) / 2;
+        yPositionOnScreen = (Game1.uiViewport.Height - height) / 2;
+        tabs.Clear();
+        for (int c = 1; c <= Grimoire.Chapters; c++)
+            tabs.Add(new ClickableComponent(new Rectangle(xPositionOnScreen + 64 + (c - 1) * 104, yPositionOnScreen - 80, 96, 96), c.ToString()) { myID = 100 + c });
+        rows.Clear();
+        for (int i = 0; i < Rows; i++)
+            rows.Add(new ClickableComponent(new Rectangle(LeftX, yPositionOnScreen + 200 + i * 60, PageW, 56), i.ToString()) { myID = i });
+        upperRightCloseButton = new ClickableTextureComponent(new Rectangle(xPositionOnScreen + width - 36, yPositionOnScreen - 8, 48, 48), Game1.mouseCursors, new Rectangle(337, 494, 12, 12), 4f);
+        allClickableComponents = tabs.Concat(rows).Append(upperRightCloseButton).ToList();
+    }
+
+    public override void gameWindowSizeChanged(Rectangle oldBounds, Rectangle newBounds)
+    {
+        width = Math.Min(1200, Game1.uiViewport.Width - 64);
+        height = Math.Min(760, Game1.uiViewport.Height - 64);
+        Layout();
+    }
+
+    public void ShowChapter(int chapter)
+    {
+        Chapter = chapter;
+        scroll = 0;
+        Selected = null;
+        Game1.playSound("shwip");
+    }
+
+    public void Choose(string id)
+    {
+        Selected = id;
+        Game1.playSound("smallSelect");
+    }
+
+    public override void receiveLeftClick(int x, int y, bool playSound = true)
+    {
+        base.receiveLeftClick(x, y, playSound);
+        foreach (var tab in tabs)
+            if (tab.containsPoint(x, y))
+            {
+                int c = int.Parse(tab.name);
+                if (Grimoire.ChapterOpen(c, has))
+                    ShowChapter(c);
+                else
+                    Game1.playSound("cancel");
+                return;
+            }
+        var entries = Entries;
+        for (int i = 0; i < rows.Count; i++)
+            if (rows[i].containsPoint(x, y) && scroll + i < entries.Count && entries[scroll + i].IsOpen(has))
+            {
+                Choose(entries[scroll + i].Id);
+                return;
+            }
+    }
+
+    public override void receiveScrollWheelAction(int direction) =>
+        scroll = Math.Clamp(scroll + (direction > 0 ? -1 : 1), 0, Math.Max(0, Entries.Count - Rows));
+
+    public override void draw(SpriteBatch b)
+    {
+        b.Draw(Game1.fadeToBlackRect, Game1.graphics.GraphicsDevice.Viewport.Bounds, Color.Black * 0.6f);
+
+        // Tabs above the book.
+        var tabTex = Game1.content.Load<Texture2D>(Ids.Texture("grimoire-tab"));
+        var icons = Game1.content.Load<Texture2D>(Ids.Texture("grimoire-chapters"));
+        foreach (var tab in tabs)
+        {
+            int c = int.Parse(tab.name);
+            bool open = Grimoire.ChapterOpen(c, has);
+            int frame = !open ? 2 : c == Chapter ? 1 : 0;
+            b.Draw(tabTex, new Vector2(tab.bounds.X, tab.bounds.Y), new Rectangle(frame * 24, 0, 24, 24), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 0.86f);
+            b.Draw(icons, new Vector2(tab.bounds.X + 16, tab.bounds.Y + 16), new Rectangle((c - 1) * 16, 0, 16, 16), open ? Color.White : Color.Black * 0.5f, 0f, Vector2.Zero, 4f, SpriteEffects.None, 0.87f);
+        }
+
+        CauldronMenu.NineSlice(b, Game1.content.Load<Texture2D>(Ids.Texture("grimoire-frame")), new Rectangle(xPositionOnScreen, yPositionOnScreen, width, height));
+
+        // Left page: header, chapter name, goals, the pages.
+        var headers = Game1.content.Load<Texture2D>(Ids.Texture("grimoire-headers"));
+        b.Draw(headers, new Vector2(LeftX + (PageW - 384) / 2, yPositionOnScreen + 48), new Rectangle((Chapter - 1) * 128, 0, 128, 32), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, 0.87f);
+        string chapterName = T($"grimoire.chapter.{Chapter}");
+        var (done, total) = Grimoire.Goals(Chapter, has);
+        Utility.drawTextWithShadow(b, chapterName, Game1.dialogueFont, new Vector2(LeftX, yPositionOnScreen + 150), Game1.textColor);
+        if (total > 0)
+            Utility.drawTextWithShadow(b, T("grimoire.goals", new { done, total }), Game1.smallFont, new Vector2(LeftX + PageW - 120, yPositionOnScreen + 162), Game1.textColor);
+
+        var entries = Entries;
+        var locked = Game1.content.Load<Texture2D>(Ids.Texture("grimoire-locked"));
+        for (int i = 0; i < rows.Count && scroll + i < entries.Count; i++)
+        {
+            var e = entries[scroll + i];
+            var r = rows[i].bounds;
+            bool open = e.IsOpen(has);
+            if (e.Id == Selected)
+                b.Draw(Game1.staminaRect, r, new Color(255, 230, 160) * 0.35f);
+            if (!open)
+                b.Draw(locked, new Vector2(r.X, r.Y + 4), new Rectangle(0, 0, 16, 16), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, 0.88f);
+            else if (e.Icon != null)
+                ItemRegistry.Create(e.Icon).drawInMenu(b, new Vector2(r.X - 8, r.Y - 8), 0.75f, 1f, 0.88f, StackDrawType.Hide);
+            else
+                b.Draw(icons, new Vector2(r.X, r.Y + 4), new Rectangle((Chapter - 1) * 16, 0, 16, 16), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, 0.88f);
+            Utility.drawTextWithShadow(b, open ? T($"grimoire.{e.Id}.title") : T("grimoire.locked"), Game1.smallFont, new Vector2(r.X + 64, r.Y + 12), open ? Game1.textColor : Game1.textColor * 0.45f);
+            if (open && e.Goals.Length > 0 && e.Goals.All(g => has(g.Flag)))
+                DrawBox(b, new Vector2(r.Right - 40, r.Y + 14), true);
+        }
+
+        // Right page: the chosen page.
+        var chosen = entries.FirstOrDefault(e => e.Id == Selected && e.IsOpen(has));
+        if (chosen == null)
+            Utility.drawTextWithShadow(b, Game1.parseText(T("grimoire.pick"), Game1.smallFont, PageW), Game1.smallFont, new Vector2(RightX, yPositionOnScreen + 80), Game1.textColor * 0.7f);
+        else
+            DrawPage(b, chosen);
+
+        base.draw(b);
+        drawMouse(b);
+    }
+
+    private void DrawPage(SpriteBatch b, GrimoireEntry e)
+    {
+        float y = yPositionOnScreen + 64;
+        SpriteText.drawString(b, T($"grimoire.{e.Id}.title"), RightX, (int)y);
+        y += 72;
+        string body = T($"grimoire.{e.Id}.text", new { nights = GrimoireBook.NightsToMoon(Game1.player) });
+        string parsed = Game1.parseText(body, Game1.smallFont, PageW);
+        Utility.drawTextWithShadow(b, parsed, Game1.smallFont, new Vector2(RightX, y), Game1.textColor);
+        y += Game1.smallFont.MeasureString(parsed).Y + 24;
+
+        if (e.Recipe is { } r)
+        {
+            string main = string.Join(" / ", r.Mains.Where(m => !ItemRegistry.GetDataOrErrorItem(m).IsErrorItem).Select(m => ItemRegistry.GetDataOrErrorItem(m).DisplayName));
+            string baseName = T(r.Base == BrewBase.Milk ? "cauldron.base.milk" : r.Base == BrewBase.Water ? "cauldron.base.water" : "grimoire.base.any");
+            foreach (string line in new[]
+            {
+                T("grimoire.recipe.base", new { name = baseName }), T("grimoire.recipe.main", new { name = main }),
+                T("grimoire.recipe.power", new { power = r.Power }), T("grimoire.recipe.time", new { hours = r.Minutes / 60f, doses = r.Doses }),
+            })
+            {
+                Utility.drawTextWithShadow(b, line, Game1.smallFont, new Vector2(RightX, y), Game1.textColor);
+                y += 36;
+            }
+            y += 12;
+        }
+        if (e.Decoration is { } d)
+        {
+            string mats = string.Join(", ", d.Recipe.Select(m => $"{ItemRegistry.GetDataOrErrorItem(m.Item).DisplayName} x{m.Count}"));
+            Utility.drawTextWithShadow(b, Game1.parseText(T("grimoire.decor", new { tier = d.Tier, mats }), Game1.smallFont, PageW), Game1.smallFont, new Vector2(RightX, y), Game1.textColor);
+            y += 84;
+        }
+        foreach (var g in e.Goals)
+        {
+            DrawBox(b, new Vector2(RightX, y + 6), has(g.Flag));
+            Utility.drawTextWithShadow(b, T($"grimoire.goal.{(e.Id.StartsWith("recipe.") ? "brew" : e.Id + "." + g.Key)}"), Game1.smallFont, new Vector2(RightX + 52, y), Game1.textColor);
+            y += 40;
+        }
+    }
+
+    private static void DrawBox(SpriteBatch b, Vector2 at, bool ticked) =>
+        b.Draw(Game1.content.Load<Texture2D>(Ids.Texture("grimoire-goal")), at, new Rectangle(ticked ? 9 : 0, 0, 9, 9), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, 0.88f);
+}
