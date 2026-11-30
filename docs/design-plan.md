@@ -11,7 +11,7 @@ Stardew Alchemy is a small, Stardew-sized take on the Minecraft mod Witchery: tr
 3. **Witch's Cauldron and first potions** (Werewolf Draught, Wolfsbane). Must feel different from Stardew Thaumaturge's cauldron. **Cauldron power:** crafted witchy pieces placed around it (candles, herb racks, skulls, crystal balls, cobwebs) raise its power; stronger brews need more, so the player builds a decorated witch's room.
 4. **Buffs and debuffs** (about six, using the game's buff system).
 5. **Pranks** on villagers and other players (toad shower, squeaky voice, sneezing fit, hat swap); players can opt out.
-6. **The lycanthrope storyline** on the Phase 2 framework; unlocks the cauldron, the Draught, stronger forms.
+6. **The lycanthrope storyline** (outline draft 2026-11-30: "The Hollow Moon", https://claude.ai/artifact/NWV6Hra7hcvAHkSCRpq2KG; prologue built, 6 episodes, Hollow Wolf boss, fur unlocks the Werewolf Draught) on the Phase 2 framework; unlocks the cauldron, the Draught, stronger forms.
 7. **More forms:** Wolfman combat form for the Mines, maybe small fun forms.
 
 **The Grimoire (guide book, user 2026-11-30):** like Stardew Thaumaturge's Almanac (`AlmanacMenu`, `Core/Almanac.cs`): chapter tabs, entries that open as you go, per-player goals, live recipes. No research currency: entries open from story progress and discoveries. Arrives with the story (giver decided with the story); `alchemy_grimoire` gives it for testing. Chapters: 1 The Mystery (clues, riddles), 2 The Werewolf (abilities, controls; opens on first change), 3 The Witch's Cauldron (brewing, known recipes), 4 The Witch's Room (decorations, cauldron power), 5 Brews, 6 Pranks, 7 Other Forms. Art: rows 78-84.

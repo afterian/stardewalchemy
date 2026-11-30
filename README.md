@@ -4,6 +4,7 @@ A Stardew Valley SMAPI mod by afterian, inspired by the Minecraft mod Witchery: 
 
 - [Handoff](docs/HANDOFF.md): status, decisions, next steps. **Start here.**
 - [Design](https://claude.ai/artifact/KTb8iYQdr7MdkYjWpMeuyP) (living doc) and its [summary](docs/design-plan.md).
+- [Story outline: The Hollow Moon](https://claude.ai/artifact/NWV6Hra7hcvAHkSCRpq2KG) (living doc, draft for review).
 - [Werewolf abilities and code](docs/werewolf-design.md).
 - [Art brief and asset list](docs/art-asset-list.md): every sprite, frame and icon for the art team.
 - [Decisions](docs/decisions.md): confirmed choices and open questions.

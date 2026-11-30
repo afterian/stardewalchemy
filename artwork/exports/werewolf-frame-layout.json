@@ -1,0 +1,3886 @@
+{
+  "schema_version": 1,
+  "directions": [
+    "down",
+    "right",
+    "up",
+    "left"
+  ],
+  "cell": [
+    32,
+    32
+  ],
+  "origin": [
+    16,
+    31
+  ],
+  "rows": [
+    {
+      "row": 0,
+      "animation": "werewolf",
+      "facing": "down",
+      "frames": 5
+    },
+    {
+      "row": 1,
+      "animation": "werewolf",
+      "facing": "right",
+      "frames": 5
+    },
+    {
+      "row": 2,
+      "animation": "werewolf",
+      "facing": "up",
+      "frames": 5
+    },
+    {
+      "row": 3,
+      "animation": "werewolf",
+      "facing": "left",
+      "frames": 5
+    }
+  ],
+  "sockets": [
+    {
+      "row": 0,
+      "col": 0,
+      "eyes": [
+        16,
+        7
+      ],
+      "paw": [
+        10,
+        20
+      ]
+    },
+    {
+      "row": 0,
+      "col": 1,
+      "eyes": [
+        16,
+        7
+      ],
+      "paw": [
+        11,
+        20
+      ]
+    },
+    {
+      "row": 0,
+      "col": 2,
+      "eyes": [
+        16,
+        7
+      ],
+      "paw": [
+        11,
+        20
+      ]
+    },
+    {
+      "row": 0,
+      "col": 3,
+      "eyes": [
+        16,
+        7
+      ],
+      "paw": [
+        11,
+        20
+      ]
+    },
+    {
+      "row": 0,
+      "col": 4,
+      "eyes": [
+        16,
+        7
+      ],
+      "paw": [
+        22,
+        19
+      ]
+    },
+    {
+      "row": 1,
+      "col": 0,
+      "eyes": [
+        19,
+        6
+      ],
+      "paw": [
+        16,
+        18
+      ]
+    },
+    {
+      "row": 1,
+      "col": 1,
+      "eyes": [
+        19,
+        6
+      ],
+      "paw": [
+        14,
+        19
+      ]
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "eyes": [
+        19,
+        6
+      ],
+      "paw": [
+        18,
+        18
+      ]
+    },
+    {
+      "row": 1,
+      "col": 3,
+      "eyes": [
+        19,
+        6
+      ],
+      "paw": [
+        19,
+        19
+      ]
+    },
+    {
+      "row": 1,
+      "col": 4,
+      "eyes": [
+        19,
+        6
+      ],
+      "paw": [
+        19,
+        18
+      ]
+    },
+    {
+      "row": 2,
+      "col": 0,
+      "eyes": null,
+      "paw": [
+        21,
+        20
+      ]
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "eyes": null,
+      "paw": [
+        22,
+        19
+      ]
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "eyes": null,
+      "paw": [
+        21,
+        20
+      ]
+    },
+    {
+      "row": 2,
+      "col": 3,
+      "eyes": null,
+      "paw": [
+        22,
+        20
+      ]
+    },
+    {
+      "row": 2,
+      "col": 4,
+      "eyes": null,
+      "paw": [
+        22,
+        20
+      ]
+    },
+    {
+      "row": 3,
+      "col": 0,
+      "eyes": [
+        12,
+        6
+      ],
+      "paw": [
+        15,
+        18
+      ]
+    },
+    {
+      "row": 3,
+      "col": 1,
+      "eyes": [
+        13,
+        6
+      ],
+      "paw": [
+        18,
+        19
+      ]
+    },
+    {
+      "row": 3,
+      "col": 2,
+      "eyes": [
+        13,
+        6
+      ],
+      "paw": [
+        16,
+        19
+      ]
+    },
+    {
+      "row": 3,
+      "col": 3,
+      "eyes": [
+        13,
+        6
+      ],
+      "paw": [
+        18,
+        19
+      ]
+    },
+    {
+      "row": 3,
+      "col": 4,
+      "eyes": [
+        13,
+        6
+      ],
+      "paw": [
+        13,
+        17
+      ]
+    }
+  ],
+  "sheets": {
+    "werewolf.png": {
+      "file": "werewolf.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 130,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf",
+          "facing": "down",
+          "frames": 5
+        },
+        {
+          "row": 1,
+          "animation": "werewolf",
+          "facing": "right",
+          "frames": 5
+        },
+        {
+          "row": 2,
+          "animation": "werewolf",
+          "facing": "up",
+          "frames": 5
+        },
+        {
+          "row": 3,
+          "animation": "werewolf",
+          "facing": "left",
+          "frames": 5
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            10,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            11,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            11,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            11,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            22,
+            19
+          ]
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "eyes": [
+            19,
+            6
+          ],
+          "paw": [
+            16,
+            18
+          ]
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "eyes": [
+            19,
+            6
+          ],
+          "paw": [
+            14,
+            19
+          ]
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "eyes": [
+            19,
+            6
+          ],
+          "paw": [
+            18,
+            18
+          ]
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "eyes": [
+            19,
+            6
+          ],
+          "paw": [
+            19,
+            19
+          ]
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "eyes": [
+            19,
+            6
+          ],
+          "paw": [
+            19,
+            18
+          ]
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "eyes": null,
+          "paw": [
+            21,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "eyes": null,
+          "paw": [
+            22,
+            19
+          ]
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            21,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "eyes": null,
+          "paw": [
+            22,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "eyes": null,
+          "paw": [
+            22,
+            20
+          ]
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "eyes": [
+            12,
+            6
+          ],
+          "paw": [
+            15,
+            18
+          ]
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "eyes": [
+            13,
+            6
+          ],
+          "paw": [
+            18,
+            19
+          ]
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "eyes": [
+            13,
+            6
+          ],
+          "paw": [
+            16,
+            19
+          ]
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "eyes": [
+            13,
+            6
+          ],
+          "paw": [
+            18,
+            19
+          ]
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "eyes": [
+            13,
+            6
+          ],
+          "paw": [
+            13,
+            17
+          ]
+        }
+      ]
+    },
+    "werewolf-idle.png": {
+      "file": "werewolf-idle.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 250,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-idle",
+          "facing": "down",
+          "frames": 4
+        },
+        {
+          "row": 1,
+          "animation": "werewolf-idle",
+          "facing": "right",
+          "frames": 4
+        },
+        {
+          "row": 2,
+          "animation": "werewolf-idle",
+          "facing": "up",
+          "frames": 4
+        },
+        {
+          "row": 3,
+          "animation": "werewolf-idle",
+          "facing": "left",
+          "frames": 4
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            16,
+            8
+          ],
+          "paw": [
+            8,
+            21
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            15,
+            7
+          ],
+          "paw": [
+            8,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "eyes": [
+            15,
+            8
+          ],
+          "paw": [
+            7,
+            21
+          ]
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "eyes": [
+            15,
+            9
+          ],
+          "paw": [
+            7,
+            21
+          ]
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "eyes": [
+            21,
+            7
+          ],
+          "paw": [
+            17,
+            21
+          ]
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "eyes": [
+            20,
+            6
+          ],
+          "paw": [
+            16,
+            20
+          ]
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            16,
+            20
+          ]
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "eyes": [
+            21,
+            8
+          ],
+          "paw": [
+            16,
+            22
+          ]
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "eyes": null,
+          "paw": [
+            23,
+            21
+          ]
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "eyes": null,
+          "paw": [
+            23,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            24,
+            21
+          ]
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "eyes": null,
+          "paw": [
+            23,
+            21
+          ]
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "eyes": [
+            10,
+            7
+          ],
+          "paw": [
+            16,
+            20
+          ]
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "eyes": [
+            11,
+            6
+          ],
+          "paw": [
+            15,
+            20
+          ]
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            14,
+            21
+          ]
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "eyes": [
+            9,
+            7
+          ],
+          "paw": [
+            13,
+            21
+          ]
+        }
+      ]
+    },
+    "werewolf-howl.png": {
+      "file": "werewolf-howl.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 120,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-howl",
+          "facing": "down",
+          "frames": 6
+        },
+        {
+          "row": 1,
+          "animation": "werewolf-howl",
+          "facing": "right",
+          "frames": 6
+        },
+        {
+          "row": 2,
+          "animation": "werewolf-howl",
+          "facing": "up",
+          "frames": 6
+        },
+        {
+          "row": 3,
+          "animation": "werewolf-howl",
+          "facing": "left",
+          "frames": 6
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            9,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            16,
+            10
+          ],
+          "paw": [
+            8,
+            22
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            8,
+            19
+          ]
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "eyes": null,
+          "paw": [
+            5,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "eyes": null,
+          "paw": [
+            7,
+            21
+          ]
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "eyes": [
+            16,
+            8
+          ],
+          "paw": [
+            9,
+            21
+          ]
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "eyes": [
+            21,
+            5
+          ],
+          "paw": [
+            22,
+            19
+          ]
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "eyes": [
+            24,
+            8
+          ],
+          "paw": [
+            24,
+            22
+          ]
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            22,
+            21
+          ]
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "eyes": null,
+          "paw": [
+            25,
+            19
+          ]
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "eyes": null,
+          "paw": [
+            25,
+            20
+          ]
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "eyes": [
+            21,
+            6
+          ],
+          "paw": [
+            21,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "eyes": null,
+          "paw": [
+            22,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "eyes": null,
+          "paw": [
+            23,
+            21
+          ]
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            24,
+            18
+          ]
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "eyes": null,
+          "paw": [
+            25,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "eyes": null,
+          "paw": [
+            25,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "eyes": null,
+          "paw": [
+            23,
+            20
+          ]
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "eyes": [
+            10,
+            5
+          ],
+          "paw": [
+            9,
+            19
+          ]
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "eyes": [
+            7,
+            8
+          ],
+          "paw": [
+            6,
+            19
+          ]
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            7,
+            18
+          ]
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "eyes": null,
+          "paw": [
+            6,
+            19
+          ]
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "eyes": null,
+          "paw": [
+            5,
+            19
+          ]
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "eyes": [
+            10,
+            6
+          ],
+          "paw": [
+            9,
+            20
+          ]
+        }
+      ]
+    },
+    "werewolf-sniff.png": {
+      "file": "werewolf-sniff.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 160,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-sniff",
+          "facing": "down",
+          "frames": 4
+        },
+        {
+          "row": 1,
+          "animation": "werewolf-sniff",
+          "facing": "right",
+          "frames": 4
+        },
+        {
+          "row": 2,
+          "animation": "werewolf-sniff",
+          "facing": "up",
+          "frames": 4
+        },
+        {
+          "row": 3,
+          "animation": "werewolf-sniff",
+          "facing": "left",
+          "frames": 4
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            16,
+            8
+          ],
+          "paw": [
+            10,
+            21
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            17,
+            15
+          ],
+          "paw": [
+            5,
+            25
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "eyes": [
+            16,
+            8
+          ],
+          "paw": [
+            7,
+            23
+          ]
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "eyes": [
+            17,
+            8
+          ],
+          "paw": [
+            11,
+            21
+          ]
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "eyes": [
+            20,
+            8
+          ],
+          "paw": [
+            20,
+            21
+          ]
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "eyes": [
+            26,
+            14
+          ],
+          "paw": [
+            19,
+            24
+          ]
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "eyes": [
+            24,
+            8
+          ],
+          "paw": [
+            21,
+            22
+          ]
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "eyes": [
+            20,
+            8
+          ],
+          "paw": [
+            20,
+            21
+          ]
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "eyes": null,
+          "paw": [
+            24,
+            21
+          ]
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "eyes": null,
+          "paw": [
+            26,
+            23
+          ]
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            23,
+            21
+          ]
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "eyes": null,
+          "paw": [
+            23,
+            21
+          ]
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "eyes": [
+            11,
+            8
+          ],
+          "paw": [
+            11,
+            21
+          ]
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "eyes": [
+            5,
+            14
+          ],
+          "paw": [
+            12,
+            24
+          ]
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "eyes": [
+            8,
+            8
+          ],
+          "paw": [
+            10,
+            22
+          ]
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "eyes": [
+            11,
+            8
+          ],
+          "paw": [
+            11,
+            21
+          ]
+        }
+      ]
+    },
+    "werewolf-hurt.png": {
+      "file": "werewolf-hurt.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 100,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-hurt",
+          "facing": "down",
+          "frames": 2
+        },
+        {
+          "row": 1,
+          "animation": "werewolf-hurt",
+          "facing": "right",
+          "frames": 2
+        },
+        {
+          "row": 2,
+          "animation": "werewolf-hurt",
+          "facing": "up",
+          "frames": 2
+        },
+        {
+          "row": 3,
+          "animation": "werewolf-hurt",
+          "facing": "left",
+          "frames": 2
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            16,
+            8
+          ],
+          "paw": [
+            7,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            16,
+            11
+          ],
+          "paw": [
+            18,
+            22
+          ]
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "eyes": [
+            16,
+            6
+          ],
+          "paw": [
+            24,
+            12
+          ]
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "eyes": [
+            26,
+            13
+          ],
+          "paw": [
+            22,
+            23
+          ]
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "eyes": null,
+          "paw": [
+            24,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "eyes": null,
+          "paw": [
+            22,
+            23
+          ]
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "eyes": [
+            15,
+            5
+          ],
+          "paw": null
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "eyes": [
+            7,
+            12
+          ],
+          "paw": [
+            8,
+            23
+          ]
+        }
+      ]
+    },
+    "werewolf-faint.png": {
+      "file": "werewolf-faint.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 150,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-faint",
+          "facing": "down",
+          "frames": 3
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            16,
+            8
+          ],
+          "paw": [
+            8,
+            22
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            22,
+            13
+          ],
+          "paw": [
+            5,
+            23
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "eyes": null,
+          "paw": null
+        }
+      ]
+    },
+    "werewolf-portrait.png": {
+      "file": "werewolf-portrait.png",
+      "cell": [
+        16,
+        32
+      ],
+      "frame_ms": 0,
+      "kind": "portrait",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-portrait",
+          "facing": "down",
+          "frames": 1
+        }
+      ],
+      "origin": [
+        8,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": null,
+          "paw": null
+        }
+      ]
+    },
+    "werewolf-actor.png": {
+      "file": "werewolf-actor.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 130,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-actor",
+          "facing": "down",
+          "frames": 4
+        },
+        {
+          "row": 1,
+          "animation": "werewolf-actor",
+          "facing": "right",
+          "frames": 4
+        },
+        {
+          "row": 2,
+          "animation": "werewolf-actor",
+          "facing": "up",
+          "frames": 4
+        },
+        {
+          "row": 3,
+          "animation": "werewolf-actor",
+          "facing": "left",
+          "frames": 4
+        },
+        {
+          "row": 4,
+          "animation": "werewolf-actor",
+          "facing": "special",
+          "frames": 4
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            11,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            11,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            11,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            22,
+            19
+          ]
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "eyes": [
+            19,
+            6
+          ],
+          "paw": [
+            14,
+            19
+          ]
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "eyes": [
+            19,
+            6
+          ],
+          "paw": [
+            18,
+            18
+          ]
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "eyes": [
+            19,
+            6
+          ],
+          "paw": [
+            19,
+            19
+          ]
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "eyes": [
+            19,
+            6
+          ],
+          "paw": [
+            19,
+            18
+          ]
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "eyes": null,
+          "paw": [
+            22,
+            19
+          ]
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "eyes": null,
+          "paw": [
+            21,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            22,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "eyes": null,
+          "paw": [
+            22,
+            20
+          ]
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "eyes": [
+            13,
+            6
+          ],
+          "paw": [
+            18,
+            19
+          ]
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "eyes": [
+            13,
+            6
+          ],
+          "paw": [
+            16,
+            19
+          ]
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "eyes": [
+            13,
+            6
+          ],
+          "paw": [
+            18,
+            19
+          ]
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "eyes": [
+            13,
+            6
+          ],
+          "paw": [
+            13,
+            17
+          ]
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "eyes": [
+            26,
+            17
+          ],
+          "paw": [
+            23,
+            26
+          ]
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "eyes": [
+            23,
+            23
+          ],
+          "paw": [
+            23,
+            23
+          ]
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "eyes": [
+            20,
+            12
+          ],
+          "paw": [
+            22,
+            21
+          ]
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "eyes": [
+            8,
+            21
+          ],
+          "paw": [
+            7,
+            22
+          ]
+        }
+      ]
+    },
+    "werewolf-lope.png": {
+      "file": "werewolf-lope.png",
+      "cell": [
+        48,
+        32
+      ],
+      "frame_ms": 90,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-lope",
+          "facing": "down",
+          "frames": 6
+        },
+        {
+          "row": 1,
+          "animation": "werewolf-lope",
+          "facing": "right",
+          "frames": 6
+        },
+        {
+          "row": 2,
+          "animation": "werewolf-lope",
+          "facing": "up",
+          "frames": 6
+        },
+        {
+          "row": 3,
+          "animation": "werewolf-lope",
+          "facing": "left",
+          "frames": 6
+        }
+      ],
+      "origin": [
+        24,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            24,
+            10
+          ],
+          "paw": [
+            14,
+            15
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            24,
+            13
+          ],
+          "paw": [
+            14,
+            16
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "eyes": [
+            26,
+            11
+          ],
+          "paw": [
+            15,
+            18
+          ]
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "eyes": [
+            25,
+            10
+          ],
+          "paw": [
+            33,
+            19
+          ]
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "eyes": [
+            25,
+            13
+          ],
+          "paw": [
+            33,
+            18
+          ]
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "eyes": [
+            25,
+            12
+          ],
+          "paw": [
+            34,
+            17
+          ]
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "eyes": [
+            30,
+            12
+          ],
+          "paw": [
+            35,
+            19
+          ]
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "eyes": [
+            31,
+            13
+          ],
+          "paw": [
+            34,
+            21
+          ]
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "eyes": [
+            34,
+            11
+          ],
+          "paw": [
+            37,
+            18
+          ]
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "eyes": [
+            30,
+            12
+          ],
+          "paw": [
+            34,
+            20
+          ]
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "eyes": [
+            32,
+            13
+          ],
+          "paw": [
+            33,
+            21
+          ]
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "eyes": [
+            32,
+            12
+          ],
+          "paw": [
+            36,
+            19
+          ]
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "eyes": null,
+          "paw": [
+            16,
+            17
+          ]
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "eyes": null,
+          "paw": [
+            15,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            14,
+            16
+          ]
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "eyes": null,
+          "paw": [
+            31,
+            18
+          ]
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "eyes": null,
+          "paw": [
+            30,
+            15
+          ]
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "eyes": null,
+          "paw": null
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "eyes": [
+            18,
+            11
+          ],
+          "paw": [
+            14,
+            19
+          ]
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "eyes": [
+            17,
+            13
+          ],
+          "paw": [
+            17,
+            23
+          ]
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "eyes": [
+            16,
+            11
+          ],
+          "paw": [
+            12,
+            18
+          ]
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "eyes": [
+            18,
+            11
+          ],
+          "paw": [
+            15,
+            19
+          ]
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "eyes": [
+            16,
+            14
+          ],
+          "paw": [
+            14,
+            20
+          ]
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "eyes": [
+            18,
+            9
+          ],
+          "paw": [
+            16,
+            17
+          ]
+        }
+      ]
+    },
+    "werewolf-swipe.png": {
+      "file": "werewolf-swipe.png",
+      "cell": [
+        48,
+        48
+      ],
+      "frame_ms": 60,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-swipe",
+          "facing": "down",
+          "frames": 8
+        },
+        {
+          "row": 1,
+          "animation": "werewolf-swipe",
+          "facing": "right",
+          "frames": 8
+        },
+        {
+          "row": 2,
+          "animation": "werewolf-swipe",
+          "facing": "up",
+          "frames": 8
+        },
+        {
+          "row": 3,
+          "animation": "werewolf-swipe",
+          "facing": "left",
+          "frames": 8
+        }
+      ],
+      "origin": [
+        24,
+        47
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            22,
+            26
+          ],
+          "paw": [
+            15,
+            34
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            22,
+            26
+          ],
+          "paw": [
+            14,
+            32
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "eyes": [
+            23,
+            26
+          ],
+          "paw": [
+            11,
+            31
+          ]
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "eyes": [
+            22,
+            26
+          ],
+          "paw": [
+            13,
+            33
+          ]
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "eyes": [
+            22,
+            26
+          ],
+          "paw": [
+            30,
+            33
+          ]
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "eyes": [
+            23,
+            26
+          ],
+          "paw": [
+            31,
+            32
+          ]
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "eyes": [
+            23,
+            26
+          ],
+          "paw": [
+            33,
+            32
+          ]
+        },
+        {
+          "row": 0,
+          "col": 7,
+          "eyes": [
+            22,
+            26
+          ],
+          "paw": [
+            29,
+            34
+          ]
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "eyes": [
+            29,
+            23
+          ],
+          "paw": [
+            31,
+            36
+          ]
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "eyes": [
+            30,
+            23
+          ],
+          "paw": [
+            31,
+            35
+          ]
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "eyes": [
+            30,
+            23
+          ],
+          "paw": [
+            39,
+            30
+          ]
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "eyes": [
+            30,
+            23
+          ],
+          "paw": [
+            33,
+            35
+          ]
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "eyes": [
+            29,
+            23
+          ],
+          "paw": [
+            34,
+            33
+          ]
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "eyes": [
+            30,
+            23
+          ],
+          "paw": [
+            34,
+            31
+          ]
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "eyes": [
+            30,
+            23
+          ],
+          "paw": [
+            40,
+            31
+          ]
+        },
+        {
+          "row": 1,
+          "col": 7,
+          "eyes": [
+            29,
+            23
+          ],
+          "paw": [
+            31,
+            36
+          ]
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "eyes": null,
+          "paw": [
+            16,
+            35
+          ]
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "eyes": null,
+          "paw": [
+            32,
+            29
+          ]
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            36,
+            27
+          ]
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "eyes": null,
+          "paw": [
+            35,
+            31
+          ]
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "eyes": null,
+          "paw": [
+            17,
+            32
+          ]
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "eyes": null,
+          "paw": [
+            16,
+            28
+          ]
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "eyes": null,
+          "paw": [
+            12,
+            28
+          ]
+        },
+        {
+          "row": 2,
+          "col": 7,
+          "eyes": null,
+          "paw": [
+            30,
+            34
+          ]
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "eyes": [
+            18,
+            23
+          ],
+          "paw": [
+            16,
+            35
+          ]
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "eyes": [
+            17,
+            23
+          ],
+          "paw": [
+            14,
+            33
+          ]
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "eyes": [
+            18,
+            24
+          ],
+          "paw": [
+            8,
+            30
+          ]
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "eyes": [
+            17,
+            23
+          ],
+          "paw": [
+            12,
+            32
+          ]
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "eyes": [
+            18,
+            24
+          ],
+          "paw": [
+            14,
+            33
+          ]
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "eyes": [
+            18,
+            24
+          ],
+          "paw": [
+            14,
+            35
+          ]
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "eyes": [
+            17,
+            24
+          ],
+          "paw": [
+            9,
+            29
+          ]
+        },
+        {
+          "row": 3,
+          "col": 7,
+          "eyes": [
+            18,
+            24
+          ],
+          "paw": [
+            16,
+            35
+          ]
+        }
+      ]
+    },
+    "werewolf-pounce.png": {
+      "file": "werewolf-pounce.png",
+      "cell": [
+        48,
+        48
+      ],
+      "frame_ms": 80,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-pounce",
+          "facing": "down",
+          "frames": 7
+        },
+        {
+          "row": 1,
+          "animation": "werewolf-pounce",
+          "facing": "right",
+          "frames": 7
+        },
+        {
+          "row": 2,
+          "animation": "werewolf-pounce",
+          "facing": "up",
+          "frames": 7
+        },
+        {
+          "row": 3,
+          "animation": "werewolf-pounce",
+          "facing": "left",
+          "frames": 7
+        }
+      ],
+      "origin": [
+        24,
+        47
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            23,
+            29
+          ],
+          "paw": [
+            18,
+            40
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            26,
+            35
+          ],
+          "paw": [
+            21,
+            44
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "eyes": [
+            26,
+            23
+          ],
+          "paw": [
+            16,
+            29
+          ]
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "eyes": [
+            26,
+            20
+          ],
+          "paw": [
+            36,
+            25
+          ]
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "eyes": [
+            26,
+            28
+          ],
+          "paw": [
+            35,
+            32
+          ]
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "eyes": [
+            24,
+            35
+          ],
+          "paw": [
+            29,
+            45
+          ]
+        },
+        {
+          "row": 0,
+          "col": 6,
+          "eyes": [
+            26,
+            27
+          ],
+          "paw": [
+            31,
+            35
+          ]
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "eyes": [
+            32,
+            26
+          ],
+          "paw": [
+            32,
+            39
+          ]
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "eyes": [
+            32,
+            34
+          ],
+          "paw": [
+            31,
+            45
+          ]
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "eyes": [
+            32,
+            21
+          ],
+          "paw": [
+            39,
+            28
+          ]
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "eyes": [
+            33,
+            18
+          ],
+          "paw": [
+            41,
+            23
+          ]
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "eyes": [
+            31,
+            28
+          ],
+          "paw": [
+            37,
+            33
+          ]
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "eyes": [
+            31,
+            33
+          ],
+          "paw": [
+            31,
+            45
+          ]
+        },
+        {
+          "row": 1,
+          "col": 6,
+          "eyes": [
+            30,
+            25
+          ],
+          "paw": [
+            32,
+            35
+          ]
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "eyes": null,
+          "paw": [
+            16,
+            35
+          ]
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "eyes": null,
+          "paw": [
+            14,
+            42
+          ]
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            16,
+            25
+          ]
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "eyes": null,
+          "paw": [
+            35,
+            17
+          ]
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "eyes": null,
+          "paw": [
+            36,
+            32
+          ]
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "eyes": null,
+          "paw": [
+            13,
+            42
+          ]
+        },
+        {
+          "row": 2,
+          "col": 6,
+          "eyes": null,
+          "paw": [
+            32,
+            34
+          ]
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "eyes": [
+            15,
+            28
+          ],
+          "paw": [
+            13,
+            40
+          ]
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "eyes": [
+            16,
+            33
+          ],
+          "paw": [
+            18,
+            45
+          ]
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "eyes": [
+            14,
+            21
+          ],
+          "paw": [
+            7,
+            27
+          ]
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "eyes": [
+            13,
+            18
+          ],
+          "paw": [
+            5,
+            23
+          ]
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "eyes": [
+            17,
+            27
+          ],
+          "paw": [
+            11,
+            33
+          ]
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "eyes": [
+            17,
+            33
+          ],
+          "paw": [
+            16,
+            45
+          ]
+        },
+        {
+          "row": 3,
+          "col": 6,
+          "eyes": [
+            17,
+            26
+          ],
+          "paw": [
+            15,
+            37
+          ]
+        }
+      ]
+    },
+    "werewolf-dig.png": {
+      "file": "werewolf-dig.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 80,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-dig",
+          "facing": "down",
+          "frames": 6
+        },
+        {
+          "row": 1,
+          "animation": "werewolf-dig",
+          "facing": "right",
+          "frames": 6
+        },
+        {
+          "row": 2,
+          "animation": "werewolf-dig",
+          "facing": "up",
+          "frames": 6
+        },
+        {
+          "row": 3,
+          "animation": "werewolf-dig",
+          "facing": "left",
+          "frames": 6
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            16,
+            12
+          ],
+          "paw": [
+            10,
+            22
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            16,
+            16
+          ],
+          "paw": [
+            10,
+            30
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            10,
+            30
+          ]
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "eyes": null,
+          "paw": [
+            10,
+            29
+          ]
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "eyes": [
+            12,
+            16
+          ],
+          "paw": [
+            10,
+            25
+          ]
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "eyes": [
+            15,
+            11
+          ],
+          "paw": [
+            10,
+            22
+          ]
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "eyes": [
+            27,
+            13
+          ],
+          "paw": [
+            20,
+            24
+          ]
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "eyes": [
+            26,
+            15
+          ],
+          "paw": [
+            21,
+            26
+          ]
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "eyes": [
+            26,
+            18
+          ],
+          "paw": [
+            23,
+            30
+          ]
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "eyes": [
+            26,
+            17
+          ],
+          "paw": [
+            21,
+            30
+          ]
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "eyes": [
+            28,
+            15
+          ],
+          "paw": [
+            20,
+            24
+          ]
+        },
+        {
+          "row": 1,
+          "col": 5,
+          "eyes": [
+            26,
+            12
+          ],
+          "paw": [
+            20,
+            24
+          ]
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "eyes": null,
+          "paw": [
+            10,
+            23
+          ]
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "eyes": null,
+          "paw": [
+            22,
+            26
+          ]
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            23,
+            26
+          ]
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "eyes": null,
+          "paw": [
+            23,
+            26
+          ]
+        },
+        {
+          "row": 2,
+          "col": 4,
+          "eyes": null,
+          "paw": [
+            10,
+            22
+          ]
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "eyes": null,
+          "paw": [
+            10,
+            22
+          ]
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "eyes": [
+            4,
+            12
+          ],
+          "paw": [
+            10,
+            24
+          ]
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "eyes": [
+            4,
+            15
+          ],
+          "paw": [
+            8,
+            26
+          ]
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "eyes": [
+            4,
+            18
+          ],
+          "paw": [
+            8,
+            30
+          ]
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "eyes": [
+            5,
+            18
+          ],
+          "paw": [
+            9,
+            30
+          ]
+        },
+        {
+          "row": 3,
+          "col": 4,
+          "eyes": [
+            4,
+            15
+          ],
+          "paw": [
+            10,
+            25
+          ]
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "eyes": [
+            4,
+            12
+          ],
+          "paw": [
+            11,
+            23
+          ]
+        }
+      ]
+    },
+    "werewolf-eat.png": {
+      "file": "werewolf-eat.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 100,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-eat",
+          "facing": "down",
+          "frames": 6
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            17,
+            7
+          ],
+          "paw": [
+            12,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            17,
+            7
+          ],
+          "paw": [
+            14,
+            18
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            14,
+            14
+          ]
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "eyes": null,
+          "paw": [
+            14,
+            14
+          ]
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "eyes": [
+            17,
+            6
+          ],
+          "paw": [
+            14,
+            15
+          ]
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "eyes": [
+            17,
+            7
+          ],
+          "paw": [
+            12,
+            20
+          ]
+        }
+      ]
+    },
+    "werewolf-hold-up.png": {
+      "file": "werewolf-hold-up.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 0,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-hold-up",
+          "facing": "down",
+          "frames": 2
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            10,
+            3
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            16,
+            6
+          ],
+          "paw": [
+            9,
+            3
+          ]
+        }
+      ]
+    },
+    "werewolf-sit.png": {
+      "file": "werewolf-sit.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 0,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-sit",
+          "facing": "down",
+          "frames": 1
+        },
+        {
+          "row": 1,
+          "animation": "werewolf-sit",
+          "facing": "right",
+          "frames": 1
+        },
+        {
+          "row": 2,
+          "animation": "werewolf-sit",
+          "facing": "up",
+          "frames": 1
+        },
+        {
+          "row": 3,
+          "animation": "werewolf-sit",
+          "facing": "left",
+          "frames": 1
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            16,
+            13
+          ],
+          "paw": [
+            13,
+            23
+          ]
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "eyes": [
+            17,
+            12
+          ],
+          "paw": [
+            20,
+            22
+          ]
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "eyes": null,
+          "paw": [
+            13,
+            22
+          ]
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "eyes": [
+            14,
+            12
+          ],
+          "paw": [
+            11,
+            22
+          ]
+        }
+      ]
+    },
+    "werewolf-sleep.png": {
+      "file": "werewolf-sleep.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 600,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-sleep",
+          "facing": "down",
+          "frames": 2
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": null,
+          "paw": [
+            11,
+            29
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": null,
+          "paw": [
+            11,
+            29
+          ]
+        }
+      ]
+    },
+    "werewolf-swim.png": {
+      "file": "werewolf-swim.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 150,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-swim",
+          "facing": "down",
+          "frames": 4
+        },
+        {
+          "row": 1,
+          "animation": "werewolf-swim",
+          "facing": "right",
+          "frames": 4
+        },
+        {
+          "row": 2,
+          "animation": "werewolf-swim",
+          "facing": "up",
+          "frames": 4
+        },
+        {
+          "row": 3,
+          "animation": "werewolf-swim",
+          "facing": "left",
+          "frames": 4
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            14,
+            23
+          ],
+          "paw": [
+            21,
+            28
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            15,
+            24
+          ],
+          "paw": [
+            11,
+            29
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "eyes": [
+            15,
+            23
+          ],
+          "paw": [
+            9,
+            28
+          ]
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "eyes": [
+            14,
+            24
+          ],
+          "paw": [
+            11,
+            30
+          ]
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "eyes": [
+            21,
+            23
+          ],
+          "paw": [
+            24,
+            29
+          ]
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "eyes": [
+            21,
+            24
+          ],
+          "paw": [
+            22,
+            25
+          ]
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "eyes": [
+            21,
+            23
+          ],
+          "paw": [
+            24,
+            30
+          ]
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "eyes": [
+            21,
+            24
+          ],
+          "paw": [
+            22,
+            25
+          ]
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "eyes": null,
+          "paw": [
+            8,
+            25
+          ]
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "eyes": null,
+          "paw": [
+            9,
+            25
+          ]
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "eyes": null,
+          "paw": [
+            23,
+            27
+          ]
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "eyes": null,
+          "paw": null
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "eyes": [
+            9,
+            23
+          ],
+          "paw": [
+            6,
+            29
+          ]
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "eyes": [
+            8,
+            24
+          ],
+          "paw": [
+            8,
+            24
+          ]
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "eyes": [
+            9,
+            22
+          ],
+          "paw": [
+            6,
+            30
+          ]
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "eyes": [
+            9,
+            24
+          ],
+          "paw": [
+            8,
+            25
+          ]
+        }
+      ]
+    },
+    "werewolf-fidget.png": {
+      "file": "werewolf-fidget.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 120,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-fidget",
+          "facing": "down",
+          "frames": 6
+        },
+        {
+          "row": 1,
+          "animation": "werewolf-fidget",
+          "facing": "down",
+          "frames": 5
+        },
+        {
+          "row": 2,
+          "animation": "werewolf-fidget",
+          "facing": "down",
+          "frames": 4
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            18,
+            7
+          ],
+          "paw": [
+            20,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            20,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "eyes": [
+            18,
+            8
+          ],
+          "paw": [
+            20,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "eyes": [
+            18,
+            11
+          ],
+          "paw": [
+            19,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "eyes": [
+            17,
+            8
+          ],
+          "paw": [
+            20,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 5,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            20,
+            20
+          ]
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "eyes": [
+            17,
+            7
+          ],
+          "paw": [
+            20,
+            20
+          ]
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "eyes": [
+            15,
+            7
+          ],
+          "paw": [
+            9,
+            16
+          ]
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "eyes": [
+            17,
+            5
+          ],
+          "paw": null
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "eyes": null,
+          "paw": null
+        },
+        {
+          "row": 1,
+          "col": 4,
+          "eyes": [
+            18,
+            7
+          ],
+          "paw": [
+            22,
+            15
+          ]
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "eyes": [
+            16,
+            7
+          ],
+          "paw": [
+            20,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "eyes": [
+            14,
+            10
+          ],
+          "paw": [
+            19,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "eyes": [
+            15,
+            8
+          ],
+          "paw": [
+            19,
+            20
+          ]
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "eyes": [
+            15,
+            7
+          ],
+          "paw": [
+            20,
+            20
+          ]
+        }
+      ]
+    },
+    "werewolf-shake.png": {
+      "file": "werewolf-shake.png",
+      "cell": [
+        32,
+        32
+      ],
+      "frame_ms": 80,
+      "kind": "body",
+      "rows": [
+        {
+          "row": 0,
+          "animation": "werewolf-shake",
+          "facing": "down",
+          "frames": 5
+        }
+      ],
+      "origin": [
+        16,
+        31
+      ],
+      "sockets": [
+        {
+          "row": 0,
+          "col": 0,
+          "eyes": [
+            17,
+            7
+          ],
+          "paw": [
+            21,
+            18
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "eyes": [
+            12,
+            9
+          ],
+          "paw": [
+            21,
+            15
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "eyes": [
+            18,
+            11
+          ],
+          "paw": [
+            7,
+            18
+          ]
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "eyes": [
+            16,
+            10
+          ],
+          "paw": [
+            21,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "col": 4,
+          "eyes": [
+            16,
+            5
+          ],
+          "paw": [
+            21,
+            19
+          ]
+        }
+      ]
+    }
+  }
+}
