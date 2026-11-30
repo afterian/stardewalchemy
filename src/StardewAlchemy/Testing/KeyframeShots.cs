@@ -121,8 +121,8 @@ internal static class KeyframeShots
         WriteSheets(t, scene, shots);
     }
 
-    /// <summary>Most a keyframe waits for its line to show or a fade to clear (3 s), so a scene never stalls on it.</summary>
-    private const int MaxWaitTicks = 180;
+    /// <summary>Most a keyframe waits for its line to show or a fade to clear (6 s), so a scene never stalls on it.</summary>
+    private const int MaxWaitTicks = 360;
 
     /// <summary>Ready to photograph: a line's box is up and typed out, and the screen isn't fading (unless the moment is
     /// the fade itself), or it has waited long enough.</summary>
@@ -145,7 +145,7 @@ internal static class KeyframeShots
     {
         var points = new List<Vector2> { Game1.player.Tile };
         if (Game1.CurrentEvent != null)
-            points.AddRange(Game1.CurrentEvent.actors.Where(a => !a.IsInvisible).Select(a => a.Tile));
+            points.AddRange(Game1.CurrentEvent.actors.Where(a => !a.IsInvisible && a.Tile.X >= 0 && a.Tile.Y >= 0).Select(a => a.Tile)); // not ones warped away (-99, -99)
         var mid = new Vector2(points.Average(p => p.X), points.Average(p => p.Y));
         return t.ScreenArea(new Vector2(MathF.Round(mid.X - 10), MathF.Round(mid.Y - 6)), 20, 12);
     }
