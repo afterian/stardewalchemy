@@ -90,9 +90,10 @@ def nine(img, x, y, w, h, S):
             img.alpha_composite(piece, (int(dxs[a]), int(dys[b])))
 
 
-def wrap(draw, text, f, max_w):
+def layout(draw, full, f, max_w):
+    """Wrap the FULL line, so words never jump as letters appear."""
     lines, cur = [], ""
-    for word in text.split(" "):
+    for word in full.split(" "):
         t = (cur + " " + word) if cur else word
         if draw.textlength(t, font=f) > max_w and cur:
             lines.append(cur)
@@ -104,40 +105,62 @@ def wrap(draw, text, f, max_w):
     return lines
 
 
+def reveal(draw, lines, n, f, x0, y0, lh, center, each):
+    """Show the first n letters, each placed by the width of everything before it on its line."""
+    left = n
+    for li, line in enumerate(lines):
+        w = draw.textlength(line, font=f)
+        lx = x0 - w / 2 if center else x0
+        for i, ch in enumerate(line):
+            if left <= 0:
+                return
+            each(ch, lx + draw.textlength(line[:i], font=f), y0 + li * lh, li * 100 + i)
+            left -= 1
+        left -= 1
+
+
 def draw_text(img, x, S):
-    shown, style, X, Y, shake, age = x
+    shown, style, X, Y, shake, age = x[:6]
+    full = x[6] if len(x) > 6 else shown
+    n = len(shown)
     d = ImageDraw.Draw(img)
     if style == "spirit":
         w, h, left, top = 280 * S, 40 * S, (X - 140) * S, Y * S
         nine(img, left, top, w, h, S)
-        f = font("georgiab.ttf", int(7 * S))
-        cx, cy = left + 12 * S, top + 9 * S
-        for i, ch in enumerate(shown):
-            cw = d.textlength(ch, font=f)
-            if ch == " " and cx + cw * 6 > left + w - 12 * S:
-                cx, cy = left + 12 * S, cy + 10 * S
-                continue
+        f = font("georgiab.ttf", int(8 * S))
+        lines = layout(d, full, f, w - 24 * S)
+        lh = 11 * S
+        y0 = top + (h - len(lines) * lh) / 2
+
+        def put(ch, cx, cy, i):
             j = shake * S * math.sin(age * 31 + i * 1.7)
             k = shake * S * math.cos(age * 27 + i * 2.3)
             d.text((cx + j + S * 0.5, cy + k + S * 0.5), ch, font=f, fill=(70, 40, 160, 255))
             d.text((cx + j, cy + k), ch, font=f, fill=(216, 204, 255, 255))
-            cx += cw
+        reveal(d, lines, n, f, left + 12 * S, y0, lh, False, put)
         return
-    if style == "bossname":
-        f = font("georgiab.ttf", int(6 * S))
-        tw = d.textlength(shown, font=f)
-        d.text((X * S - tw / 2 + S, Y * S - 3.5 * S + S), shown, font=f, fill=(0, 0, 0, 255))
-        d.text((X * S - tw / 2, Y * S - 3.5 * S), shown, font=f, fill=(239, 230, 255, 255))
+    if style in ("bossname", "title", "plate"):
+        size = 9 if style == "title" else 6
+        ink = (74, 42, 26, 255) if style == "plate" else (246, 234, 208, 255) if style == "title" else (239, 230, 255, 255)
+        f = font("georgiab.ttf", int(size * S))
+        lines = layout(d, full, f, 300 * S)
+        lh = size * 1.2 * S
+        y0 = Y * S - len(lines) * lh / 2
+
+        def put(ch, cx, cy, i):
+            if style != "plate":
+                d.text((cx + S, cy + S), ch, font=f, fill=(0, 0, 0, 255))
+            d.text((cx, cy), ch, font=f, fill=ink)
+        reveal(d, lines, n, f, X * S, y0, lh, True, put)
         return
     f = font("segoeui.ttf", int(6 * S))
-    lines = wrap(d, shown, f, 250 * S)
+    lines = layout(d, full, f, 250 * S)
     h = (len(lines) * 8 + 8) * S
     overlay = Image.new("RGBA", img.size)
     od = ImageDraw.Draw(overlay)
     od.rectangle(((X - 132) * S, Y * S, (X + 132) * S, Y * S + h), fill=(20, 14, 28, 210), outline=(107, 90, 142, 255), width=max(1, int(S)))
     img.alpha_composite(overlay)
-    for i, line in enumerate(lines):
-        d.text(((X - 126) * S, Y * S + (3 + i * 8) * S), line, font=f, fill=(242, 236, 255, 255))
+    reveal(d, lines, n, f, (X - 126) * S, Y * S + 3 * S, 8 * S, False, lambda ch, cx, cy, i: d.text((cx, cy), ch, font=f, fill=(242, 236, 255, 255)))
 
 
 def render(data, frame, S):

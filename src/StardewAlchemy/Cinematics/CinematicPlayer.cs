@@ -25,7 +25,7 @@ namespace StardewAlchemy.Cinematics;
 /// </summary>
 public static class CinematicPlayer
 {
-    public const string Command = "afterian.StardewAlchemy_Cinematic";
+    public const string Command = HollowCinematics.EventCommand;
     private const string SheetPrefix = "Mods/afterian.StardewAlchemy/";
 
     private sealed class Run
@@ -114,6 +114,9 @@ public static class CinematicPlayer
                 return;
             }
             Active.Value = new Run { Cine = cine, Event = @event, EventCommand = @event.CurrentCommand };
+            // An async shot (title cards) plays on top while the event goes on.
+            if (cine.Async)
+                @event.CurrentCommand++;
             return;
         }
         if (run.Done)
@@ -168,7 +171,7 @@ public static class CinematicPlayer
         if (run.Time >= run.Cine.Length)
         {
             run.Done = true;
-            if (run.Event == null)
+            if (run.Event == null || run.Cine.Async)
                 Active.Value = null;
         }
         SyncHud();
@@ -214,7 +217,7 @@ public static class CinematicPlayer
         var origin = new Vector2(layout.X / zoom, layout.Y / zoom);
         var window = new Rectangle((int)origin.X, (int)origin.Y, (int)MathF.Ceiling(layout.W / zoom), (int)MathF.Ceiling(layout.H / zoom));
         var full = new Rectangle(0, 0, vw, vh);
-        bool staged = !run.Cine.WorldMode;
+        bool staged = !run.Cine.WorldMode && !run.Cine.Overlay;
 
         if (staged)
         {
@@ -380,6 +383,9 @@ public static class CinematicPlayer
     private static void DrawText(SpriteBatch b, TextOp text, Vector2 origin, float s)
     {
         var font = Game1.dialogueFont;
+        // "@" is the player's name, as in the game's own dialogue.
+        string full = text.Full.Replace("@", Game1.player?.Name ?? "");
+        int shown = text.Shown.Replace("@", Game1.player?.Name ?? "").Length;
         switch (text.Style)
         {
             case "spirit":
@@ -388,33 +394,77 @@ public static class CinematicPlayer
                 int w = (int)(280 * s), h = (int)(40 * s);
                 int left = (int)(origin.X + (text.X - 140) * s), top = (int)(origin.Y + text.Y * s);
                 IClickableMenu.drawTextureBox(b, Sheet("spirit-textbox"), new Rectangle(0, 0, 48, 48), left, top, w, h, Color.White, s, drawShadow: false);
-                float scale = 7 * s / font.LineSpacing * 1.4f;
-                var pos = new Vector2(left + 12 * s, top + 9 * s);
-                for (int i = 0; i < text.Shown.Length; i++)
+                float scale = 8 * s / font.LineSpacing * 1.45f;
+                float lh = 11 * s;
+                var lines = Layout(font, full, scale, w - 24 * s);
+                float y0 = top + (h - lines.Count * lh) / 2;
+                Reveal(font, lines, shown, scale, new Vector2(left + 12 * s, y0), lh, center: false, (ch, pos, i) =>
                 {
-                    string ch = text.Shown[i].ToString();
-                    float cw = font.MeasureString(ch).X * scale;
-                    if (ch == " " && pos.X + cw * 6 > left + w - 12 * s)
-                    {
-                        pos = new Vector2(left + 12 * s, pos.Y + 10 * s);
-                        continue;
-                    }
                     var jitter = new Vector2(MathF.Sin(text.Age * 31 + i * 1.7f), MathF.Cos(text.Age * 27 + i * 2.3f)) * text.Shake * s;
                     b.DrawString(font, ch, pos + jitter + new Vector2(s / 2), new Color(70, 40, 160), 0, Vector2.Zero, scale, SpriteEffects.None, 0);
                     b.DrawString(font, ch, pos + jitter, new Color(216, 204, 255), 0, Vector2.Zero, scale, SpriteEffects.None, 0);
-                    pos.X += cw;
-                }
+                });
                 break;
             }
             case "bossname":
+            case "title":
+            case "plate":
             {
-                float scale = 6 * s / font.LineSpacing * 1.4f;
-                var size = font.MeasureString(text.Shown) * scale;
-                var pos = origin + new Vector2(text.X, text.Y) * s - size / 2;
-                Utility.drawTextWithShadow(b, text.Shown, font, pos, new Color(239, 230, 255), scale);
+                float size = text.Style == "title" ? 9 : 6;
+                float scale = size * s / font.LineSpacing * 1.45f;
+                var ink = text.Style == "plate" ? new Color(74, 42, 26) : text.Style == "title" ? new Color(246, 234, 208) : new Color(239, 230, 255);
+                var lines = Layout(font, full, scale, 300 * s);
+                float lh = size * 1.2f * s;
+                var start = origin + new Vector2(text.X, text.Y) * s - new Vector2(0, lines.Count * lh / 2);
+                Reveal(font, lines, shown, scale, start, lh, center: true, (ch, pos, _) =>
+                {
+                    if (text.Style != "plate")
+                        b.DrawString(font, ch, pos + new Vector2(s), Color.Black, 0, Vector2.Zero, scale, SpriteEffects.None, 0);
+                    b.DrawString(font, ch, pos, ink, 0, Vector2.Zero, scale, SpriteEffects.None, 0);
+                });
                 break;
             }
             // "dialogue" lines are the event's own speak commands in the game; only the preview draws them.
+        }
+    }
+
+    /// <summary>Wraps the WHOLE line (so words never jump to the next line as letters appear).</summary>
+    private static List<string> Layout(SpriteFont font, string full, float scale, float maxWidth)
+    {
+        var lines = new List<string>();
+        string cur = "";
+        foreach (string word in full.Split(' '))
+        {
+            string next = cur.Length == 0 ? word : cur + " " + word;
+            if (font.MeasureString(next).X * scale > maxWidth && cur.Length > 0)
+            {
+                lines.Add(cur);
+                cur = word;
+            }
+            else
+                cur = next;
+        }
+        if (cur.Length > 0)
+            lines.Add(cur);
+        return lines;
+    }
+
+    /// <summary>The first <paramref name="count"/> letters, each placed by the width of what comes before it on its line (keeps the font's kerning).</summary>
+    private static void Reveal(SpriteFont font, List<string> lines, int count, float scale, Vector2 start, float lineHeight, bool center,
+        Action<string, Vector2, int> draw)
+    {
+        int left = count;
+        for (int li = 0; li < lines.Count && left > 0; li++, left--)
+        {
+            string line = lines[li];
+            float x = center ? start.X - font.MeasureString(line).X * scale / 2 : start.X;
+            for (int i = 0; i < line.Length && left > 0; i++, left--)
+            {
+                if (line[i] == ' ')
+                    continue;
+                float before = i == 0 ? 0 : font.MeasureString(line[..i]).X * scale;
+                draw(line[i].ToString(), new Vector2(x + before, start.Y + li * lineHeight), li * 100 + i);
+            }
         }
     }
 }

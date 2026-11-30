@@ -115,6 +115,30 @@ public class CinematicTests
     }
 
     [Fact]
+    public void A_clipped_layer_stays_inside_its_clip()
+    {
+        // The vision cards zoom inside their still frame: the moving copy never covers the frame.
+        var c = HollowCinematics.Get("vision-old-valley")!;
+        var ops = Evaluator.Frame(c, 2f).Ops.Where(o => o.Sheet == "vision-cards").ToList();
+        Assert.Equal(2, ops.Count);
+        var moving = ops[1];
+        Assert.True(moving.Dx >= 9 - 0.01f && moving.Dy >= 9 - 0.01f, $"{moving.Dx},{moving.Dy}");
+        Assert.True(moving.Dx + moving.Sw * moving.Scale <= 311.01f && moving.Dy + moving.Sh * moving.Scale <= 171.01f);
+        Assert.Equal(320, ops[0].Sw); // the still copy is whole, frame and all
+    }
+
+    [Fact]
+    public void Title_cards_play_over_the_event_without_holding_it()
+    {
+        for (int episode = 1; episode <= 6; episode++)
+        {
+            var c = HollowCinematics.Get($"title-{episode}")!;
+            Assert.True(c.Overlay && c.Async);
+            Assert.Contains(c.Texts, x => x.Text.StartsWith($"Episode {episode}: "));
+        }
+    }
+
+    [Fact]
     public void Particles_stay_put_for_the_same_time_and_move_over_time()
     {
         var c = HollowCinematics.Get("vision-old-valley")!;

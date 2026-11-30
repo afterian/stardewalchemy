@@ -71,6 +71,9 @@ public sealed class Layer
     /// </summary>
     public (float X0, float Y0, float X1, float Y1)? LitWindow { get; set; }
     public float ShadowBrightness { get; set; } = 0.18f;
+
+    /// <summary>Only the part inside this canvas rectangle shows (a painting zooming inside its still frame).</summary>
+    public (float X0, float Y0, float X1, float Y1)? Clip { get; set; }
     /// <summary>Moves the top edge of the light window (a reveal from the paws up); unused with no keys.</summary>
     public Track LitTop { get; } = new();
 
@@ -167,6 +170,12 @@ public sealed class Cinematic
     public float Length { get; }
     /// <summary>World mode: the stage is the event's live map (camera drives the viewport); staged mode: our own backdrop.</summary>
     public bool WorldMode { get; init; }
+    /// <summary>
+    /// Overlay: drawn over the live event without a backdrop and without moving its camera (episode title cards).
+    /// </summary>
+    public bool Overlay { get; init; }
+    /// <summary>The event goes on while it plays (with "async" on the event command); for overlays.</summary>
+    public bool Async { get; init; }
     /// <summary>Stage size in stage pixels; when set, the camera never shows past its edges.</summary>
     public (float W, float H)? StageSize { get; init; }
 

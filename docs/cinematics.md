@@ -34,16 +34,33 @@ centred on bigger screens instead of scaled up.
 | `tests/StardewAlchemy.Tests/CinematicTests.cs` | Eases, tracks, same time gives same frame, cues fire once, frames inside their sheets, light window, particles, the Deck window |
 | `tools/CinematicPreview/` | Offline player pages and reels (below) |
 
-## The shots
+## The shots, and where each one plays
 
-| Id | Scene | What it does | Length |
-| --- | --- | --- | --- |
-| `vision-old-valley` | 2.2, beat 4 | Three vision cards with a slow drift and cross-fades, fog and motes in front | 9.6 s |
-| `den-reveal` | 5.4, beats 1-5 | Push in, pan across the hens to Abigail, tilt up to the eyes, the Hollow Wolf stepping into the light paws first, shake, spirit text | 30 s |
-| `den-howl` | 5.4, beat 6 | The howl, white flash, red edges, falling pebbles, the name bar sliding in | 6 s |
-| `far-pack` | 5.6, beat 5 | One camera tilt from the den to the sky card, the pack running along the ridge | 9 s |
+Scenes play a shot with `HollowCinematics.Command("<id>")` in their event script (and list
+`HollowCinematics.EventCommand` in their `ExtraCommands`). Shots marked *async* play on top while the event goes on.
 
-Lines use `t(key, english)`; they show in English until their `cine.*` keys are added to `i18n/default.json`.
+| Id | Scene and beat | Replaces in the scene script | What it does | Length |
+| --- | --- | --- | --- | --- |
+| `title-1` ... `title-6` | First scene of each episode (1.1, 2.2, 3.2, 4.1, 5.1, 6.1) | `Ev.EpisodeTitle(n)` | *Async overlay:* the episode card (row 104) rises and fades in with its name, then fades | 3.4 s |
+| `pin-map` | 1.1 beat 4, "Every pin on that map" | `Ev.ShowCard("pin-map-closeup", 0, 3000)` | A slow pan across the pinned map close-up | 3.8 s |
+| `notebook` | 1.1 beat 6 | `Ev.ShowCard("notebook-cover", 0, 2000)` | Push in on the cover, Abigail's name on its plate | 2.8 s |
+| `vision-old-valley` | 2.2 beat 4 | the three `Ev.ShowCard("vision-cards", 0/1/2, 2500)` | Three cards drifting inside their still frame, cross-fades, fog and motes, one distant howl | 9.6 s |
+| `vision-warden` | 3.1, after page III | the card 4 vision (3 in code) | The warden at the waterfall, slow push | 3.2 s |
+| `vision-charm` | 3.2 beat 3, "I was young once. Briefly." | `Ev.ShowCard("vision-cards", 4, 2500)` | The young Wizard's charm, slow push | 3.7 s |
+| `vision-carried` | 3.4 beat 3, "Like a mother wolf picks up a pup" | `Ev.ShowCard("vision-cards", 5, 2000)` | Carried into the falling water, slow push | 3.4 s |
+| `cindersap-glide` | 4.4 beat 5, "Cindersap. Where the river runs under the cliffs" | (not built yet) | A glide across the illustrated map to the waterfall; the den marker pops in | 5 s |
+| `pinky-swear` | 4.5 beat 5 | (not built yet) | The pinky swear close-up with a soft sparkle | 2.8 s |
+| `den-reveal` | 5.4 beats 1-5, before the question | (not built yet) | Push in, pan across the hens to Abigail, tilt up to the eyes, the Hollow Wolf stepping into the light paws first, shake, spirit text | 30 s |
+| `den-howl` | 5.4 beat 6, after the question | (not built yet) | The howl, white flash, red edges, falling pebbles, the name bar sliding in | 6 s |
+| `far-pack` | 5.6 beat 5 | (not built yet) | One camera tilt from the den to the sky card, the pack running along the ridge | 9 s |
+| `notebook-ours` | 6.5 beat 2 | (not built yet) | The cover with both names (Abigail and the player) | 2.8 s |
+
+Still to come, once their scenes or the map exist: the bus stop reveal (P.1) and the stakeout flashlight sweep (1.5) as
+world-mode shots over the real maps; the boss fight's act changes, Last Leap and killing blow (5.5, 5.6); the defeat
+turning to light (5.6, row 90); the epilogue's pull back over the farm (6.6).
+
+Lines use `t(key, english)`; they show in English until their `cine.*` keys are added to `i18n/default.json`. "@" is
+the player's name.
 
 ## Previews without the game
 

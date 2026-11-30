@@ -5,24 +5,81 @@ namespace StardewAlchemy.Core.Cinematics;
 /// docs/story. The look is the art team's: these only place, time and move their pictures. Stand-ins are named in
 /// docs/cinematics.md. Add a shot here, then play it from an event with <c>afterian.StardewAlchemy_Cinematic &lt;id&gt;</c>.
 ///
-/// Lines go through <c>t(key, english)</c>; when this is promoted, the keys move into i18n/default.json.
+/// Lines go through <c>t(key, english)</c> and show in English until their <c>cine.*</c> keys are in i18n/default.json.
+/// "@" in a line is the player's name.
 /// </summary>
 public static class HollowCinematics
 {
     public static IReadOnlyList<Cinematic> All(Func<string, string, string>? t = null)
     {
         t ??= (_, english) => english;
-        return new[] { Vision(t), DenReveal(t), DenHowl(t), FarPack(t) };
+        var shots = new List<Cinematic>();
+        for (int episode = 1; episode <= 6; episode++)
+            shots.Add(TitleCard(episode, t));
+        shots.Add(PinMap(t));
+        shots.Add(Notebook(false, t));
+        shots.Add(Vision(t));
+        shots.Add(ShortVision("vision-warden", "3.1 Vision: the warden at the waterfall", 3, 2.0f, 0.45f, 0.5f, null,
+            "The woman with the lantern at the waterfall, from behind"));
+        shots.Add(ShortVision("vision-charm", "3.2 Vision: the young Wizard's charm", 4, 2.5f, 0.5f, 0.45f, "sfx_sparkle_soft",
+            "The young Wizard handing her the charm"));
+        shots.Add(ShortVision("vision-carried", "3.4 Vision: carried into the falling water", 5, 2.2f, 0.75f, 0.4f, "sfx_waterfall",
+            "The wolf shape carrying the small figure into the falling water"));
+        shots.Add(CindersapGlide(t));
+        shots.Add(PinkySwear(t));
+        shots.Add(DenReveal(t));
+        shots.Add(DenHowl(t));
+        shots.Add(FarPack(t));
+        shots.Add(Notebook(true, t));
+        return shots;
     }
+
+    /// <summary>The event command that plays a shot (registered by the game side); list it in a scene's ExtraCommands.</summary>
+    public const string EventCommand = "afterian.StardewAlchemy_Cinematic";
+
+    /// <summary>An event script command that plays shot <paramref name="id"/>, e.g. <c>HollowCinematics.Command("pin-map")</c>.</summary>
+    public static string Command(string id) => EventCommand + " " + id;
 
     public static Cinematic? Get(string id, Func<string, string, string>? t = null) =>
         All(t).FirstOrDefault(c => c.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
 
-    // ---------------------------------------------------------------- 2.2 The vision (full-screen illustrated panels)
+    // ---------------------------------------------------------------- vision cards (row 121)
+
+    /// <summary>The painted frame on the vision cards is about this many pixels thick (measured from row 121).</summary>
+    private const float VisionFrame = 9f;
 
     /// <summary>
-    /// Scene 2.2, beat 4: three vision cards, each held 2.5 s with a cross-fade and a slow drift, fog and motes in
-    /// front at their own speed (parallax), one distant howl over card 3.
+    /// One vision card between <paramref name="from"/> and <paramref name="to"/>, fading in and out. The card is drawn
+    /// twice: still (so its painted frame never moves) and again inside the frame, where the returned layer can drift
+    /// and zoom. When the art team's separate frame (docs/cinematics.md, C1) arrives, the still copy becomes that.
+    /// </summary>
+    private static Layer VisionCard(Cinematic c, string id, int card, float from, float to, float fadeIn, float fadeOut, float z)
+    {
+        var still = c.Card(id + "-frame", "vision-cards", card, z);
+        still.FadeInOut(from, fadeIn, to, fadeOut);
+        var inner = c.Card(id, "vision-cards", card, z + 0.1f);
+        inner.FadeInOut(from, fadeIn, to, fadeOut);
+        inner.Clip = (VisionFrame, VisionFrame, Cinematic.CanvasW - VisionFrame, Cinematic.CanvasH - VisionFrame);
+        return inner;
+    }
+
+    /// <summary>Fog low in front and spirit motes rising: the vision's own air, in front of every card.</summary>
+    private static void VisionAir(Cinematic c, float length, int seed)
+    {
+        var fog = c.Sprite("fog", "fog", 128, 64, Space.Screen, 5).Origin(0, 0).At(0, 132);
+        fog.TileX = true;
+        fog.ScrollX.Set(0, 0).Set(length, -length * 6, Ease.Linear);
+        fog.Play(0, length + 1, new[] { 0, 1, 2, 3 }, 3f);
+        fog.Alpha.Set(0, 0).Set(0.8f, 0.25f).Set(length - 0.6f, 0.25f).Set(length, 0);
+        fog.Tint = 0xB8E0C8; // the vision's green, as a tint of the art team's fog (their call to change)
+        fog.Clip = (VisionFrame, VisionFrame, Cinematic.CanvasW - VisionFrame, Cinematic.CanvasH - VisionFrame);
+        c.Emitters.Add(new Emitter("motes", "spirit-motes", 8, 8, 6, Space.Screen, 6, 14, 110, 306, 175, 14, 4.5f,
+            -3, -16, 6, 0, length, Alpha: 0.8f, Seed: seed));
+    }
+
+    /// <summary>
+    /// Scene 2.2, beat 4: three vision cards, each held 2.5 s with a cross-fade and a slow drift inside its frame, fog
+    /// and motes in front at their own speed, one distant howl over card 3.
     /// </summary>
     public static Cinematic Vision(Func<string, string, string> t)
     {
@@ -31,38 +88,141 @@ public static class HollowCinematics
         c.Music(0, "mus_old_valley").Sound(6.6f, "sfx_distant_howl");
 
         // Card 1: wolves running through the old forest. Drifts right to left, slowly closer.
-        var card1 = c.Card("card1", "vision-cards", 0, 0);
-        card1.Scale.Set(0, 1.02f).Set(3.4f, 1.08f, Ease.Linear);
+        var card1 = VisionCard(c, "card1", 0, 0, 3.4f, 0.01f, 0.6f, 0);
+        card1.Scale.Set(0, 1.03f).Set(3.4f, 1.09f, Ease.Linear);
         card1.X.Set(0, 166).Set(3.4f, 154, Ease.Linear);
-        card1.Window(0, 3.4f);
-        card1.Alpha.Set(2.8f, 1).Set(3.4f, 0, Ease.InOutQuad);
 
-        // Card 2: lanterns at the treeline, the pack on the pass. Drifts up and left.
-        var card2 = c.Card("card2", "vision-cards", 1, 1);
-        card2.Scale.Set(2.8f, 1.08f).Set(6.4f, 1.03f, Ease.Linear);
+        // Card 2: lanterns at the treeline, the pack on the pass. Drifts up and left, easing out of the zoom.
+        var card2 = VisionCard(c, "card2", 1, 2.8f, 6.4f, 0.6f, 0.6f, 1);
+        card2.Scale.Set(2.8f, 1.09f).Set(6.4f, 1.04f, Ease.OutQuad);
         card2.X.Set(2.8f, 152).Set(6.4f, 166, Ease.Linear);
-        card2.Y.Set(2.8f, 93).Set(6.4f, 88, Ease.Linear);
-        card2.FadeInOut(2.8f, 0.6f, 6.4f, 0.6f);
+        card2.Y.Set(2.8f, 94).Set(6.4f, 88, Ease.Linear);
 
-        // Card 3: one wolf left behind, looking back. A slow push in on the wolf (anchored on it).
-        var card3 = c.Card("card3", "vision-cards", 2, 2).Origin(0.42f, 0.42f).At(0.42f * 320, 0.42f * 180);
-        card3.Scale.Set(5.8f, 1.0f).Set(9.6f, 1.12f, Ease.OutQuad);
-        card3.FadeInOut(5.8f, 0.6f, 9.7f, 0.01f);
+        // Card 3: one wolf left behind, looking back. A slow push in anchored on the wolf.
+        var card3 = VisionCard(c, "card3", 2, 5.8f, 9.7f, 0.6f, 0.01f, 2).Origin(0.42f, 0.42f).At(0.42f * 320, 0.42f * 180);
+        card3.Scale.Set(5.8f, 1.0f).Set(9.6f, 1.14f, Ease.OutQuad);
 
-        // In front of every card: a fog bank drifting left, and spirit motes rising (screen space, own speeds).
-        var fog = c.Sprite("fog", "fog", 128, 64, Space.Screen, 5).Origin(0, 0).At(0, 132);
-        fog.TileX = true;
-        fog.ScrollX.Set(0, 0).Set(9.6f, -60, Ease.Linear);
-        fog.Play(0, 10, new[] { 0, 1, 2, 3 }, 3f);
-        fog.Alpha.Set(0, 0.25f);
-        fog.Tint = 0xB8E0C8; // the vision's green, as a tint of the art team's fog (their call to change)
-        c.Emitters.Add(new Emitter("motes", "spirit-motes", 8, 8, 6, Space.Screen, 6, 10, 120, 310, 180, 14, 4.5f,
-            -3, -16, 6, 0, 9.6f, Alpha: 0.8f, Seed: 7));
-
-        c.Beat(1.2f, "card-1", "Card 1 fills the screen, drifting; fog low in front, motes rising")
+        VisionAir(c, 9.6f, 7);
+        c.Beat(1.2f, "card-1", "Card 1 drifting inside its still frame; fog low in front, motes rising")
          .Beat(3.1f, "cross-1-2", "Mid cross-fade between card 1 and card 2")
          .Beat(4.8f, "card-2", "Card 2 drifting up")
          .Beat(8.5f, "card-3", "Pushed in on the lone wolf; the howl plays");
+        return c;
+    }
+
+    /// <summary>A short single vision card (3.1, 3.2, 3.4): fades in, holds with a slow push, fades out.</summary>
+    private static Cinematic ShortVision(string id, string title, int card, float hold, float focusX, float focusY, string? sound, string look)
+    {
+        float length = hold + 1.2f;
+        var c = new Cinematic(id, title, length);
+        var layer = VisionCard(c, "card", card, 0, length, 0.6f, 0.6f, 0).Origin(focusX, focusY).At(focusX * 320, focusY * 180);
+        layer.Scale.Set(0, 1.0f).Set(length, 1.08f, Ease.OutQuad);
+        VisionAir(c, length, card + 11);
+        if (sound != null)
+            c.Sound(0.4f, sound);
+        c.Beat(length / 2, "card", look);
+        return c;
+    }
+
+    // ---------------------------------------------------------------- episode title cards (row 104)
+
+    private static readonly string[] EpisodeNames =
+    {
+        "Something in the Dark", "Tracks in the Forest", "The Warden's Pages", "Silver and Wolfsbane", "The Hollow Moon", "Fur and Moonlight",
+    };
+
+    /// <summary>
+    /// An episode's title card over the start of its first scene: the event goes on underneath (overlay, async). The
+    /// card is the art team's backing (row 104); the code writes the name on it.
+    /// </summary>
+    public static Cinematic TitleCard(int episode, Func<string, string, string> t)
+    {
+        var c = new Cinematic($"title-{episode}", $"Episode {episode} title card", 3.4f) { Overlay = true, Async = true };
+        c.Music(0, episode == 5 ? "mus_episode_sting_dark" : "mus_episode_sting");
+        var card = c.Sprite("card", "episode-cards", 160, 48, Space.Screen, 0).Origin(0.5f, 0.5f);
+        card.Frame.Set(0, episode - 1);
+        card.X.Set(0, 160);
+        card.Y.Set(0, 48).Set(0.8f, 42, Ease.OutCubic);
+        card.Scale.Set(0, 1.5f);
+        card.Alpha.Set(0, 0).Set(0.7f, 1, Ease.OutQuad).Set(2.7f, 1).Set(3.4f, 0, Ease.InQuad);
+        string name = t($"cine.title.{episode}", $"Episode {episode}: {EpisodeNames[episode - 1]}");
+        c.Texts.Add(new TextCue(0.35f, 3.1f, name, "title", 160, 42, CharsPerSecond: 200));
+        c.Beat(1.6f, "title", "The episode card with its name, over the scene's first moment");
+        return c;
+    }
+
+    // ---------------------------------------------------------------- close-up cards
+
+    /// <summary>1.1 beat 4: a slow 3 s pan across the close-up of Abigail's sighting map (row 106).</summary>
+    public static Cinematic PinMap(Func<string, string, string> t)
+    {
+        var c = new Cinematic("pin-map", "1.1 Abigail's sighting map (close-up pan)", 3.8f);
+        c.Fade.Set(0, 1).Set(0.4f, 0, Ease.OutQuad).Set(3.4f, 0).Set(3.8f, 1, Ease.InQuad);
+        var map = c.Card("map", "pin-map-closeup", 0, 0);
+        map.Scale.Set(0, 1.3f);
+        map.X.Set(0, 196).Set(3.8f, 124, Ease.InOutQuad);
+        map.Y.Set(0, 98).Set(3.8f, 84, Ease.InOutQuad);
+        c.Beat(1.9f, "pan", "Half way across the pinned map, strings between the sightings");
+        return c;
+    }
+
+    /// <summary>The notebook close-up (row 109): 1.1 with Abigail's name, 6.5 with both names (the code writes them).</summary>
+    public static Cinematic Notebook(bool both, Func<string, string, string> t)
+    {
+        var c = new Cinematic(both ? "notebook-ours" : "notebook", both ? "6.5 The notebook with both names" : "1.1 Abigail's notebook (close-up)", 2.8f);
+        c.Fade.Set(0, 1).Set(0.4f, 0, Ease.OutQuad).Set(2.4f, 0).Set(2.8f, 1, Ease.InQuad);
+        // Anchored on the name plate so the push in closes on the names.
+        var cover = c.Card("cover", "notebook-cover", both ? 1 : 0, 0).Origin(0.5f, 0.35f).At(160, 0.35f * 180);
+        cover.Scale.Set(0, 1.0f).Set(2.8f, 1.07f, Ease.OutQuad);
+        // Name plates measured from row 109: one plate at x 129-184 (frame 0); two at 112-156 and 162-206 (frame 1).
+        float Zoomed(float x) => 160 + (x - 160) * 1.035f;
+        if (both)
+        {
+            c.Say(0.5f, 2.8f, t("cine.notebook.abigail", "Abigail"), "plate", Zoomed(134), 63, cps: 40);
+            c.Say(0.9f, 2.8f, "@", "plate", Zoomed(184), 63, cps: 40);
+        }
+        else
+            c.Say(0.5f, 2.8f, t("cine.notebook.abigail", "Abigail"), "plate", Zoomed(156.5f), 63, cps: 40);
+        c.Sound(0.2f, "sfx_page_turn");
+        c.Beat(1.6f, "cover", both ? "The cover with both names on their plates" : "The cover with Abigail's name on its plate");
+        return c;
+    }
+
+    /// <summary>4.4 beat 5: a 4 s glide across the illustrated Cindersap map, ending on the waterfall with the den marker.</summary>
+    public static Cinematic CindersapGlide(Func<string, string, string> t)
+    {
+        var c = new Cinematic("cindersap-glide", "4.4 The glide to the waterfall (illustrated map)", 5f) { StageSize = (320, 180) };
+        c.Fade.Set(0, 1).Set(0.5f, 0, Ease.OutQuad).Set(4.6f, 0).Set(5f, 1, Ease.InQuad);
+        c.Sprite("map", "cindersap-map", 320, 180, Space.Stage, 0).Origin(0, 0).At(0, 0);
+        c.Camera.X.Set(0, 200).Set(4.2f, 96, Ease.InOutCubic);
+        c.Camera.Y.Set(0, 110).Set(4.2f, 44, Ease.InOutCubic);
+        c.Camera.Zoom.Set(0, 1.15f).Set(4.2f, 2.0f, Ease.InOutCubic);
+        // The den marker (row 140) pops in over the waterfall as the glide settles.
+        var marker = c.Sprite("marker", "map-marker", 16, 16, Space.Stage, 2).At(92, 30);
+        marker.Window(3.4f, 9);
+        marker.Play(3.4f, 9, new[] { 0, 1, 2, 3 }, 6f);
+        marker.Scale.Set(3.4f, 0.2f).Set(3.8f, 1f, Ease.OutBack);
+        c.Sound(3.5f, "sfx_map_marker");
+        c.Beat(2.0f, "glide", "Mid glide across the forest toward the cliffs")
+         .Beat(4.3f, "waterfall", "Settled on the waterfall, the den marker bobbing");
+        return c;
+    }
+
+    /// <summary>4.5 beat 5: the pinky swear close-up (row 143), 2 s, with a soft sparkle where the pinkies hook.</summary>
+    public static Cinematic PinkySwear(Func<string, string, string> t)
+    {
+        var c = new Cinematic("pinky-swear", "4.5 The pinky swear (close-up)", 2.8f);
+        c.Fade.Set(0, 1).Set(0.4f, 0, Ease.OutQuad).Set(2.4f, 0).Set(2.8f, 1, Ease.InQuad);
+        var card = c.Card("card", "pinky-swear", 0, 0).Origin(0.5f, 0.42f).At(160, 0.42f * 180);
+        card.Scale.Set(0, 1.0f).Set(2.8f, 1.05f, Ease.OutQuad);
+        // The sparkle (row 138, tintable) where the pinkies hook, about (160, 75) on the card.
+        var glow = c.Sprite("glow", "potion-glow", 16, 16, Space.Screen, 1).Origin(0.5f, 0.5f).At(160, 74);
+        glow.Blend = Blend.Additive;
+        glow.Window(0.8f, 2.4f);
+        glow.Play(0.8f, 2.4f, new[] { 0, 1, 2, 3, 4, 5 }, 6f, loop: false);
+        glow.Scale.Set(0, 2f);
+        c.Sound(0.8f, "sfx_sparkle_soft");
+        c.Beat(1.2f, "swear", "Pinkies hooked, the sparkle where they meet");
         return c;
     }
 
@@ -124,7 +284,9 @@ public static class HollowCinematics
         c.Camera.X.Set(0, 160).Set(3.0f, 160).Set(4.2f, 72).Set(5.6f, 248).Set(7.0f, 104, Ease.InOutCubic)
                   .Set(12.0f, 104).Set(13.6f, 124, Ease.InOutCubic).Set(15.6f, 124).Set(17.2f, 160, Ease.InOutCubic);
         c.Camera.Y.Set(0, 200).Set(3.0f, 176, Ease.InOutCubic).Set(4.2f, 160).Set(5.6f, 140).Set(7.0f, 84, Ease.InOutCubic)
-                  .Set(12.0f, 84).Set(13.6f, 46, Ease.InOutCubic).Set(15.6f, 46).Set(17.2f, 112, Ease.InOutCubic);
+                  .Set(12.0f, 84).Set(13.6f, 46, Ease.InOutCubic).Set(15.6f, 46).Set(17.2f, 112, Ease.InOutCubic)
+                  // Drop a little while it speaks, so the spirit box sits under the wolf instead of over it.
+                  .Set(19.0f, 112).Set(20.0f, 138, Ease.InOutCubic);
         c.Camera.Zoom.Set(0, 1.0f).Set(3.0f, 1.2f, Ease.InOutCubic).Set(5.6f, 1.3f).Set(7.0f, 1.45f, Ease.InOutCubic)
                   .Set(12.0f, 1.45f).Set(13.6f, 1.7f, Ease.InOutCubic).Set(15.6f, 1.7f).Set(17.2f, 1.35f, Ease.InOutCubic)
                   .Set(29f, 1.45f, Ease.Linear);

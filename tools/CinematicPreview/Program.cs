@@ -48,7 +48,7 @@ foreach (var cine in HollowCinematics.All())
         {
             t = R(t),
             o = fr.Ops.Select(o => new object[] { o.Kind, o.Sheet, o.Sx, o.Sy, o.Sw, o.Sh, R(o.Dx), R(o.Dy), R(o.Scale), R(o.Rotation), R(o.Px), R(o.Py), R(o.Alpha), o.Color, o.Blend == Blend.Additive ? 1 : 0, o.FlipX ? 1 : 0 }),
-            x = fr.Texts.Select(x => new object[] { x.Shown, x.Style, R(x.X), R(x.Y), R(x.Shake), R(x.Age) }),
+            x = fr.Texts.Select(x => new object[] { x.Shown, x.Style, R(x.X), R(x.Y), R(x.Shake), R(x.Age), x.Full }),
             l = R(fr.Letterbox),
             f = R(fr.Fade),
             w = R(fr.Flash),
@@ -151,20 +151,32 @@ function nine(x, y, w, h){ const i = img('spirit-textbox'); if(!i.complete) retu
 function wrap(text, max){ const words = text.split(' '), lines = []; let cur = '';
   for (const w of words){ const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > max && cur){ lines.push(cur); cur = w; } else cur = t; }
   if (cur) lines.push(cur); return lines; }
-function text(x){ const [shown, style, X, Y, shake, age] = x;
+// Text layout shared by every style: wrap the FULL line (so words never jump as letters appear), then show the
+// first n letters, each placed by the width of everything before it on its line (kerning stays right).
+function layout(full, maxW){ const words = full.split(' '), lines = []; let cur = '';
+  for (const w of words){ const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t; }
+  if (cur) lines.push(cur); return lines; }
+function reveal(lines, n, x0, y0, lh, center, each){ let left = n;
+  lines.forEach((line, li) => { const w = g.measureText(line).width; const lx = center ? x0 - w/2 : x0;
+    for (let i = 0; i < line.length && left > 0; i++, left--) each(line[i], lx + g.measureText(line.slice(0, i)).width, y0 + li*lh, li*100 + i);
+    left--; }); }
+function text(x){ const [shown, style, X, Y, shake, age, full] = x; const n = shown.length; g.textBaseline = 'top';
   if (style === 'spirit'){ const w = 280*S, h = 40*S, left = (X-140)*S, top = Y*S; nine(left, top, w, h);
-    g.font = `bold ${7*S}px Georgia, serif`; g.textBaseline = 'top'; g.fillStyle = '#d8ccff';
-    const full = shown; let cx = left + 12*S, cy = top + 10*S;
-    for (let i = 0; i < full.length; i++){ const ch = full[i]; const j = shake*S*Math.sin(age*31 + i*1.7), k = shake*S*Math.cos(age*27 + i*2.3);
-      if (cx + g.measureText(ch).width > left + w - 12*S && ch === ' '){ cx = left + 12*S; cy += 10*S; continue; }
-      g.shadowColor = '#7a5cff'; g.shadowBlur = 3*S; g.fillText(ch, cx + j, cy + k); cx += g.measureText(ch).width; }
+    g.font = `bold ${8*S}px Georgia, serif`; const lines = layout(full, w - 24*S), lh = 11*S;
+    const y0 = top + (h - lines.length*lh)/2 + S;
+    g.shadowColor = '#7a5cff'; g.shadowBlur = 3*S; g.fillStyle = '#d8ccff';
+    reveal(lines, n, left + 12*S, y0, lh, false, (ch, cx, cy, i) => g.fillText(ch, cx + shake*S*Math.sin(age*31 + i*1.7), cy + shake*S*Math.cos(age*27 + i*2.3)));
     g.shadowBlur = 0; return; }
-  if (style === 'bossname'){ g.font = `bold ${6*S}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = '#000'; g.fillText(shown, X*S+S, Y*S+S); g.fillStyle = '#efe6ff'; g.fillText(shown, X*S, Y*S); g.textAlign = 'left'; return; }
-  g.font = `${6*S}px system-ui, sans-serif`; g.textBaseline = 'top'; const lines = wrap(shown, 250*S);
+  if (style === 'bossname' || style === 'title' || style === 'plate'){
+    const size = style === 'title' ? 9 : style === 'plate' ? 6 : 6, ink = style === 'plate' ? '#4a2a1a' : style === 'title' ? '#f6ead0' : '#efe6ff';
+    g.font = `bold ${size*S}px Georgia, serif`; const lines = layout(full, 300*S);
+    const y0 = Y*S - lines.length*size*1.2*S/2;
+    reveal(lines, n, X*S, y0, size*1.2*S, true, (ch, cx, cy) => { if (style !== 'plate'){ g.fillStyle = '#000'; g.fillText(ch, cx + S, cy + S); } g.fillStyle = ink; g.fillText(ch, cx, cy); });
+    return; }
+  g.font = `${6*S}px system-ui, sans-serif`; const lines = layout(full, 250*S);
   const h = (lines.length * 8 + 8) * S, top = Y*S; g.fillStyle = 'rgba(20,14,28,.82)'; g.fillRect((X-132)*S, top, 264*S, h);
   g.strokeStyle = '#6b5a8e'; g.lineWidth = S; g.strokeRect((X-132)*S, top, 264*S, h);
-  g.fillStyle = '#f2ecff'; lines.forEach((l, i) => g.fillText(l, (X-126)*S, top + (4 + i*8)*S)); }
+  g.fillStyle = '#f2ecff'; reveal(lines, n, (X-126)*S, top + 4*S, 8*S, false, (ch, cx, cy) => g.fillText(ch, cx, cy)); }
 function drawOp(o){
   const [kind, sheet, sx, sy, sw, sh, dx, dy, sc, rot, px, py, a, color, add, flip] = o;
   g.globalAlpha = Math.max(0, Math.min(1, a)); g.globalCompositeOperation = add ? 'lighter' : 'source-over';
