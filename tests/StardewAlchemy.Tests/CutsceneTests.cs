@@ -1,0 +1,194 @@
+using StardewAlchemy.Core;
+using StardewAlchemy.Core.Story;
+using StardewAlchemy.Core.Story.Cutscenes;
+
+namespace StardewAlchemy.Tests;
+
+public class EventScriptTests
+{
+    [Fact]
+    public void SplitsLikeTheGame()
+    {
+        Assert.Equal(new[] { "speak", "Abigail", "Hi, @! Shut the door." }, EventScript.Split("speak Abigail \"Hi, @! Shut the door.\""));
+        Assert.Equal(new[] { "message", "" }, EventScript.Split("message \"\""));
+    }
+
+    [Fact]
+    public void ReadsTheHeaderAndNumbersCommandsAsTheGameDoes()
+    {
+        var s = EventScript.Parse("none/22 21/farmer 11 23 1 Abigail 4 5 2/skippable/pause 500/end");
+        Assert.Empty(s.Problems);
+        Assert.Equal((22, 21), (s.ViewportX, s.ViewportY));
+        Assert.Equal(new[] { "farmer", "Abigail" }, s.Actors.Select(a => a.Name));
+        Assert.Equal(3, s.Commands[0].Index);
+        Assert.Equal("pause", s.Commands[1].Name);
+        Assert.Equal(500, s.Commands[1].IntArg(0));
+    }
+
+    [Fact]
+    public void ABadHeaderIsAProblem()
+    {
+        Assert.NotEmpty(EventScript.Parse("none/22/Abigail 4 5 2/end").Problems);
+    }
+}
+
+public class CutsceneSimTests
+{
+    private static string Script(params string[] commands) => "none/10 10/farmer 5 5 2/" + string.Join("/", commands);
+
+    [Fact]
+    public void WalkingTakesTheGameSpeed()
+    {
+        var sim = CutsceneSim.Run(Script("move farmer 3 0 1", "end"));
+        Assert.Empty(sim.Errors);
+        var last = sim.Actors["farmer"].Last();
+        Assert.Equal((8.0, 5.0), (last.X, last.Y));
+        Assert.Equal(3 * CutsceneSim.TilePixels / CutsceneSim.DefaultSpeed, sim.LengthTicks);
+    }
+
+    [Fact]
+    public void CarryOnMovesDontWait()
+    {
+        var sim = CutsceneSim.Run(Script("move farmer 3 0 1 true", "pause 100", "end"));
+        Assert.Equal(sim.CommandTicks[4], CutsceneSim.Ms(0));
+        Assert.Equal(96, sim.LengthTicks);
+    }
+
+    [Fact]
+    public void AnUnknownCommandIsAnError()
+    {
+        var sim = CutsceneSim.Run(Script("doTheThing farmer", "end"));
+        Assert.Contains(sim.Errors, i => i.Command == 3 && i.Text.Contains("doTheThing"));
+        Assert.Empty(CutsceneSim.Run(Script("doTheThing farmer", "end"), extraCommands: new[] { "doTheThing" }).Errors);
+    }
+
+    [Fact]
+    public void AnActorMustBeAddedBeforeItIsUsed()
+    {
+        var sim = CutsceneSim.Run(Script("move Wolf 1 0 1", "addTemporaryActor Wolf 32 32 9 5 3 false Character Wolf", "end"));
+        Assert.Contains(sim.Errors, i => i.Command == 3 && i.Text.Contains("Wolf"));
+    }
+
+    [Fact]
+    public void AScriptWithoutEndIsAnError()
+    {
+        Assert.Contains(CutsceneSim.Run(Script("pause 100")).Errors, i => i.Text.Contains("end"));
+    }
+
+    [Fact]
+    public void WalkingThroughAWallIsAWarningAndOffTheMapANote()
+    {
+        var map = new MapGrid("Test", 8, 8, new[] { "........", "........", "........", "........", "........", "......#.", "........", "........" });
+        var sim = CutsceneSim.Run(Script("move farmer 4 0 1", "end"), map);
+        Assert.Contains(sim.Issues, i => i.Severity == "warning" && i.Text.Contains("(6, 5)"));
+        Assert.Contains(sim.Issues, i => i.Severity == "note" && i.Text.Contains("off the map"));
+        Assert.Empty(sim.Errors);
+    }
+
+    [Fact]
+    public void QuickQuestionFollowsTheChosenBranch()
+    {
+        string q = "quickQuestion Fur or feather?#Fur#Feather(break)emote farmer 16(break)emote farmer 8\\\\addMailReceived SA_Feather";
+        var sim = CutsceneSim.Run(Script(q, "end"), answers: "2");
+        Assert.Contains(sim.Beats, b => b.Kind == "answer" && b.Text == "Feather");
+        Assert.Contains(sim.Beats, b => b.Kind == "emote" && b.Text == "?");
+        Assert.Contains(sim.Beats, b => b.Kind == "flag" && b.Text.Contains("SA_Feather"));
+        Assert.DoesNotContain(sim.Beats, b => b.Kind == "emote" && b.Text == "!");
+
+        var byWords = CutsceneSim.Run(Script(q, "end"), answers: "~fur");
+        Assert.Contains(byWords.Beats, b => b.Kind == "answer" && b.Text == "Fur");
+        Assert.Contains(CutsceneSim.Run(Script(q, "end"), answers: "~wings").Errors, i => i.Text.Contains("wings"));
+    }
+
+    [Fact]
+    public void LinesArePagedAndCleaned()
+    {
+        var sim = CutsceneSim.Run("none/1 1/farmer 1 1 2 Abigail 2 1 3/speak Abigail \"Hi!$h#$b#Bye.$s\"/end");
+        Assert.Equal(new[] { "Hi!", "Bye." }, sim.Beats.Where(b => b.Kind == "speak").Select(b => b.Text));
+    }
+
+    [Fact]
+    public void ReadsAModMasterMapExport()
+    {
+        var map = MapGrid.Parse("""
+            { "location": "BusStop", "width": 3, "height": 2, "tileSize": 16, "grid": [ "W.#", ".D~" ],
+              "warps": [ { "x": 0, "y": 0, "target": "Farm", "targetX": 79, "targetY": 17 } ], "picture": "x" }
+            """);
+        Assert.Equal(("BusStop", 3, 2), (map.Location, map.Width, map.Height));
+        Assert.True(map.CanStand(0, 0) && map.CanStand(1, 1) && !map.CanStand(2, 0) && !map.CanStand(2, 1));
+        Assert.Equal("Farm", map.Warps.Single().Target);
+    }
+}
+
+/// <summary>Every scene in the mod, checked without the game.</summary>
+public class CutsceneCatalogTests
+{
+    private static readonly Translations I18n = Translations.Load(Path.Combine(RepoPaths.Root, "src", "StardewAlchemy", "i18n", "default.json"));
+
+    public static IEnumerable<object[]> Scenes => CutsceneCatalog.All.Select(s => new object[] { s.Id });
+
+    private static MapGrid? Map(Cutscene s) => MapGrid.Load(Path.Combine(RepoPaths.Root, "cutscenes", "maps"), s.Location);
+
+    [Theory]
+    [MemberData(nameof(Scenes))]
+    public void SimulatesWithoutErrors(string id)
+    {
+        var scene = CutsceneCatalog.Get(id)!;
+        var sim = CutsceneSim.Run(scene.Build(I18n.Get), Map(scene), scene.Answers, scene.ExtraCommands);
+        Assert.True(!sim.Errors.Any(), string.Join("\n", sim.Errors));
+        Assert.InRange(sim.Seconds, 1, 180);
+    }
+
+    [Theory]
+    [MemberData(nameof(Scenes))]
+    public void EveryLineIsInI18n(string id)
+    {
+        var tr = Translations.Load(Path.Combine(RepoPaths.Root, "src", "StardewAlchemy", "i18n", "default.json"));
+        CutsceneCatalog.Get(id)!.Build(tr.Get);
+        Assert.Empty(tr.Missing);
+    }
+
+    [Theory]
+    [MemberData(nameof(Scenes))]
+    public void TheLabFileHoldsTheWholeScript(string id)
+    {
+        var scene = CutsceneCatalog.Get(id)!;
+        string file = CutsceneCatalog.LabFile(scene, I18n.Get);
+        Assert.Contains($"# location: {scene.Location}", file);
+        var commands = file.Split('\n').Where(l => l.Length > 0 && !l.StartsWith('#')).ToList();
+        Assert.Equal(scene.Build(I18n.Get), string.Join("/", commands));
+    }
+
+    [Fact]
+    public void IdsAreUniqueAndEventsAreTheMods()
+    {
+        Assert.Equal(CutsceneCatalog.All.Count, CutsceneCatalog.All.Select(s => s.Id).Distinct().Count());
+        Assert.All(CutsceneCatalog.All, s => Assert.StartsWith(BuildInfo.UniqueId + "_", s.EventId));
+        Assert.All(CutsceneCatalog.All, s => Assert.Matches("^[a-z0-9-]+$", s.Id));
+    }
+
+    [Fact]
+    public void TheBusStopPlaysAsScripted()
+    {
+        var scene = CutsceneCatalog.Get("bus-stop")!;
+        var sim = CutsceneSim.Run(scene.Build(I18n.Get), Map(scene));
+        Assert.True(sim.Skippable);
+        var farmer = sim.Actors["farmer"];
+        Assert.Equal(IntroScene.FarmerStopX, farmer.Last().X);
+        Assert.True(sim.Actors[IntroScene.Actor].Last().X >= IntroScene.ExitX, "the werewolf runs off to town");
+        var emotes = sim.Beats.Where(b => b.Kind == "emote").Select(b => $"{b.Actor} {b.Text}").ToList();
+        Assert.Equal(new[] { "farmer ?", "Werewolf !", "farmer !" }, emotes);
+        Assert.Equal("...What was THAT?", sim.Beats.Single(b => b.Kind == "message").Text);
+        Assert.InRange(sim.Seconds, 8, 20);
+    }
+
+    [Fact]
+    public void ThePreviewPageNeedsNoNetwork()
+    {
+        var scene = CutsceneCatalog.Get("bus-stop")!;
+        string html = PreviewPage.Build(scene, CutsceneSim.Run(scene.Build(I18n.Get)), DateTime.Now);
+        Assert.DoesNotContain("src=\"http", html);
+        Assert.DoesNotContain("href=\"http", html);
+        Assert.Contains("\"eventId\":\"" + scene.EventId + "\"", html);
+    }
+}

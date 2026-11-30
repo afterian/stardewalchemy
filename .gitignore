@@ -30,3 +30,8 @@ Desktop.ini
 
 # Local copies of the game DLLs (for compiling without the game)
 .refs/
+
+# Cutscene previews (tools/CutscenePreview writes them; rebuild any time)
+previews/
+# Map pictures are game art: only the .map.json exports go in cutscenes/maps/
+cutscenes/maps/*.png
