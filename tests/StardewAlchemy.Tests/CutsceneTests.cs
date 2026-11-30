@@ -101,6 +101,17 @@ public class CutsceneSimTests
     }
 
     [Fact]
+    public void QuickQuestionBranchesReadEscapedQuotesAsTheGameDoes()
+    {
+        // As the story scenes write it: speak Abigail \"text\"\\friendship Abigail 25
+        string q = "quickQuestion #Yes#No(break)speak Abigail \\\"Same, @.$h\\\"\\\\friendship Abigail 25(break)speak Abigail \\\"Okay.\\\"";
+        var sim = CutsceneSim.Run("none/1 1/farmer 1 1 2 Abigail 2 1 3/" + q + "/end", answers: "1");
+        Assert.Empty(sim.Errors);
+        Assert.Contains(sim.Beats, b => b.Kind == "speak" && b.Text == "Same, @.");
+        Assert.Contains(sim.Beats, b => b.Kind == "flag" && b.Text == "friendship Abigail 25");
+    }
+
+    [Fact]
     public void LinesArePagedAndCleaned()
     {
         var sim = CutsceneSim.Run("none/1 1/farmer 1 1 2 Abigail 2 1 3/speak Abigail \"Hi!$h#$b#Bye.$s\"/end");

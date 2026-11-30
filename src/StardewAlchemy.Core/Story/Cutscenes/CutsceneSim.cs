@@ -380,7 +380,9 @@ public static class CutsceneSim
                     break;
                 case "quickquestion":
                 {
-                    string raw = c.Text.Substring(c.Name.Length).Trim();
+                    // The game reads the command's text with its quote-aware splitter first, which turns \" into " and
+                    // \\ into \; then it splits the branches on (break) and each branch's commands on \.
+                    string raw = Unescape(c.Text.Substring(c.Name.Length).Trim());
                     string[] branches = raw.Split("(break)");
                     string[] qa = branches[0].Split('#');
                     var choices = qa.Skip(1).ToList();
@@ -390,7 +392,7 @@ public static class CutsceneSim
                     t += 30;
                     if (pick >= 0 && pick + 1 < branches.Length)
                     {
-                        var inserted = branches[pick + 1].Split("\\\\").Select(s => s.Trim()).Where(s => s.Length > 0)
+                        var inserted = branches[pick + 1].Split('\\').Select(s => s.Trim()).Where(s => s.Length > 0)
                             .Select(s => { var a = EventScript.Split(s); return new EventCommand(c.Index, s, a[0], a.Skip(1).ToList()); });
                         queue.InsertRange(qi + 1, inserted);
                     }
@@ -465,6 +467,20 @@ public static class CutsceneSim
 
     /// <summary>The text as a player reads it: portrait codes ($h, $s...) and the "#" between pages removed.</summary>
     public static string Clean(string text) => Regex.Replace(text ?? "", @"\$[a-z0-9]+\b|\$\d+", "", RegexOptions.IgnoreCase).Replace("#", " ").Trim();
+
+    /// <summary>Backslash escapes as the game's argument splitter reads them: \" is ", \\ is \.</summary>
+    public static string Unescape(string text)
+    {
+        var sb = new System.Text.StringBuilder(text.Length);
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (text[i] == '\\' && i + 1 < text.Length && (text[i + 1] == '"' || text[i + 1] == '\\'))
+                sb.Append(text[++i]);
+            else
+                sb.Append(text[i]);
+        }
+        return sb.ToString();
+    }
 
     public static int Ms(int ms) => (int)Math.Round(ms * 60 / 1000.0);
 
