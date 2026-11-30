@@ -1,3 +1,11 @@
 {
-  "loaded": "Stardew Alchemy {{version}} loaded."
+  "loaded": "Stardew Alchemy {{version}} loaded.",
+  "wolf.changed": "Your bones crack and stretch... you're a werewolf until morning!",
+  "wolf.already": "You're already a werewolf.",
+  "wolf.human": "You feel human again.",
+  "wolf.no-tools": "Your paws can't hold that.",
+  "wolf.buff": "Werewolf",
+  "wolf.buff.description": "Fast on your feet. Paws can't hold tools.",
+  "potion.name": "Moonlit Draught",
+  "potion.description": "A silvery test brew. Drink it to become a werewolf until morning."
 }

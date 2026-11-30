@@ -1,6 +1,8 @@
 # Stardew Alchemy - Handoff
 
-Date: 2026-11-30. Status: **scaffold only.** A hello-world SMAPI mod (`src/StardewAlchemy/`) that loads, logs its version and adds a `alchemy` console command; a game-independent `StardewAlchemy.Core` library; xUnit tests and CI.
+Date: 2026-11-30. Status: **Phase 1 (werewolf for a day) built, waiting for its first in-game run.** `alchemy_wolf` / `alchemy_human` / `alchemy_potion` console commands, the Moonlit Draught test potion, werewolf drawing (Harmony prefix on `Farmer.draw`), speed buff, tools blocked (`Game1.pressUseToolButton` prefix), back to human at day end. Play tests `alchemy:wolf-transform`, `alchemy:wolf-render`, `alchemy:wolf-new-day` through Mod Master's test API (`alchemy_test` in the SMAPI console).
+
+Art: `artwork/source/draw_werewolf.py` draws `werewolf.png` (layout in `WerewolfSheet.cs`) and `moonlit-draught.png`; preview in `artwork/review/`. First pass, not yet seen in game.
 
 ## Read these, in order
 
@@ -11,11 +13,13 @@ Date: 2026-11-30. Status: **scaffold only.** A hello-world SMAPI mod (`src/Stard
 ## Open items
 
 - [x] **Concept:** briefed 2026-11-30; draft plan in `docs/design-plan.md`.
-- [ ] **Plan review:** the user reviews the phases and open questions before work goes past the werewolf spike.
+- [x] **Plan review:** approved 2026-11-30 (cauldron power from its surroundings added).
+- [ ] **Werewolf in game:** run the play tests, then the user walks around as one on the PC and a Deck.
 - [ ] **First in-game load:** on a Steam Deck (or the PC), check SMAPI lists Stardew Alchemy.
 
 ## Next steps
 
-1. Get the user's answers on the plan; then Phase 1 (werewolf for a day).
+1. Finish Phase 1 (werewolf for a day): play tests green, user's feel check.
+1. Phase 2: storyline and quest framework with a three-step test story.
 2. Put rules that don't need the game in `StardewAlchemy.Core`, with tests.
 3. Build the game side in `src/StardewAlchemy/`.
