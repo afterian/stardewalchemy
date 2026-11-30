@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    R&D: the cinematic timeline (no game references, like StardewAlchemy.Core). When promoted, these files move into
+    src/StardewAlchemy.Core/Cinematics/ unchanged (same namespace).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>StardewAlchemy.Cinematics.Core</AssemblyName>
+    <RootNamespace>StardewAlchemy.Core.Cinematics</RootNamespace>
+  </PropertyGroup>
+
+</Project>

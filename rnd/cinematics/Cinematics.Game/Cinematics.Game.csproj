@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    R&D: the game side of the cinematic player, compiled on its own against the game so nothing in src/ changes.
+    When promoted, CinematicPlayer.cs moves into src/StardewAlchemy/Cinematics/ and ModEntry calls Register.
+    Build (PC): dotnet build rnd/cinematics/Cinematics.Game
+  -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>StardewAlchemy.Cinematics.Game</AssemblyName>
+    <RootNamespace>StardewAlchemy.Cinematics</RootNamespace>
+    <EnableModDeploy>false</EnableModDeploy>
+    <EnableModZip>false</EnableModZip>
+    <EnableHarmony>false</EnableHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Cinematics.Core\Cinematics.Core.csproj" />
+  </ItemGroup>
+
+</Project>
