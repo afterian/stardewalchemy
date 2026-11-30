@@ -17,6 +17,7 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
 - Story test (user, 2026-11-30): the first time you walk from the farm to the bus stop, the game takes control; a werewolf hunched over on the path sees you and runs off right. Next morning, a letter from Abigail: "I know you saw it too. Come see me." Stand-in werewolf art is fine for this test. Built in 0.2.0; "go see Abigail" is not built yet.
 - Art team owns the look (user, 2026-11-30): Claude designs the code and abilities and asks for assets in the art list (sizes, frames, facings, timing, purpose), no visual direction, and draws nothing new. Werewolf abilities: `docs/werewolf-design.md`.
 - Werewolf (user, 2026-11-30): lope is automatic after a few steps in one direction; villagers are surprised and can't be talked to, gifted or shown items while you're a werewolf, without breaking quests, festivals or story events; hats stay off.
+- Guide book (user, 2026-11-30): yes, like Thaumaturge's Almanac. Working name "the Grimoire"; entries open from story progress and discoveries, no research currency. Art rows 78-84.
 - Sheet convention: facings top to bottom down, right, up, left (same as Thaumaturge).
 - Order (user brief): first prove the werewolf transformation, then the storyline framework, then the rest. Nothing past the werewolf spike until the user reviews the plan.
 

@@ -14,6 +14,8 @@ Stardew Alchemy is a small, Stardew-sized take on the Minecraft mod Witchery: tr
 6. **The lycanthrope storyline** on the Phase 2 framework; unlocks the cauldron, the Draught, stronger forms.
 7. **More forms:** Wolfman combat form for the Mines, maybe small fun forms.
 
+**The Grimoire (guide book, user 2026-11-30):** like Stardew Thaumaturge's Almanac (`AlmanacMenu`, `Core/Almanac.cs`): chapter tabs, entries that open as you go, per-player goals, live recipes. No research currency: entries open from story progress and discoveries. Arrives with the story (giver decided with the story); `alchemy_grimoire` gives it for testing. Chapters: 1 The Mystery (clues, riddles), 2 The Werewolf (abilities, controls; opens on first change), 3 The Witch's Cauldron (brewing, known recipes), 4 The Witch's Room (decorations, cauldron power), 5 Brews, 6 Pranks, 7 Other Forms. Art: rows 78-84.
+
 Left out for now: vampires, a separate altar (its power idea moved to the cauldron), chalk circles, the spirit world, thrown or gas brews.
 
 ## Open questions

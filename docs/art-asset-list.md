@@ -84,6 +84,20 @@ The test story the owner chose: the first time you walk from the farm to the bus
 | 14 | `quest-mystery.png` | 16x16 | 1 | Small moon-and-question-mark icon for mystery quests |
 | 59 | `werewolf-actor.png` | 32x32 | 4 across x 5 rows | **In use now (stand-in).** The werewolf as a cutscene character, laid out like a villager sheet: rows 1-4 are the 4-frame walk facing down, right, up, left; row 5 is poses: 2 frames hunched over something on the ground facing right (loops), 1 frame startled looking back over its shoulder to the left, 1 frame crouched facing left. First used in the bus stop scene, where it runs off to the right |
 
+### Batch 2b: The Grimoire (guide book)
+
+The in-game guide book, built like Stardew Thaumaturge's Almanac: a two-page book menu with chapter tabs along the top, a list of entries on the left page and the chosen entry on the right. Entries show item icons that already exist, so the book itself needs only these.
+
+| # | File | Size | Frames | What it is |
+| --- | --- | --- | --- | --- |
+| 78 | `grimoire.png` | 16x16 | 1 | The book as an item (opens the menu when used) |
+| 79 | `grimoire-frame.png` | 48x48 | 1 | Nine-slice border for the open-book menu. The two pages and the gutter are the stretched middle; text is drawn on it, so it must keep dark text readable |
+| 80 | `grimoire-chapters.png` | 16x16 | 7 | Chapter tab icons, in order: The Mystery, The Werewolf, The Witch's Cauldron, The Witch's Room, Brews, Pranks, Other Forms |
+| 81 | `grimoire-tab.png` | 24x24 | 3 | The tab each chapter icon sits on: normal, selected, locked |
+| 82 | `grimoire-goal.png` | 9x9 | 2 | Goal checkbox: open, ticked |
+| 83 | `grimoire-locked.png` | 16x16 | 1 | Shown in place of an entry's icon until it opens |
+| 84 | `grimoire-headers.png` | 128x32 | 7 | Optional (the book works without them): a header picture at the top of each chapter's first page, same order as row 80 |
+
 ### Batch 3: Witch's Cauldron and the witch's room (Phase 3)
 
 The cauldron draws power from the decorations placed near it. More and better pieces raise its power, shown on the cauldron menu's power gauge. Each piece should glow faintly when the cauldron counts it.
