@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Game-independent rules for Stardew Alchemy.
+    NO Stardew, MonoGame, xTile or SMAPI references: a test enforces this so the
+    logic runs in CI and a plain shell.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>StardewAlchemy.Core</AssemblyName>
+    <RootNamespace>StardewAlchemy.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="StardewAlchemy.Tests" />
+  </ItemGroup>
+
+</Project>
