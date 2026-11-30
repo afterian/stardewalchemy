@@ -16,6 +16,19 @@ den behind the waterfall, and the two of you face the Hollow Wolf.
   and the scene plays the next time the store is entered that night; if the night ends, the player's Hollow Moon is set 3 nights ahead and the episode waits for it.
 - **Cast:** Pierre, Caroline.
 - **Beats:** Pierre and Caroline are in the shop, worried. Caroline holds a folded note. They give it to the farmer.
+- **Direction**
+
+  - **Title card:** "Episode 5: The Hollow Moon" (row 104, card 5), with a darker `mus_episode_sting_dark`.
+  - **Light:** night; the store lights are on but flickering (code: light pulse). Through the window, a huge full
+    Hollow Moon hangs low (row 144, Hollow Moon sky backdrop drawn behind every outdoor scene on that player's full
+    Hollow Moon night: big, pale, with a faint ring).
+  - **Music:** `mus_dread_low`, then `mus_chase` begins on "Go. Go now." and carries into scene 5.2.
+  - **Blocking:**
+    1. Caroline is pacing behind the counter (Caroline walking left-right loop); Pierre stands by the stairs.
+    2. On entry both turn. Caroline hurries over.
+    3. Pierre holds out the folded note; it shows in a "you got" pop, then opens straight into the letter box.
+    4. After the choice, Caroline takes the farmer's hands (row 145, Caroline "holding hands" pose), then steps back.
+    5. The farmer turns to the door; the camera holds on Pierre and Caroline in the doorway light as the door closes.
 - **Dialogue:**
   - Caroline: "@! Oh, thank goodness. Abigail said you'd be coming. But she's gone. Her window's wide open and her bed hasn't been slept in.$s"
   - Pierre: "She left this on her desk. It's addressed to you. I didn't read it. ...I read it."
@@ -41,6 +54,17 @@ den behind the waterfall, and the two of you face the Hollow Wolf.
 
 - **Id:** `SA_F5_Trail`
 - **Trigger:** enter Cindersap Forest after `SA_E5_AbigailGone`, on the same night.
+- **Direction**
+
+  - **Music:** `mus_chase` (driving strings, building); it drops to silence when the shadow wolves appear, then a combat
+    stinger (`mus_combat_sting`) and a short fight loop until they are beaten.
+  - **Light:** the Hollow Moon backdrop (row 144); heavy moonlight tint; fog banks rolling between the trees (row 112, animated);
+    the trail marks glow (row 51, glow variant).
+  - **The forest watches:** along the trail, pairs of eyes (row 89) open in the dark at the screen edges, close as the
+    player gets near, and open again behind them. On mark 5 the edges of the screen darken in a slow pulse (row 134).
+  - **Shadow wolves (mark 6):** they rise out of a pool of shadow (row 92, fade frames reversed), with `sfx_shadow_rise`;
+    when beaten they collapse into smoke (row 92 fade) that drifts toward the river, showing the way.
+  - **Mark 8:** the river roar grows; the camera eases toward the cliffs and holds on the waterfall, moonlight catching the spray (row 146, waterfall spray overlay, animated).
 - **Gameplay:** a trail of eight marks leads from the forest's north entrance to the den entrance. Each is lit only once
   the one before it is inspected, as in scene 2.3. The marks alternate paw prints and things Abigail dropped.
   "Eyes in the dark" sprites watch from the tree line along the way (ambient, harmless) and blink out as you get close.
@@ -62,6 +86,15 @@ den behind the waterfall, and the two of you face the Hollow Wolf.
 - **Trigger:** inspect the eighth mark.
 - **Beats:** the farmer walks into the waterfall. Behind it is a crack in the cliff. On the ground is a broken stone
   disc with a carved wolf on it (Hester's seal). The farmer picks up a piece and looks into the dark. A howl from inside, very close.
+- **Direction**
+
+  - **Blocking:**
+    1. The farmer walks into the waterfall; the screen fills with spray (row 146), the roar peaks (`amb_waterfall_close`).
+    2. Cut inside: a narrow ledge, dripping (row 147, drip effect). The broken seal stone lies at the farmer's feet (row 52).
+    3. The farmer kneels and picks up a piece (item pop of the seal shard, row 52 frame 2). The wolf carving glows faintly.
+    4. The crack in the rock (row 96) breathes cold air: mist flows out of it (row 112, a thin stream).
+    5. The howl from inside (`sfx_howl_near`, echoed). The screen shakes. Small stones fall (row 148, falling pebbles).
+  - **Music:** silence except water, then the howl.
 - **Dialogue:**
   - Farmer (thought): "A stone with a wolf carved on it. Cracked in two. This must be Hester's seal."
   - Farmer (thought): "...Abigail's in there. And so is it."
@@ -81,6 +114,25 @@ den behind the waterfall, and the two of you face the Hollow Wolf.
   2. The Hollow Wolf steps into a moonlight shaft and is seen clearly for the first time.
   3. It speaks. Its words appear as shaking text with no portrait, in a deep echo (sound).
   4. Abigail runs to the farmer's side. The fight begins.
+- **Direction**
+
+  - **Music:** none on entry; a low choir hum (`mus_hollow_choir`) rises as the eyes appear; on "...PACK." the boss theme
+    intro (`mus_boss_hollow_intro`) starts and leads straight into the fight music.
+  - **Light:** the den is near-black. Five moonlight shafts (row 94) fall through roof cracks. Dust motes drift in the
+    shafts (row 149). The sleeping hens glow faintly in their nests where the moonlight touches them.
+  - **Camera:** a slow push in from the entrance (3 s), then a pan across the sleeping hens (2 s), to Abigail against the
+    far wall, then up and into the darkness above her, where the eyes open.
+  - **Blocking:**
+    1. The farmer enters at the bottom of the den.
+    2. Abigail, slingshot raised and trembling (row 100 aim, 2-frame tremble), sees the farmer. Her line.
+    3. The eyes (row 89, 32x16) open high in the dark above her: huge. Hold 2 s. The choir hum swells.
+    4. **The reveal:** the Hollow Wolf steps down into the central shaft (row 150, reveal: 8 frames, stepping from shadow
+       into light). As each part enters the light it becomes solid; the rest stays shadow. Screen shake on its last step.
+    5. Its words appear as shaking text with no portrait, letter by letter, in a ghostly font colour (code; text box style row 151).
+       Each line is followed by a low echo of the same line (`sfx_spirit_voice`).
+    6. After the choice: it rears up (row 87 howl), the name bar slides in from the top (row 152, boss name bar frame and
+       mood icons) reading "The Hollow Wolf", with the mood icon Calm.
+    7. Abigail runs to the farmer's side, says her last line, and the fight begins.
 - **Dialogue:**
   - Abigail: "@! You came! I'm so sorry, I'm so stupid, I'm so glad you're here!$s"
   - Abigail: "It hasn't hurt me. It just keeps... circling. Like it's waiting for something."
@@ -94,6 +146,17 @@ den behind the waterfall, and the two of you face the Hollow Wolf.
 
 ### Scene 5.5: The fight (`SA_Boss_HollowWolf`)
 
+- **Direction**
+
+  - **Music:** `mus_boss_hollow` in three layers, one per act (Act 1 tense and sparse; Act 2 adds drums and choir; Act 3
+    drops to the gentle `mus_old_valley` melody played huge, because the wolf is tired, not angry).
+  - **Act changes** play a 3 s mini-cutscene with the fight paused: Act 2: it howls (row 87), the shafts shift with
+    clouds (row 94 dim/brighten), shadow wolves rise; the mood icon changes to Enraged. Act 3: the roof cracks wider and
+    moonlight floods the middle (row 153, the merged pool of moonlight, 64x64 tiles of light); it staggers and pants (row 88); the mood icon changes to Exhausted.
+  - **Hit feedback:** a hit in moonlight flashes the wolf white (code) with `sfx_hit_heavy`; a hit in the dark gives a
+    dull `sfx_hit_shadow` and a puff of shadow (row 154). A stagger shows stars over its head (vanilla) and a big shake.
+  - **Telegraphs:** zones draw with Alchemy's own art (row 93) in the moon colour (pale silver-blue), pulsing faster as
+    the hold ends. Abigail's callouts show as short shout boxes over her head (row 155, shout bubble), not as dialogue.
 The boss follows Stardew Baddies' world-boss rules: every attack has a windup pose, then a marked zone on the ground,
 then a hold of at least 0.8 s (1 s or more on Relaxed) before it hits. You can always walk out of it. Three acts.
 One signature mechanic. Two breakable parts. Moods on its name bar.
@@ -179,6 +242,25 @@ time, warns past 6 minutes); a render test checks eyes-only outside the shafts a
   4. Far off, many wolves howl together. It lifts its head, answers, and fades.
   5. Where it lay, a tuft of silver-grey fur glows.
   6. The hens wake up and wander about clucking. Abigail sits down hard and laughs.
+- **Direction**
+
+  - **Music:** the fight music cuts on the killing blow. Silence for 2 s. Then `mus_old_valley` in full, swelling on the
+    far howls, and resolving into `mus_promise` for Abigail's lines.
+  - **Blocking:**
+    1. The killing blow: a slow-motion moment (code: game speed 30% for 1 s), a white flash, the wolf staggers.
+    2. It walks slowly into the central pool of light and lies down (row 88, defeat lie-down).
+    3. The light brightens around it; its hollow, ragged shape softens frame by frame into an old grey wolf made of
+       light (row 90, 8 frames).
+    4. Its last lines (spirit text style, row 151), softer now, no shake.
+    5. The far howls: the camera pans up through the roof crack to the sky (row 156, night sky card over the mountains),
+       where a line of wolf silhouettes runs along the ridge under the Hollow Moon (row 157, distant pack, 8-frame run).
+    6. Back down: the wolf lifts its head and answers (`sfx_spirit_howl`). It rises into motes of light (row 158, spirit
+       motes) that drift up through the crack. Hold on the empty pool of light for 2 s.
+    7. Where it lay, a tuft of silver fur glows (row 50 Hollow Wolf Fur, with row 138 glow).
+    8. The hens wake one by one (cluck sounds) and wander about. Abigail sits down hard on the ground (row 142, sitting on
+       the ground variant) and laughs (*happy* emote), then wipes her eyes.
+    9. After the choice: Abigail picks up a hen under each arm (row 159, Abigail carrying hens), and nods at the fur.
+    10. The farmer picks up the fur (item pop). Fade to white, then to the next morning.
 - **Dialogue:**
   - Hollow Wolf: "...TIRED. SO TIRED."
   - Hollow Wolf: "I CAN HEAR THEM. OVER THE MOUNTAINS. THEY... NEVER STOPPED CALLING."

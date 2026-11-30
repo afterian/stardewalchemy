@@ -78,9 +78,9 @@ The test story the owner chose: the first time you walk from the farm to the bus
 
 | # | File | Size | Frames | What it is |
 | --- | --- | --- | --- | --- |
-| 11 | `letter-moonlit.png` | 320x180 | 1 | Letter paper for the mystery's letters: old, a little torn, a paw print or moon in a corner. Same size and text area as the game's letter backgrounds |
+| 11 | `letter-moonlit.png` | 320x180 | 5 papers: story, Abigail, Abigail with a doodle in a corner, Hester's diary page (with room for a pressed flower on page III), the Wizard | Letter backgrounds for the story's letters and diary pages. Same size and text area as the game's letter backgrounds |
 | 12 | `diary-page.png` | 16x16 | 1 | A torn diary page (a clue item) |
-| 13 | `clue-sparkle.png` | 16x16 | 6 | Faint glint on the ground where a clue can be found. Loops |
+| 13 | `clue-sparkle.png` | 16x16 | 6, loops | Glint on the ground or a fence where a clue can be picked up. Must read at night too (the code pulses it faster when you're close) |
 | 14 | `quest-mystery.png` | 16x16 | 1 | Small moon-and-question-mark icon for mystery quests |
 | 59 | `werewolf-actor.png` | 32x32 | 4 across x 5 rows | **In use now (stand-in).** The werewolf as a cutscene character, laid out like a villager sheet: rows 1-4 are the 4-frame walk facing down, right, up, left; row 5 is poses: 2 frames hunched over something on the ground facing right (loops), 1 frame startled looking back over its shoulder to the left, 1 frame crouched facing left. First used in the bus stop scene, where it runs off to the right |
 
@@ -141,7 +141,7 @@ Ingredients and the first brews:
 | 39 | `mandrake-root.png` | 16x16 | 1 | Mandrake root with a tiny grumpy face (ingredient) |
 | 40 | `moonpetal.png` | 16x16 | 1 | A pale flower that only opens at night (ingredient) |
 | 41 | `wolf-fur.png` | 16x16 | 1 | A tuft of werewolf fur (ingredient you shed as a werewolf) |
-| 42 | `crops-witch.png` | 16x32 | 6 stages + 1 harvest-ready x 3 crops | Growing sheets for wolfsbane, mandrake and moonpetal, one row per crop, same layout as a vanilla crop |
+| 42 | `crops-witch.png` | 16x32 | 6 stages + 1 harvest-ready x 3 crops, plus 1 night-glow overlay for wolfsbane's last stage | Growing sheets for wolfsbane, mandrake and moonpetal, one row per crop, same layout as a vanilla crop |
 
 ### Batch 4: Buffs and debuffs (Phase 4)
 
@@ -169,14 +169,14 @@ From the story script in [docs/story/](story/00-conventions.md). Each row says w
 | # | File | Size | Frames | Used for |
 | --- | --- | --- | --- | --- |
 | 50 | `clue-items.png` | 16x16 | 7: Strange Grey Fur, Grey Fur Tuft, Torn Diary Page, Silver Shot, Hollow Wolf Fur, Abigail's Note, Abigail's Lure | Story items (the Strange Grey Fur starts the story; episodes 1, 3, 4, 5) |
-| 51 | `paw-prints.png` | 16x16 | 4 (one print, 4 facings: down, right, up, left) | The trails in scenes 2.3 and 5.2 |
-| 52 | `hester-seal.png` | 16x16 | 2: whole, broken | The broken seal at the den entrance (scene 5.3) |
+| 51 | `paw-prints.png` | 16x16 | 4 facings (down, right, up, left), plus the same 4 as a glowing variant | The trails in scenes 2.3 and 5.2; the glowing variant is the one you can inspect at night |
+| 52 | `hester-seal.png` | 16x16 | 3: whole, broken on the ground, a broken shard as an item | The broken seal at the den entrance (scene 5.3) |
 | 53 | `witch.png` | 16x32 | 4 x 4 facings | Optional: the Witch in her hut, only for players who have met her in the base game (story scene "The Witch remembers"). Lower priority than the rest of this batch |
 | 85 | `witch-portraits.png` | 64x64 | 6: neutral, happy, sad, annoyed, sly, surprised | Optional: the Witch's dialogue portraits for the same scene (vanilla portrait sheet layout, 2 across) |
 | 86 | `hollow-wolf.png` | 64x64 | stand + walk 4 x 4 facings | The boss moving (scene 5.5). Feet on the bottom row, centred |
 | 87 | `hollow-wolf-attacks.png` | 64x64 | per attack, 4 facings: lunge (windup 2, strike 3, recover 2), swipe (windup 2, strike 2, recover 1), leap (crouch 2, air 2, land 2), howl (4), last leap (climb 3, hold 1, land 2) | The boss's attacks; each windup pose must read as that attack (the telegraph) |
 | 88 | `hollow-wolf-states.png` | 64x64 | stagger 2, pant (tired) 2 loop, stunned 2 loop, defeat lie-down 3 | Stagger, Act 3 rests, the stun after the Last Leap, the defeat |
-| 89 | `hollow-wolf-eyes.png` | 32x16 | 4 (blink, look left, look right, glare) | How the boss is drawn outside moonlight (eyes only), and "eyes in the dark" sightings |
+| 89 | `hollow-wolf-eyes.png` | 32x16 | 4 (blink, look left, look right, glare), tintable | Eyes in the dark: the boss outside moonlight, sightings in episodes 1-5 (the code tints them red for the epilogue's other creature) |
 | 90 | `hollow-wolf-spirit.png` | 64x64 | 8 | The defeat turning into a spirit and fading (scene 5.6) |
 | 91 | `hollow-wolf-parts.png` | 32x32 | mane intact/broken, claws intact/broken (4) | Overlays showing the two breakable parts |
 | 92 | `shadow-wolf.png` | 32x32 | walk 4 x 4 facings, bite 3 x 4 facings, fade 4 | The small adds (scenes 5.2, 5.5) |
@@ -186,8 +186,92 @@ From the story script in [docs/story/](story/00-conventions.md). Each row says w
 | 96 | `den-crack.png` | 32x48 | 2: hidden, open | The crack behind the waterfall in Cindersap |
 | 97 | `claw-marks.png` | 16x32 | 1 | On the tree by Linus's tent (scene 2.6) |
 | 98 | `moon-phases.png` | 12x12 | 4: new, waxing, full, waning | The player's own Hollow Moon icon by the clock and in the Grimoire |
-| 99 | `linus-changing.png` | 64x64 portraits (4) and 16x32 sprite (4 x 4) | as listed | Linus while he is changing (episodes 3-4) |
-| 100 | `abigail-slingshot.png` | 16x32 | aim 2, shoot 3 x 4 facings | Abigail fighting beside you (scene 5.5) and practising (scene 4.5) |
+| 99 | `linus-changing.png` | 64x64 portraits (4) and 16x32 sprite | portraits: shaken, growling, scared, relieved; sprite: walk 4 x 4 facings (unsteady), sitting wrapped in a blanket (2, shaking loop), hand over mouth (1), sitting back (1), eye-flash overlay (2) | Linus while he is changing (scenes 3.4, 4.4) |
+| 100 | `abigail-slingshot.png` | 16x32 | aim 2, shoot 3, trembling aim 2 x 4 facings | Abigail practising (4.5), cornered in the den (5.4) and fighting beside you (5.5) |
+
+### Batch 6b: Cutscene direction for The Hollow Moon
+
+Everything the directed cutscenes in [docs/story](story/00-conventions.md) use that the rows above don't cover. Each
+row names the scene it is for. Character pose rows are extra frames for vanilla villagers (16x32, the game's villager
+cell, feet on the bottom row): draw them to sit alongside the vanilla sprites. Full-screen cards are 320x180 (the
+game shows them scaled to the screen) and leave the bottom 48 pixels quiet, because a text box may sit over them.
+
+| # | File | Size | Frames | Used for |
+| --- | --- | --- | --- | --- |
+| 101 | `birds-flock.png` | 16x16 | take off 6 | Crows and birds lifting off a fence or trees (P.1, 2.3) |
+| 102 | `werewolf-actor-extra.png` | 32x32 | ears up 1, dropping a bone 1 (facing right) | The bus stop reveal (P.1); same layout rules as row 59 |
+| 103 | `story-bone.png` | 16x16 | 1 | What the creature drops at the bus stop (P.1) |
+| 104 | `episode-cards.png` | 160x48 | 6 | Episode title cards, shown at the start of each episode. The code draws the episode name as text, so each card is the backing only (or include the name if you prefer: tell us) |
+| 105 | `light-glow.png` | 32x32 | 1, tintable | A soft warm light glow for a desk lamp or a hung lantern (1.1, 1.5) |
+| 106 | `pin-map.png` | 32x32 on the wall, plus one 320x180 close-up | wall: pinned, all crossed out; close-up: 1 | Abigail's sighting map: on her wall (1.1, 6.5) and the close-up pan (1.1) |
+| 107 | `abigail-desk-props.png` | 16x16 | 3: book stack, snack packet, mug | Abigail's desk (1.1) |
+| 108 | `abigail-notebook-pose.png` | 16x32 | holding the notebook out, facing down 1 | Giving you the notebook (1.1, 6.5) |
+| 109 | `notebook-cover.png` | 320x180 | 2: Abigail's cover, the cover with a space for a second name | The notebook close-up (1.1, 6.5); names are drawn as text by the code |
+| 110 | `notebook-pop.png` | 16x16 | 1 | Pops over the player when a clue goes in the notebook (1.2) |
+| 111 | `fur-wisps.png` | 8x8 | 4 | Fur drifting off on the wind (1.3) |
+| 112 | `fog.png` | 128x64, tiles seamlessly left to right | 4, loops | Fog over the ground at night and in the morning (1.5, 3.4, 5.2, 5.3) |
+| 113 | `abigail-story-poses.png` | 16x32 | crouch 1, crouch grabbing a sleeve 1, kneel 1, each facing left, right and down | The stakeout (1.5), the lake (2.5), the tent (2.6), Linus (3.4) |
+| 114 | `fireflies.png` | 4x4 | 4, loops | Fireflies at night (1.5) |
+| 115 | `coop-door.png` | 16x32 | 2: bent open, broken | Marnie's coop door after the break-in (1.5 and 3 days after); sized to the coop's door on the Forest map |
+| 116 | `feathers.png` | 16x16 | 6 | Feathers bursting out of the coop (1.5) |
+| 117 | `werewolf-actor-carry.png` | 32x32 | crouched holding a hen 1; running holding a hen 4 x right and left | The stakeout (1.5); same layout rules as row 59 |
+| 118 | `flashlight.png` | 64x32 | 1, drawn see-through | Abigail's flashlight cone sweeping the treeline (1.5) |
+| 119 | `biting-stool.png` | 16x16 | 4 (still, hop) | The Wizard's stool that bites (2.2) |
+| 120 | `smoke-puff.png` | 32x32 | 8, tintable | Cauldron smoke, magic smoke, the cauldron rising (2.2, 3.2, 4.3, 6.3) |
+| 121 | `vision-cards.png` | 320x180 | 6 | Story vision cards in a frame that reads as "a vision": 1 grey wolves running through an old forest; 2 lanterns at the treeline and the pack crossing a mountain pass; 3 one wolf shape left behind, looking back; 4 a woman with a lantern at a waterfall, seen from behind; 5 a young wizard handing her a charm; 6 a wolf shape carrying a small figure into falling water (2.2, 3.1, 3.2, 3.4) |
+| 122 | `silver-aura.png` | 32x48 | 6 | A silver shimmer running over a person (2.2), and a ring of it leaving Linus (4.4) |
+| 123 | `moon-spirit.png` | 24x24 | 6 | The small moon that rises from the cauldron and flies to the clock (2.2) |
+| 124 | `water-stars.png` | 8x8 | 4, loops | Stars reflected on the lake (2.5) |
+| 125 | `meteor.png` | 64x16 | small 6, big 6 | Meteors over the lake (2.5) |
+| 126 | `telescope.png` | 16x32 | 1 | Sam's telescope on the dock (2.5) |
+| 127 | `countdown-bubbles.png` | 16x16 | 3: "3", "2", "1" | Abigail's silent countdown (2.5) |
+| 128 | `sebastian-startled.png` | 16x32 | startled 1, fallen on his back 1, getting up 1 (facing down) | The lake (2.5) |
+| 129 | `linus-tent-torn.png` | sized to Linus's tent on the Mountain map | 1 | Linus's tent ripped open (2.6, this player only) |
+| 130 | `campfire-cold.png` | 16x16 | 1 | Linus's cold, scattered campfire (2.6) |
+| 131 | `snagged-blanket.png` | 16x16 | 1 | Linus's blanket caught on a bush (2.6) |
+| 132 | `wolf-charm.png` | 16x16 | 2: whole, cracked | The Wizard's twin of the seal (3.2) |
+| 133 | `smoke-wolf.png` | 64x64 | 6 | The Hollow Wolf's shape forming in the Wizard's smoke (3.2) |
+| 134 | `vignette.png` | 320x180 | 2: dark, dark red | Screen edges darkening for fear moments (3.4, 5.2) |
+| 135 | `silver-shot-pile.png` | 16x16 | 4 (glint) | Clint's finished shot on the anvil (4.1) |
+| 136 | `cauldron-splash.png` | 16x16 | 5, tintable | Something dropped into a cauldron (4.3, Witch scene) |
+| 137 | `wizard-hat-askew.png` | 64x64 | 1 | A Wizard portrait with his hat knocked crooked (4.3) |
+| 138 | `potion-glow.png` | 16x16 | 6, tintable | A brew or the fur glowing for a moment (4.3, 5.6, 6.3) |
+| 139 | `cindersap-map.png` | 320x180 | 1 | An illustrated map of Cindersap Forest for the camera glide (4.4) |
+| 140 | `map-marker.png` | 16x16 | 4, loops | The den marker on that map and in the Grimoire (4.4) |
+| 141 | `tin-can.png` | 16x16 | 2: standing, knocked over | Abigail's practice cans (4.5, 5.2) |
+| 142 | `abigail-sitting.png` | 16x32 | on a wall 1, on a wall with knees up 1, on the ground 1, on her bed 1 (facing down) | The promise (4.5), after the fight (5.6), the notebook (6.5) |
+| 143 | `pinky-swear.png` | 320x180 | 1 | Close-up card of two hands making a pinky swear (4.5) |
+| 144 | `hollow-moon-sky.png` | 64x64 | 4 (shimmer), loops | The big full Hollow Moon drawn in the sky on a player's full-moon night (5.1-5.6, 6.6) |
+| 145 | `caroline-hands.png` | 16x32 | 1 (facing right) | Caroline holding the farmer's hands (5.1) |
+| 146 | `waterfall-spray.png` | 64x64 | 4, loops | Spray at the waterfall and while walking through it (5.2, 5.3) |
+| 147 | `drips.png` | 8x16 | 4 | Water dripping behind the waterfall (5.3) |
+| 148 | `pebbles-fall.png` | 8x8 | 4 | Small stones falling when the howl shakes the cave (5.3) |
+| 149 | `dust-motes.png` | 16x16 | 6, loops | Dust in the den's moonlight shafts (5.4) |
+| 150 | `hollow-wolf-reveal.png` | 64x64 | 8 (facing down) | The Hollow Wolf stepping out of the dark into the light (5.4). The code draws the part still in shadow darker, so the frames show the whole body |
+| 151 | `spirit-textbox.png` | 48x48 | 1 | Nine-slice frame for the Hollow Wolf's spoken lines (5.4, 5.6) |
+| 152 | `boss-bar.png` | 160x16 frame, 12x12 icons | frame 1, fill 1, mood icons 3 (Calm, Enraged, Exhausted) | The boss name and health bar (5.5) |
+| 153 | `moon-pool.png` | 64x64 | 4, loops | The pool of moonlight in the den's middle in act 3 (5.5, 5.6) |
+| 154 | `shadow-puff.png` | 16x16 | 5 | A hit on the wolf in the dark (5.5) |
+| 155 | `shout-bubble.png` | 24x24 | 1 | Nine-slice bubble for Abigail's callouts in the fight (5.5) |
+| 156 | `night-sky-mountains.png` | 320x180 | 1 | The sky over the mountains when the far pack howls (5.6) |
+| 157 | `distant-pack.png` | 16x8 per wolf | run 8 | Wolf silhouettes running along the ridge (5.6) |
+| 158 | `spirit-motes.png` | 8x8 | 6 | Motes of light rising as the Hollow Wolf fades (5.6) |
+| 159 | `abigail-hens.png` | 16x32 | 1 (facing down) | Abigail carrying a hen under each arm (5.6) |
+| 160 | `sunbeams.png` | 64x128 | 2, loops | Morning sunbeams (6.2, 6.5) |
+| 161 | `linus-cooking.png` | 16x32 | crouched turning a fish 2, stretching 1 | Linus at his fire (6.2) |
+| 162 | `little-bird.png` | 8x8 | land 2, sit 1, hop 1 | A bird on Linus's shoulder (6.2) |
+| 163 | `silver-flare.png` | 32x96 | 8 | The column of light from the Wizard's cauldron (6.3) |
+| 164 | `spirit-wolf-run.png` | 32x32 | 6 x 4 facings, tintable | A see-through wolf circling the room (6.3) |
+| 165 | `trapdoor.png` | 16x16 | 2: closed, open | The Wizard's cellar trapdoor (6.3) |
+| 166 | `bunting.png` | 64x16, tiles left to right | 2 (sway) | Party bunting in the Saloon (6.4) |
+| 167 | `saloon-banner.png` | 96x16 | 1, with a blank middle | The banner over the bar; the names are drawn as text by the code (6.4) |
+| 168 | `confetti.png` | 32x32 | 6 | Confetti when you walk in (6.4) |
+| 169 | `lewis-chair.png` | 16x32 | standing on a chair 1, wobbling 1 | Lewis's speech (6.4) |
+| 170 | `pam-elbow.png` | 16x32 | 1 (facing left) | Pam elbowing Shane (6.4) |
+| 171 | `raised-glass.png` | 8x8 | 1 | A glass held up by each villager for the toast (6.4) |
+| 172 | `photo.png` | 8x8 | 1 | A photo pinned on Abigail's map (6.5) |
+| 173 | `eyes-other.png` | 32x16 | 4 (blink, glare) | The other creature's eyes in the epilogue (6.6), different from row 89 |
+| 174 | `witch-poses.png` | 16x32 | sniff 2, pulling a bottle from her sleeve 1 | Optional, with rows 53 and 85: the Witch scene |
 
 ### Batch 7: More forms (Phase 7, later, may change)
 

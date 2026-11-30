@@ -7,6 +7,7 @@ A Stardew Valley SMAPI mod by afterian, inspired by the Minecraft mod Witchery: 
 - [Story outline: The Hollow Moon](https://claude.ai/artifact/NWV6Hra7hcvAHkSCRpq2KG) (living doc, draft for review).
 - [Story script: The Hollow Moon](docs/story/00-conventions.md), episode by episode, for the engineers.
 - [Werewolf abilities and code](docs/werewolf-design.md).
+- [Sound and music list](docs/sound-list.md).
 - [Art brief and asset list](docs/art-asset-list.md): every sprite, frame and icon for the art team.
 - [Decisions](docs/decisions.md): confirmed choices and open questions.
 

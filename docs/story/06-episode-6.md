@@ -7,6 +7,10 @@ fur into your first real witchcraft, and Abigail gives you her notebook. The las
 
 ### Scene 6.1: Two letters
 
+- **Direction**
+
+  - **Title card** when the first of the two letters is opened: "Episode 6: Fur and Moonlight" (row 104, card 6), with `mus_episode_sting`.
+  - Marnie's letter on vanilla paper; the Wizard's letter on the Wizard's paper variant (row 11, frame 5: violet, star-flecked).
 - **`SA_L6_Marnie`** (attached: 5 Large Eggs and 1 Heater):
   > @,
   >
@@ -37,6 +41,15 @@ fur into your first real witchcraft, and Abigail gives you her notebook. The las
 - **Trigger:** enter the Mountain map 6 AM to 6 PM the day after the fight.
 - **Cast:** Linus.
 - **Beats:** Linus is by his campfire, fire lit, cooking fish. He stands and stretches. No growl.
+- **Direction**
+
+  - **Music:** `mus_old_valley` in its warm form (a fiddle), bright morning birdsong.
+  - **Light:** clear morning; sunbeams through the trees (row 160, sunbeam overlay).
+  - **Blocking:**
+    1. Linus crouches at his fire turning a fish on a stick (row 161, Linus cooking pose); smoke curls up (vanilla).
+    2. He stands and stretches, arms up (row 161, stretch frame). No growl. A sparrow lands on his shoulder (row 162, small bird prop) and stays.
+    3. On "I heard wolves": he looks toward the mountains; the camera follows his look for 2 s to the peaks.
+    4. The fish: an item pop.
 - **Dialogue:**
   - Linus: "@. Come sit. The fire's going again. It feels like the first fire I've ever lit."
   - Linus: "I woke up this morning and the ringing was gone. The smell of it was gone. Just... the ordinary forest again."
@@ -56,6 +69,22 @@ fur into your first real witchcraft, and Abigail gives you her notebook. The las
 - **Beats:** the Wizard takes the fur and holds it up to the cauldron light. He drops one hair into his cauldron; it
   flares silver. He explains what the fur can do, teaches the recipes, and has an old cauldron hauled up from his cellar
   for you.
+- **Direction**
+
+  - **Music:** `mus_old_valley` grows into a new, bright arrangement (`mus_witchcraft`), the mod's main theme, which
+    becomes the music for brewing at the cauldron from now on.
+  - **Light:** the tower dims; the cauldron glows silver when the hair goes in.
+  - **Blocking:**
+    1. The Wizard holds the fur up to the window light (row 50 fur, row 138 glow).
+    2. He plucks one hair and drops it into his cauldron: a column of silver light (row 163, silver flare, 8 frames)
+       shoots up to the ceiling; the room flashes white; the music hits its first full chord.
+    3. In the light, a translucent running wolf circles the room once (row 164, spirit wolf run, 6 frames, tintable) and fades.
+    4. On "There is one in my cellar": the trapdoor in the floor bangs open (row 165, trapdoor prop) and the old cauldron
+       rises up through it on a cloud of purple smoke (row 120 tinted), landing with a heavy thud (`sfx_cauldron_land`)
+       and a dust puff. Its fire lights itself with a whoosh (row 17).
+    5. The recipes: two recipe-learned pops, then the Grimoire opens on its own in a full-screen view for 3 s showing the
+       new chapters lighting up (code: the Grimoire menu in "reveal" mode; row 84 headers).
+    6. The cauldron is placed in the player's backpack as an item (a "you got" pop with its icon).
 - **Dialogue:**
   - Wizard: "There it is. Pack-spirit fur. I have not seen any in a century. Look at it shine."
   - Wizard: "There is a little of the Hollow Wolf's strength still in it. Not its hunger. That went home with it. Only its strength."
@@ -81,6 +110,19 @@ fur into your first real witchcraft, and Abigail gives you her notebook. The las
 - **Trigger:** enter the Saloon 7 PM to 11 PM, any day after `SA_E6_LinusFree`, not on a festival day.
 - **Cast:** Gus, Lewis, Marnie, Shane, Pam, Abigail, Linus (yes, in the Saloon, for once), Sebastian, Sam.
 - **Beats:** the Saloon is full and loud. Everyone turns when the farmer walks in. A cheer. Lewis tries to make a speech.
+- **Direction**
+
+  - **Music:** the Saloon's own music swapped for `mus_celebration` (a lively version of `mus_promise`).
+  - **Staging:** bunting strung across the Saloon ceiling (row 166, bunting overlay), a hand-painted banner over the bar
+    reading the farmer's and Abigail's names (row 167, banner with a blank space; the names are drawn as text by code).
+  - **Blocking:**
+    1. The scene opens on the crowd mid-noise (overlapping chatter `amb_crowd_cheer`); everyone turns toward the door as it opens (all face down).
+    2. A cheer; confetti pops (row 168, confetti burst).
+    3. Lewis climbs onto a chair to speak (row 169, Lewis standing on a chair); it wobbles on "slightly wrong".
+    4. Shane and Pam's exchange: Pam elbows Shane (row 170, Pam elbow frame).
+    5. Sam bounces on the spot during his questions (vanilla jump, 3 times).
+    6. Linus raises his glass; everyone raises theirs (row 171, raised glass held-item overlay per villager); a group
+       "Cheers!" (`sfx_crowd_cheers`), and the camera pulls back to show the whole room as the scene fades out.
 - **Dialogue:**
   - Gus: "There they are! The hero of the hen house!$h"
   - Lewis: "Ahem. Yes. Ahem. As mayor, I would like to say... that I may have been slightly wrong. About the foxes."
@@ -105,6 +147,16 @@ fur into your first real witchcraft, and Abigail gives you her notebook. The las
 - **Cast:** Abigail.
 - **Beats:** her room. The map on the wall is now covered in crossed-out pins. She hands back the notebook, which has
   a new cover: the player's name under hers. A choice.
+- **Direction**
+
+  - **Music:** `mus_promise`, intimate.
+  - **Light:** afternoon sun through her open curtains (row 160 sunbeam), in contrast to scene 1.1's drawn curtains.
+  - **Staging:** the pin map (row 106) is still on the wall with every pin crossed out in red marker (row 106, frame 2);
+    a photo of the two of them pinned in the middle (row 172, photo prop, a small sticky-note sized sprite).
+  - **Blocking:**
+    1. Abigail is sitting on her bed (row 142, sitting variant), the notebook in her lap.
+    2. She stands and holds it out (row 108). Close-up card of the new cover with both names (row 109, frame 2; the names drawn as text by code).
+    3. On "Thanks. For believing me.": she looks down, then up (*heart* emote at the end only if the player chose option 1).
 - **Dialogue:**
   - Abigail: "Hey, partner. Come in. Look, I took the map down. Well, I crossed everything out. Same thing.$h"
   - Abigail: "I want you to have this. The notebook. For real this time. I wrote your name on it. Under mine. Obviously."
@@ -126,6 +178,19 @@ fur into your first real witchcraft, and Abigail gives you her notebook. The las
 - **Beats:** the change plays as normal (see [werewolf-design.md](../werewolf-design.md)). The werewolf stands on the
   farm under the moon. It howls (the howl ability plays automatically). A pause. From very far away, a single howl
   answers. Then another, from a different direction. The werewolf's ears go up. Fade to the farmhouse lights.
+- **Direction**
+
+  - **Music:** none. Night farm ambience, then the howl, then a single held note under the answer.
+  - **Light:** the Hollow Moon backdrop (row 144) huge over the farm.
+  - **Camera:** a slow pull back and up from the werewolf until the whole farm is in view under the moon.
+  - **Blocking:**
+    1. The change plays as normal (werewolf-design.md), then the werewolf stands alone in the middle of the farm.
+    2. It looks up at the moon (row 3, howl set facing up), and howls (code plays the howl ability).
+    3. 2 s of silence. The camera is fully pulled back.
+    4. A single howl answers from the far left of the screen (`sfx_howl_far`, panned left). The werewolf's ears go up (row 3 frame 1).
+    5. Another answers from the far right (`sfx_howl_far_alt`, panned right). It is a different voice.
+    6. A pair of red eyes (row 89, red-tinted variant, row 173) opens at the edge of the forest for 1 s, then closes.
+    7. Fade to the farmhouse windows lit, then black. A short sting (`mus_hollow_sting`).
 - **Dialogue:**
   - Farmer (thought, after the answer): "...That wasn't the grey pack. That was something else."
   - Farmer (thought): "Something closer."
@@ -143,6 +208,13 @@ met her in the base game. This one scene adds to the story for players who do me
   after both are true: during the story or long after it. The story never moves the player to the swamp and never
   changes how vanilla reaches it.
 - **Cast:** the Witch (art list rows 53 and 85; only needed for this scene and later optional brews).
+- **Direction**
+
+  - **Music:** the Witch's Hut's vanilla ambience, with `mus_witchcraft` played on an out-of-tune harpsichord (`mus_witchcraft_witch`).
+  - **Blocking (both versions):** the Witch stirs her cauldron with her back turned (row 53, facing up), turns on the
+    first line, and walks up to the farmer and sniffs (row 53, "sniff" frame, row 174). On the gift (version A) she pulls
+    a bottle from her sleeve with a flourish (item pop). On "Tell him I want the lid back" (version B) her cauldron burps
+    a green bubble (row 136, tinted).
 - **Two versions**, picked by how far the player is:
 
 **A. During the story (scenes 3.2 to 5.6 reached, fight not won yet):**

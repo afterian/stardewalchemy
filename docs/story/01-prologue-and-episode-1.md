@@ -16,6 +16,13 @@ built bus stop scene must wait for it (code change: `StoryService.CanStartIntro`
 - **When:** any day, any season, any year, any time. Each player who hasn't started sees their own clue sparkle
   (art: `clue-sparkle`) there. A player who has started doesn't.
 - **Interaction:** action button on the sparkle.
+- **Direction**
+
+  - *Not a cutscene: the player keeps control.* On pickup: the music ducks to 30% for 4 s, the wind ambience rises,
+    every bush within 6 tiles shivers once (vanilla bush shake), and a single leaf-fall puff drifts across the screen.
+  - The fur's sparkle (row 13) pulses slowly (1 s) from a distance; within 3 tiles it pulses faster (0.5 s), so it draws the eye.
+  - The faint howl (sound list `sfx_howl_far`) plays 1.5 s after pickup, panned toward the river.
+  - The item's "you got" pop shows the fur held up; the fur icon has its own glint (row 50, frame 1).
 - **Dialogue:**
   - Farmer (thought): "A clump of grey fur, snagged on the thorns. It's coarse as wire, and far too long for a fox."
   - Farmer (thought): "It's warm. Like whatever it came off was here a moment ago."
@@ -35,6 +42,23 @@ built bus stop scene must wait for it (code change: `StoryService.CanStartIntro`
 - **Beats:** the game takes control at the farm entrance (11, 23). The farmer walks to (20, 23). A hunched creature at
   (29, 23) is gnawing at something. The farmer stops (*?* emote). The creature looks back (*!* emote, a bark-like sound),
   then runs right off the path toward town. The farmer: *!* emote.
+- **Direction**
+
+  - *Upgrade for the next pass over the built scene (keeps its ids and flags).*
+  - **Music / ambience:** music stops on entry; ambience `amb_evening_wind`. A low drone (`mus_hollow_sting`) swells under the reveal.
+  - **Light:** if it is day, the scene tints toward dusk for its length (warm orange, 25%) and lifts again at the end.
+  - **Camera:** opens on the farm entrance; pans right with the farmer, then holds on the creature at (29, 23) for 2 s
+    before the farmer reaches it, then settles between them.
+  - **Blocking:**
+    1. 0.0 s: the farmer walks right from (11, 23).
+    2. 1.5 s: the camera runs ahead and finds the hunched shape, gnawing (row 59, frames 16-17); crows lift off the fence (row 101).
+    3. 3.0 s: the farmer stops at (20, 23). *?* emote.
+    4. 4.0 s: the creature freezes mid-gnaw. Its ears go up (row 59, new "ears up" frame, row 102).
+    5. 4.8 s: it turns its head toward the farmer. Eyes catch the light (row 89 glint over its head). *!* emote. Growl `sfx_wolf_growl_low`.
+    6. 6.0 s: it drops what it was gnawing (a bone prop, row 103) and runs right, kicking up a dust trail (row 64 reused).
+    7. 7.5 s: it is gone past (45, 23). The crows settle. Wind drops to silence for 1 s.
+    8. 8.5 s: the farmer's *!* emote, then the thought box.
+  - **Effects:** 0.2 s screen shake when it drops onto all fours to run.
 - **Dialogue:**
   - Farmer (thought box): "...What was THAT?"
 - **Done when:** event seen.
@@ -42,6 +66,10 @@ built bus stop scene must wait for it (code change: `StoryService.CanStartIntro`
 ### Scene P.2: Abigail's letter (built)
 
 - **Trigger:** the morning after P.1 (sent at day end, so it arrives even if P.1 was skipped).
+- **Direction**
+
+  - The letter uses the story's own letter paper (row 11). A tiny purple smudge in the corner (a fingerprint) is drawn as part of the paper variant "Abigail" (row 11, frame 2).
+  - On opening it, the mailbox plays `sfx_letter_creak` instead of the normal sound, once.
 - **Letter (built text):**
   > @,
   >
@@ -65,6 +93,21 @@ Goal: Abigail recruits you, you gather witnesses and a first clue, and a night s
 - **Cast:** Abigail.
 - **Beats:** Abigail is at her desk with a map pinned on the wall, covered in red pins. She jumps when you come in,
   then waves you over. She shows the map, then a battered notebook. A choice. She hands you the notebook.
+- **Direction**
+
+  - **Title card:** "Episode 1: Something in the Dark" fades in over the first 2 s (row 104, card 1), with `mus_episode_sting`.
+  - **Music:** Abigail's own vanilla theme is replaced by `mus_mystery_light` (curious, a little spooky) for the scene.
+  - **Light:** curtains drawn; the room is dimmer than usual (tint 20% dark), lit by a desk lamp glow (row 105) at her desk.
+  - **Staging:** a wall map with red pins (row 106) hangs above her desk; string runs between the pins. A stack of
+    library books and an empty crisp packet sit on the desk (row 107, props).
+  - **Blocking:**
+    1. The farmer appears in the doorway. Abigail is hunched at the desk with her back to the door, scribbling.
+    2. A floorboard creaks (`sfx_floor_creak`). She jumps (vanilla jump), spins around, *!* emote, then relief.
+    3. She hurries past the farmer to shut the door (door close sound), then leads them to the map.
+    4. On "Every pin on that map": the camera pans slowly across the map close-up overlay (row 106, full-screen card), 3 s.
+    5. On "This is my monster notebook": she pulls it out from under her pillow (row 108, Abigail pose "notebook held out").
+    6. The notebook appears in a "you got" pop, then a 2 s close-up of its cover (row 109, full-screen card).
+  - **Effects:** when she whispers, her text box uses the small-text style (code: smaller font, no portrait jitter).
 - **Dialogue:**
   - Abigail: "@! You came. Shut the door, quick. Dad thinks I'm 'researching colleges.'$h"
   - Abigail: "Okay. So. You saw it. At the bus stop, right? Hunched over, way too big to be a dog?"
@@ -90,6 +133,11 @@ Goal: Abigail recruits you, you gather witnesses and a first clue, and a night s
 Each is a one-time dialogue that replaces the villager's first chat of the day while `SA_Q1_Witnesses` is active. Each
 sets its flag and updates the quest objective count. Works wherever the villager is standing.
 
+- **Direction**
+
+  - Not cutscenes: each is a dialogue with its villager's normal portraits. While a witness talks, the music ducks to 60%
+    and `mus_mystery_light` plays its short "clue" phrase once at the end (a 2-note motif, `sfx_clue_found`).
+  - Each finished talk shows a small notebook icon pop above the player (row 110) and the quest count updates.
 #### Marnie (`SA_F1_TalkedMarnie`)
 
 - Marnie: "Oh, @. You're asking about my poor hen, aren't you? Abigail said you might.$s"
@@ -130,6 +178,11 @@ Only in the Saloon (5 PM to midnight). Anywhere else he gives his normal line.
 - **Trigger:** after `SA_F1_TalkedMarnie`, a clue sparkle (art: `clue-sparkle`) shows for that player on the fence by
   Marnie's coop (Forest, beside the ranch; tile to check). Day or night.
 - **Interaction:** action button on the sparkle.
+- **Direction**
+
+  - The sparkle (row 13) sits on the fence post; at night it glows faintly blue. On pickup the fence wobbles (shake)
+    and two grey fur wisps float off on the wind (row 111).
+  - `sfx_clue_found` plays; the Grimoire icon in the corner pulses once (code: HUD pulse on the Grimoire item).
 - **Dialogue:**
   - Farmer (thought): "Grey fur, coarse as wire. It smells like rain and wet earth... and something else. Something wild."
   - Farmer (thought): "It's the same as the fur I found by the river. The same animal. If it is an animal."
@@ -140,6 +193,10 @@ Only in the Saloon (5 PM to midnight). Anywhere else he gives his normal line.
 
 - **Id:** `SA_E1_Plan`
 - **Trigger:** all three witness flags and `SA_F1_FurTuft`. Talk to Abigail anywhere (dialogue), any time.
+- **Direction**
+
+  - A dialogue, not a cutscene. Abigail uses her vanilla portraits; she takes the fur and sniffs it, which is shown as a
+    *...* emote then a disgusted *x* emote (vanilla emotes 40 and 36 checked in code).
 - **Dialogue:**
   - Abigail: "You found FUR? Let me see. ...Ugh, it smells like a wet dog that rolled in a swamp. This is amazing.$h"
   - Abigail: "Wait. You've got TWO? One from the river and one from Marnie's? It's been all the way across the forest."
@@ -161,6 +218,29 @@ Only in the Saloon (5 PM to midnight). Anywhere else he gives his normal line.
   4. The eyes vanish. A second later the coop door bangs open. The creature is there, hunched, a hen in its jaws.
   5. It looks at them. Abigail stands up. It runs west into the trees.
   6. Abigail chases three steps and stops. The farmer and Abigail stand in the dark.
+- **Direction**
+
+  - **Music / ambience:** no music. Night crickets (`amb_crickets`), a distant owl, Marnie's cows shifting in the barn.
+    Crickets cut to silence at beat 3; a heartbeat thump (`sfx_heartbeat_slow`) starts under it.
+  - **Light:** full night, the ranch lantern on its hook is the only warm light (row 105 reused as a hanging lantern
+    glow). Moonlight tint (cool blue, 30%). Light fog drifts across the bottom of the screen (row 112, fog overlay).
+  - **Camera:** starts tight on the two of them crouched behind the coop, slowly widens to the treeline over 6 s.
+  - **Blocking:**
+    1. 0 s: Abigail crouched behind the coop (row 113, Abigail crouch pose). The farmer walks in and crouches beside her (farmer sitting frame).
+    2. 3 s: quiet. A firefly or two drifts by (row 114).
+    3. 8 s: crickets stop. Abigail's head turns (Abigail facing left). *...* emote.
+    4. 10 s: two yellow eyes open at the treeline to the west (row 89, blink then glare). Hold 2 s. Abigail grabs the
+       farmer's sleeve (row 113, "grab" frame).
+    5. 12.5 s: the eyes blink out. Silence. 1.5 s.
+    6. 14 s: BANG: the coop door slams open (row 115, coop door open/broken overlay; `sfx_door_bang`). Hens squawk
+       (`sfx_hens_panic`), feathers burst out (row 116).
+    7. 14.5 s: the creature is crouched at the coop door with a hen in its jaws (row 59, "carrying" frames, row 117).
+    8. 15.5 s: it looks right at them. Abigail stands up (vanilla Abigail standing). "HEY!"
+    9. 16 s: it turns and lopes west into the trees, carrying the hen (row 117, carrying run). Feathers trail behind.
+    10. 17 s: Abigail runs three steps after it and stops. The fog closes over where it went.
+    11. 18.5 s: the crickets start again, one at a time. The heartbeat fades. Dialogue resumes.
+  - **Effects:** screen shake (small) on the door bang; a quick white flash (0.1 s) as Abigail's flashlight sweeps the treeline (row 118, flashlight cone).
+  - **End:** fade to black over 2 s with the last line; the next day, Marnie's coop shows the bent door overlay (row 115) for that player for 3 days.
 - **Dialogue:**
   - Abigail (whisper): "Okay. Okay. This is fine. We're just two normal people, crouching behind a chicken coop at night.$h"
   - Abigail (whisper): "...You hear that? The crickets stopped."

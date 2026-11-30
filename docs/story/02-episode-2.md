@@ -8,6 +8,10 @@ Sebastian (a funny red herring); and Linus goes missing.
 ### Scene 2.1: Abigail's second letter
 
 - **Id:** `SA_L1_Wizard` (sent at the end of scene 1.5).
+- **Direction**
+
+  - Letter paper "Abigail" (row 11, frame 2).
+  - Arrives with `sfx_letter_creak`.
 - **Letter:**
   > @,
   >
@@ -29,6 +33,26 @@ Sebastian (a funny red herring); and Linus goes missing.
 - **Beats:** the Wizard is at his cauldron and speaks without turning around. The room darkens; a projection of the
   valley appears over the cauldron with wolves running through old trees (a simple screen tint and the cutscene werewolf
   shadow; art: none new, uses tints and emotes). He turns. A choice. He tells you about the Hollow Moon.
+- **Direction**
+
+  - **Title card:** "Episode 2: Tracks in the Forest" (row 104, card 2) over the first 2 s, with `mus_episode_sting`.
+  - **Music:** the Wizard's vanilla tower ambience under `mus_old_valley` (a slow folk lament, the Hollow Wolf's theme
+    in its gentle form; it returns in scenes 5.6 and 6.2).
+  - **Light:** the tower's candles; when he tells the story, the room dims to 60% and the cauldron glows green.
+  - **Camera:** opens behind the farmer at the door; slides to the Wizard at the cauldron.
+  - **Blocking:**
+    1. The Wizard stands at his cauldron, back to the door, stirring (Wizard sprite facing up).
+    2. On "Sit. No. Not there.": a small stool by the door hops once (row 119, the biting stool prop) and the farmer side-steps.
+    3. On "Long ago, before the railroad": the Wizard spreads his arms; green smoke rises from the cauldron (row 120).
+    4. **The vision** (8 s): the screen fades into a painted vision card, the old valley in a smoky green frame (row 121,
+       card 1: grey wolves running through old forest). A slow parallax drift. Cut to card 2 (settlers' lanterns at the
+       treeline, the pack running over the mountain pass), then card 3 (one shape left behind, alone, looking back).
+       Each card holds 2.5 s with a cross-fade. `mus_old_valley` carries it; one distant howl over card 3.
+    5. Back in the tower: the smoke settles. The Wizard turns to face the farmer.
+    6. On "I can see it on you": a faint silver shimmer runs over the farmer once (row 122, silver frost aura, 6 frames).
+    7. On the moon icon line: a pale moon rises out of the cauldron smoke (row 123, 24x24 moon spirit) and flies to the
+       clock corner, where the moon icon (row 98) appears with a chime (`sfx_moon_unlock`).
+    8. On "Do not let it bite you.": the candles all flicker at once (code: light radius pulse).
 - **Dialogue:**
   - Wizard: "You've come about the creature. Don't look so surprised. The forest has been whispering about it for weeks."
   - Wizard: "Sit. No. Not there. That stool bites."
@@ -55,6 +79,14 @@ Sebastian (a funny red herring); and Linus goes missing.
 - **Trigger:** be in Cindersap Forest (`Forest`) after 8 PM with `SA_Q2_Tracks` active. Five paw-print clues
   (art: paw prints) appear in a line from the forest's west edge toward the river, about 6 tiles apart. Only the first
   is lit; each one you inspect lights the next.
+- **Direction**
+
+  - **Music / ambience:** no music while tracking; ambience `amb_forest_night` with river sound growing as you near it.
+    Each print inspected plays `sfx_clue_found` (soft) and a footstep thud.
+  - **Light:** night; the prints have a faint moonlit outline (row 51, glow variant) so they read in the dark.
+  - The 5th print: the camera eases 2 tiles toward the far bank on its own for 1.5 s (code: viewport nudge), showing
+    the dark trees across the river and two eyes (row 89) that blink once and are gone. Then the howl (`sfx_howl_near`),
+    a 0.3 s screen shake, birds burst from the trees across the river (row 101).
 - **Inspecting each print** (action button) gives a one-line thought:
   1. "Paw prints. Big ones. Bigger than my hand."
   2. "They're deeper here. It was carrying something."
@@ -69,6 +101,9 @@ Sebastian (a funny red herring); and Linus goes missing.
 ### Scene 2.4: Abigail's suspect
 
 - **Id:** `SA_L2_Suspect`
+- **Direction**
+
+  - Letter paper "Abigail" (row 11, frame 2). A tiny doodle of Sebastian with fangs is drawn in the corner as paper frame 3 (row 11).
 - **Letter:**
   > @,
   >
@@ -92,6 +127,24 @@ Sebastian (a funny red herring); and Linus goes missing.
 - **Beats:** Abigail is hiding behind a rock and pulls the farmer down. Sebastian walks to the dock. He looks around.
   He crouches. Abigail jumps up and shouts. Sebastian falls over in fright. Sam pops up from behind the dock holding a
   telescope. It's a stargazing night. Everyone is embarrassed.
+- **Direction**
+
+  - **Music:** `mus_comedy_sneak` (pizzicato, tiptoe), stopping dead on "AHA!", then `mus_starlight` (gentle, the
+    meteor shower) from Sam's line to the end.
+  - **Light:** night, clear sky; the lake reflects stars (code: sparkles on the water, row 124). Meteors streak across
+    the top of the screen every 3-5 s once Sam appears (row 125, meteor streak).
+  - **Staging:** a boulder prop for Abigail to hide behind (vanilla rock); Sam's telescope on its tripod (row 126) on the dock.
+  - **Blocking:**
+    1. Abigail is crouched behind the boulder (row 113). She pulls the farmer down beside her (both crouched).
+    2. Sebastian walks out onto the dock, hands in pockets, looks left, right (vanilla Sebastian).
+    3. He crouches at the dock's edge (Sebastian sitting frame). Abigail mouths the countdown: *...* then three small
+       number pops over her head (row 127, 3-2-1 bubbles).
+    4. "AHA!": Abigail leaps up (vanilla jump) with her arms up. Sebastian falls backwards onto the dock (row 128, Sebastian startled and fallen frames); a pebble he was holding plops into the lake (`sfx_plop`, vanilla water ripple).
+    5. Sam pops up from behind the telescope (row 126 tripod; Sam standing). *!* emote.
+    6. On "...Sam? Why do you have a telescope?": a meteor streaks right over them, brighter than the rest (row 125, big frame). Everyone looks up (all facing up) for 1 s.
+    7. Choice. Then Sebastian gets up and dusts off.
+    8. Sebastian's warning line: the music drops out; one far howl, very quiet.
+    9. Sebastian and Sam go back to the telescope; Abigail walks the farmer to the path; the meteors keep falling behind them.
 - **Dialogue:**
   - Abigail (whisper): "There he is. Look at him. Skulking.$h"
   - Abigail (whisper): "He's crouching. He's about to change. Get ready. On three. One, two..."
@@ -126,6 +179,18 @@ Sebastian (a funny red herring); and Linus goes missing.
 - **Beats:** Abigail stands by the cold campfire. She shows the farmer the tent flap ripped open and three deep claw marks
   on a tree beside it (map decoration, art: claw marks). A torn page flutters by the tent (the first diary page; picking
   it up starts Episode 3).
+- **Direction**
+
+  - **Music:** none, then `mus_dread_low` (a held cello note) on "And look at the tent".
+  - **Light:** grey morning; drizzle overlay if it is raining (vanilla rain), otherwise a cold blue tint (15%).
+  - **Staging (this player only):** the tent flap torn (row 129, torn tent overlay), the campfire cold and scattered
+    (row 130, cold fire prop), three claw marks on the tree (row 97), Linus's blanket snagged on a bush (row 131), the
+    torn diary page fluttering under a stone (sparkle, row 13).
+  - **Blocking:**
+    1. Abigail kneels by the cold fire, holding a charred stick (row 113, kneel pose).
+    2. She stands and walks to the tent; the camera follows and lingers on the torn flap (1.5 s).
+    3. "And the tree.": the camera tilts up the tree trunk to the claw marks, well above the farmer's head (2 s), then back.
+    4. After the choice, Abigail runs off toward town; the camera stays on the empty camp. The page flutters (sparkle pulses). Control returns.
 - **Dialogue:**
   - Abigail: "@. He's not here. His fire's cold. Linus NEVER lets his fire go out.$s"
   - Abigail: "And look at the tent. That's not a rip from the wind."

@@ -14,6 +14,13 @@ base game, before or after the story, and the story never mentions her before th
 Three readable items. Using one from the backpack shows its text in a letter-style box (art: `letter-moonlit` background)
 and adds it to the Grimoire's Mystery chapter.
 
+- **Direction**
+
+  - Each page opens in a letter box on aged paper (row 11, frame 4 "Hester": yellowed, water-stained, with a pressed
+    wolfsbane flower in the corner on page III). Page text is shown line by line (code: typewriter speed 2x slower than
+    normal), with `mus_old_valley` in its music-box form (`mus_old_valley_box`) while reading.
+  - After page III closes, a 2 s vision card fades in and out: a woman in a long coat with a lantern, standing at a
+    waterfall, seen from behind (row 121, card 4). No dialogue.
 | Page | Where | How |
 | --- | --- | --- |
 | `SA_HunterPage1` | By Linus's empty tent (Mountain) | Clue sparkle, appears in scene 2.6 |
@@ -66,6 +73,20 @@ and adds it to the Grimoire's Mystery chapter.
 - **Beats:** the Wizard reads the pages in silence. He takes a small cracked stone charm with a carved wolf from a
   shelf (the twin of the den's seal). He tells you the rest of the story Hester never wrote down, and gives you
   wolfsbane seeds.
+- **Direction**
+
+  - **Title card:** "Episode 3: The Warden's Pages" (row 104, card 3), with `mus_episode_sting`.
+  - **Music:** silence while he reads; `mus_old_valley` from "Hester Crane." onward.
+  - **Light:** the tower's candles; a single shaft of daylight (or moonlight at night) through the window falls on the
+    shelf he walks to (code: a light source, row 94 reused small).
+  - **Blocking:**
+    1. The farmer hands over the pages (item pop). The Wizard reads in silence for 3 s, pages rustling (`sfx_paper`).
+    2. He sets them down slowly, walks to the shelf, and takes down the cracked wolf charm (row 132, charm prop, held).
+    3. On "I was young once. Briefly.": the vision card of a young wizard handing a charm to Hester (row 121, card 5), 2.5 s.
+    4. On "She chose the charm": he turns the charm over in his hand; it catches the light (sparkle).
+    5. On "The thing in the forest": the room dims; green smoke; the Hollow Wolf's shape forms in the smoke for 2 s
+       (row 133, smoke silhouette of the Hollow Wolf, 6 frames), then breaks apart when he waves his hand.
+    6. Seeds: the Wizard tosses a small pouch; the farmer catches it (item pop with the seed icon).
 - **Dialogue:**
   - Wizard: "Hester Crane. I have not heard that name in a very long time."
   - Wizard: "Yes. The 'young wizard in the tower' is me. Do not look so surprised. I was young once. Briefly."
@@ -96,6 +117,19 @@ and adds it to the Grimoire's Mystery chapter.
 - **Cast:** Linus, Abigail.
 - **Beats:** Abigail is kneeling beside Linus at the tree line. Linus is shaking, wrapped in a torn blanket. He has a
   bandage on his arm. He looks up; his eyes flash yellow for a moment. He growls without meaning to, and is horrified.
+- **Direction**
+
+  - **Music:** `mus_dread_low`, softening into a fragile version of `mus_old_valley` on Linus's "It sang to me".
+  - **Light:** early morning mist (row 112 fog overlay, heavier), sunlight breaking through at the end of the scene.
+  - **Blocking:**
+    1. Opens on the tree line: Abigail kneels beside Linus (row 113 kneel; row 99 Linus sitting wrapped in the blanket, shaking 2-frame loop).
+    2. The farmer runs over (speed up). Camera closes in on the three of them.
+    3. On "picked me up. Like a mother wolf picks up a pup": a short vision card (row 121, card 6: a wolf shape carrying
+       a small figure into falling water), 2 s, through the mist.
+    4. The growl: Linus's eyes flash yellow (row 99, eye-flash overlay), a low growl (`sfx_wolf_growl_low`), the screen
+       pulses red-dark at the edges once (row 134, vignette). He claps a hand over his mouth (row 99, "hand over mouth" frame). Abigail flinches back a step.
+    5. On "Seven nights.": the moon icon by the clock glows and shows the countdown "7" under it for 3 s (code; row 98).
+    6. Last line: Abigail looks at the farmer (*...* emote), then the sun breaks through and the mist thins.
 - **Dialogue:**
   - Abigail: "@! Over here! He just walked out of the trees an hour ago. He can barely stand.$s"
   - Linus: "@... it's alright. I'm alright. Mostly. I think."
