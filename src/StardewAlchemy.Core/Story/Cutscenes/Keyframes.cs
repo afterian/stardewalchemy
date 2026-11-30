@@ -21,7 +21,7 @@ public sealed record PlannedKeyframe(int Order, string Name, int Command, string
 /// The checks a keyframe can ask the game for. Each is one short line:
 /// <list type="bullet">
 /// <item>"night" / "day": dark out (the game's isDarkOut for the place) or not, and the picture's brightness agrees.</item>
-/// <item>"outfit &lt;npc&gt; default": the villager wears their normal sprite (no seasonal or festival outfit, so no winter hat).</item>
+/// <item>"outfit &lt;npc&gt; default": the villager wears their normal sprite or one of the mod's pose sheets for them (Mods/afterian.StardewAlchemy/&lt;npc&gt;-...), not a seasonal or festival outfit or a hat.</item>
 /// <item>"at &lt;actor&gt; &lt;x&gt; &lt;y&gt;": the actor stands on that tile (farmer included).</item>
 /// <item>"facing &lt;actor&gt; &lt;0-3&gt;": up, right, down, left.</item>
 /// <item>"visible &lt;actor&gt;" / "hidden &lt;actor&gt;": in the scene and drawn, or not.</item>

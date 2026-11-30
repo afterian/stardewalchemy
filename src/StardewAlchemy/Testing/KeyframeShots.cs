@@ -227,7 +227,12 @@ internal static class KeyframeShots
                 if (actor is not NPC npc)
                     return (false, p[1] + " isn't a villager");
                 string texture = npc.Sprite.textureName.Value ?? "";
-                bool plain = string.IsNullOrEmpty(npc.LastAppearanceId) && texture.Replace('\\', '/').Equals("Characters/" + npc.Name, StringComparison.OrdinalIgnoreCase);
+                // Its own sprite, or one of the mod's story pose sheets for that villager (Mods/<mod>/<name>-..., such as
+                // abigail-story-poses); anything else (a seasonal outfit, a hat) is a costume bug.
+                string tex = texture.Replace((char)92, '/');
+                bool own = tex.Equals("Characters/" + npc.Name, StringComparison.OrdinalIgnoreCase)
+                    || tex.StartsWith($"Mods/{StardewAlchemy.Core.BuildInfo.UniqueId}/{npc.Name}-", StringComparison.OrdinalIgnoreCase);
+                bool plain = string.IsNullOrEmpty(npc.LastAppearanceId) && own;
                 return (plain, $"sprite {texture}, outfit {(string.IsNullOrEmpty(npc.LastAppearanceId) ? "(none)" : npc.LastAppearanceId)}");
         }
         return (false, "not checked");
