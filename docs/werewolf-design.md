@@ -12,21 +12,21 @@ Mines is separate (art list batch 7).
 | Ability | Priority | What happens | Controls (keyboard and mouse / controller) | Cost and limits |
 | --- | --- | --- | --- | --- |
 | Walk | P1 (built) | Faster than the farmer (+2 speed buff) | Normal movement | None |
-| Lope | P1 | After 1.5 s moving in a straight line, switches to the lope animation and gets +2 more speed | Automatic; ends when you stop, turn sharply or bump something | 1 energy every 4 s |
+| Lope | P1 | After a few steps (1.5 s) in one direction, switches to the lope animation and gets +2 more speed | Automatic (owner's choice); ends when you stop, turn or bump something | None |
 | Claw swipe | P1 | Replaces tools and weapons: two quick hits on the tile in front. Breaks weeds, twigs, grass and small stones; damages monsters | Use tool button / X | 5-15 damage by Combat level. 2 energy per hit on objects, free on monsters |
 | Pounce | P1 | Hold to charge, release to leap up to 3 tiles forward, hitting what you land on | Hold, then release, the use tool button / X | 6 energy, 3 s cooldown. Stops at water, walls and cliffs |
 | Sniff | P1 | Marks buried and hidden things within 8 tiles for 10 s: artifact spots, forage, story clues | Hold the action button / A for 0.5 s with nothing to talk to or open | Free |
 | Dig | P1 | Digs up an artifact spot or a story clue without a hoe | Action button / A on the spot | 3 energy |
 | Howl | P1 | Monsters within 5 tiles are stunned for 2 s; villagers nearby react | Howl key (H) / left stick click, both changeable | 10 s cooldown |
 | Night eyes | P1 | Light around the player at night and in the Mines | Automatic | None |
-| Villager reactions | P1 | Talking to a villager gives a werewolf reaction line instead of their normal chat; no friendship change | Action button / A | None |
+| Villagers are surprised | P1 | A villager you walk up to or try to talk to shows a surprised emote and a little jump. You can't talk to, gift or show items to villagers while a werewolf (owner's choice). Nothing is lost: no friendship change, quests, birthdays and gift counts are untouched, and cutscenes, festivals and story events still play (as the human) | Automatic; the action button on a villager does nothing else | None |
 | Eat, pick up, open doors, chests and menus, sit, sleep | P1 | As normal, with werewolf animations | As normal | None |
 | Animals keep away | P2 | Farm animals and pets back off and can't be petted | Automatic | None |
 | Swim | P2 | Werewolf in the bath house pool instead of showing the human | As normal | None |
 | Idle fidgets | P2 | After 8 s standing still, plays a random fidget | Automatic | None |
 | Tracking | P2, story | Sniff also shows a trail to the next story clue | Sniff | Story only |
 
-**Can't:** use tools or weapons, fish, ride the horse, or change clothes. Cutscenes and festivals show the human for now.
+**Can't:** use tools or weapons, fish, ride the horse, change clothes, wear a hat (hats stay off, owner's choice), or talk to villagers. Cutscenes and festivals show the human for now.
 
 ## How the code runs it
 
@@ -38,15 +38,19 @@ Mines is separate (art list batch 7).
   already blocked, built), so swipe, pounce, sniff and dig never reach vanilla tools.
 - **Hits:** swipe and pounce damage monsters through the game's own `damageMonster`, and break objects through the
   same code a weapon uses on weeds and grass, so drops and quests work as with a sword.
-- **Sockets:** a frame map (`werewolf-frame-layout.json`, from the art team) gives three points per frame: the head
-  (hats are drawn there), the eyes (night eyes glow) and the front paw (a held or picked-up item). With no frame map the
-  code skips hats and the glow and draws held items above the cell.
+- **Sockets:** a frame map (`werewolf-frame-layout.json`, from the art team) gives two points per frame: the eyes
+  (night eyes glow) and the front paw (a held or picked-up item). Hats are never drawn. With no frame map the code skips
+  the glow and draws held items above the cell.
+- **Villagers:** a Harmony prefix on `NPC.checkAction` (talk, gift, quest item) returns early for villagers while the
+  player is a werewolf and plays the surprise reaction instead; events and festivals are untouched because they show the
+  human. A play test checks a villager can't be talked to or gifted, friendship is unchanged, and they talk normally the
+  next day.
 - **Changing:** drinking the draught plays the change-in sequence (about 2.5 s, player frozen): transform effect, then
   the shake set, then the howl set. Changing back (morning, Wolfsbane, passing out) plays the transform effect only (about
   1.5 s). Built so far: the instant change without the sequence.
 - **Tests:** each ability gets a play test through Mod Master's test API, like the built `alchemy:wolf-*` ones: swipe
   breaks a weed and hurts a slime, pounce moves 3 tiles and stops at a wall, dig empties an artifact spot, sniff marks one,
-  howl stuns a monster, lope starts after 1.5 s and costs energy. Render tests check every set is drawn from its sheet.
+  howl stuns a monster, lope starts after 1.5 s in one direction, a villager can't be talked to. Render tests check every set is drawn from its sheet.
 
 ## Animation sets the code plays
 
@@ -81,8 +85,8 @@ different timing.
 | Fidgets (P2) | down | 3 fidgets, 4-6 frames each | Once each | 120 ms | 73 |
 | Cutscene actor | 4 + poses | 4 walk + poses | - | - | 59 (built) |
 
-## Open questions for the owner
+## Owner's answers (2026-11-30)
 
-- Lope automatic (as above) or on a button?
-- Should villagers who aren't in on the mystery be scared (and lose a little friendship), or only surprised?
-- Should a hat stay on the werewolf's head?
+- Lope: automatic. It just moves faster, and after a few steps in one direction it runs.
+- Villagers: surprised. No interaction with them while a werewolf, without breaking the game.
+- Hats: stay off.

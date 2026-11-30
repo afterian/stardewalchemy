@@ -53,7 +53,7 @@ What each set is used for and when it plays is in [werewolf-design.md](werewolf-
 | 8 | `moonlit-draught.png` | 16x16 | 1 | - | **In use now (stand-in).** Test potion item. Later replaced by row 36 |
 | 9 | `buff-werewolf.png` | 16x16 | 1 | - | Buff bar icon while in werewolf form |
 | 10 | `werewolf-portrait.png` | 16x32 | 1 | - | The player picture in the inventory menu while in werewolf form |
-| 60 | `werewolf-lope.png` | 48x32 | 6 x 4 facings, loops | 90 ms | Lope (fast run after 1.5 s in a straight line) |
+| 60 | `werewolf-lope.png` | 48x32 | 6 x 4 facings, loops | 90 ms | Lope: the run it breaks into after a few steps in one direction |
 | 61 | `werewolf-swipe.png` | 48x48 | 8 across (4 first hit, 4 second hit) x 4 facings | 60 ms | Claw swipe: the hit lands on frames 3 and 7. Reach covers the tile in front of the feet |
 | 62 | `swipe-slash.png` | 32x32 | 4 x 4 facings | 60 ms | Hit effect drawn on the tile in front |
 | 63 | `werewolf-pounce.png` | 48x48 | 7 across (charge 2, leap 3, land 2) x 4 facings | 80 ms; charge holds frame 2 | Pounce. The code moves the player along the leap; draw the leap in place |
@@ -70,7 +70,7 @@ What each set is used for and when it plays is in [werewolf-design.md](werewolf-
 | 74 | `werewolf-shake.png` | 32x32 | 5, down only | 80 ms | Right after changing into a werewolf, before the howl |
 | 75 | `howl-effect.png` | 48x48 | 6 | 100 ms | Effect around the player while howling (shows the stun area, 5 tiles) |
 | 76 | `night-eyes.png` | 8x8 | 2, loops | 400 ms | Glow drawn at the frame map's eye point at night and in the Mines |
-| 77 | `werewolf-frame-layout.json` | - | - | - | For every frame of every werewolf body sheet: `head` (hat point), `eyes` (glow point) and `paw` (held item point), in cell pixels. Same shape as Stardew Meow's `jon-snow-frame-layout.json` |
+| 77 | `werewolf-frame-layout.json` | - | - | - | For every frame of every werewolf body sheet: `eyes` (glow point) and `paw` (held item point), in cell pixels. No hat point: hats stay off. Same shape as Stardew Meow's `jon-snow-frame-layout.json` |
 
 ### Batch 2: Story framework test (Phase 2)
 
