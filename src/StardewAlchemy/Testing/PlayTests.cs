@@ -17,9 +17,6 @@ namespace StardewAlchemy.Testing;
 /// </summary>
 internal static class PlayTests
 {
-    /// <summary>Werewolf fur colours from artwork/source/draw_werewolf.py (FUR_D, FUR, FUR_L).</summary>
-    private static readonly Color[] Fur = { new(82, 66, 64), new(112, 92, 84), new(146, 124, 106) };
-
     private static IModMasterTestApi? api;
 
     public static void Register(IModHelper helper, IMonitor monitor)
@@ -30,7 +27,8 @@ internal static class PlayTests
         api = tests;
 
         tests.AddScenario("wolf-transform", "The Moonlit Draught turns you into a werewolf: faster, no tools; turning back undoes it", Transform);
-        tests.AddScenario("wolf-render", "A werewolf is drawn from the werewolf sheet instead of the farmer, facing every way", Render);
+        WerewolfPlayTests.Register(tests);
+        tests.AddInputHandler(WerewolfAbilities.Instance);
         tests.AddScenario("wolf-new-day", "A werewolf wakes up human the next morning", NewDay, launchedOnly: true);
         tests.AddScenario("map-busstop", "Logs the bus stop's warps and walkable tiles (for writing cutscenes)", MapProbe.BusStop, onlyWhenNamed: true);
         tests.AddScenario("story-data", "The story's letter, cutscene script and werewolf actor load", StoryData);
@@ -81,44 +79,6 @@ internal static class PlayTests
         t.Check("form is gone", !Werewolf.IsWerewolf(who) && !who.modData.ContainsKey(FormState.ModDataKey));
         t.Check("speed buff is gone", !who.buffs.IsApplied(BuildInfo.WerewolfBuffId));
         t.HoldNothing();
-    }
-
-    private static IEnumerable<object?> Render(IPlayTest t)
-    {
-        if (api!.ApiVersion < 3)
-        {
-            t.Skip("needs Mod Master's render API (test API version 3)");
-            yield break;
-        }
-        var who = Game1.player;
-        Werewolf.Revert(who, quiet: true);
-        t.StandAt(t.Tile(4, 3), 2);
-        yield return t.WaitTicks(5);
-
-        var box = who.GetBoundingBox();
-        var area = new Rectangle(box.Center.X - 96, box.Bottom - 192, 192, 224);
-
-        t.Step("draw the human farmer");
-        var human = t.RenderWorld(area, b => who.draw(b));
-        int humanFur = FurPixels(human);
-        t.Check("the farmer drew something", human.Coverage(Color.Transparent, 4) > 0.5, $"{human.Coverage(Color.Transparent, 4):0.0}%");
-
-        t.Step("draw the werewolf");
-        Werewolf.Transform(who, quiet: true);
-        yield return t.WaitTicks(2);
-        for (int facing = 0; facing < 4; facing++)
-        {
-            who.FacingDirection = facing;
-            var wolf = t.RenderWorld(area, b => who.draw(b));
-            int fur = FurPixels(wolf);
-            var bounds = wolf.Bounds(Color.Transparent, 4);
-            t.Check($"facing {facing}: werewolf fur is drawn", fur > 400 && fur > humanFur * 4, $"fur pixels {fur} (human {humanFur})");
-            t.Check($"facing {facing}: feet stand where the farmer's do", Math.Abs(bounds.Bottom - (box.Bottom - area.Y)) <= 8, $"bottom {bounds.Bottom}, feet {box.Bottom - area.Y}");
-            t.Metric($"werewolf height facing {facing}", bounds.Height, "px");
-        }
-        who.FacingDirection = 2;
-        yield return t.Screenshot("werewolf in the scratch room");
-        Werewolf.Revert(who, quiet: true);
     }
 
     private static IEnumerable<object?> NewDay(IPlayTest t)
@@ -195,6 +155,4 @@ internal static class PlayTests
         var current = Stories.Werewolf.Current(step => StoryService.IsDone(who, step) || who.mailbox.Contains(step.Key));
         t.Check("the story moves on to seeing Abigail", current?.Id == "see-abigail", current?.Id ?? "finished");
     }
-
-    private static int FurPixels(IRenderImage image) => Fur.Sum(c => image.Count(c, 3));
 }

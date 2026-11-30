@@ -21,6 +21,8 @@
   <ItemGroup>
     <!-- Final art: every PNG in artwork/exports/ is copied to assets/sprites/ in the built mod. -->
     <None Include="..\..\artwork\exports\*.png" Link="assets\sprites\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <!-- The art team's frame map (eyes and paw points for every werewolf frame). -->
+    <None Include="..\..\artwork\exports\werewolf-frame-layout.json" Link="assets\sprites\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>

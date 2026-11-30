@@ -4,6 +4,8 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
 
 ## Confirmed
 
+- Werewolf art (2026-11-30): the art team's batch 1 sheets are wired in as delivered (no changes to the art). Tool button: tap = claw swipe, hold 0.25 s = pounce charge. Howl on H / left stick click (config `HowlKey`). The howl ring is drawn world-scaled to the 5-tile stun radius, as the art handoff asks.
+
 - Project name: Stardew Alchemy; mod UniqueID `afterian.StardewAlchemy`, author `afterian` (2026-11-30).
 - Platform: Stardew Valley 1.6+, single C# SMAPI mod (.NET 6), same layout as the other Stardew mods.
 - Working root: `E:/Projects/stardewalchemy/`; GitHub repo `afterian/stardewalchemy` (public).

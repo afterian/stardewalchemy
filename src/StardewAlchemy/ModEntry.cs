@@ -25,6 +25,8 @@ public sealed class ModEntry : Mod
             return;
 
         Werewolf.Init(helper, Monitor);
+        WerewolfArt.Init(helper, Monitor);
+        _ = new WerewolfAbilities(helper, Monitor, config);
         _ = new AlchemyContent(helper);
         _ = new StoryService(helper, Monitor);
         FormPatches.Apply(new Harmony(ModManifest.UniqueID), helper, Monitor);
@@ -37,8 +39,8 @@ public sealed class ModEntry : Mod
                 Werewolf.KeepBuff(Game1.player);
         };
 
-        helper.ConsoleCommands.Add("alchemy_wolf", "Turns you into a werewolf for the rest of the day.", (_, _) => IfReady(() => Werewolf.Transform(Game1.player)));
-        helper.ConsoleCommands.Add("alchemy_human", "Turns you back into a human.", (_, _) => IfReady(() => Werewolf.Revert(Game1.player)));
+        helper.ConsoleCommands.Add("alchemy_wolf", "Turns you into a werewolf for the rest of the day.", (_, _) => IfReady(() => Werewolf.Transform(Game1.player, animate: true)));
+        helper.ConsoleCommands.Add("alchemy_human", "Turns you back into a human.", (_, _) => IfReady(() => Werewolf.Revert(Game1.player, animate: true)));
         helper.ConsoleCommands.Add("alchemy_potion", "Puts a Moonlit Draught (the werewolf test potion) in your backpack.", (_, _) => IfReady(() =>
             Game1.player.addItemByMenuIfNecessary(ItemRegistry.Create(BuildInfo.MoonlitDraughtQualifiedId))));
     }

@@ -47,7 +47,7 @@ Mines is separate (art list batch 7).
   next day.
 - **Changing:** drinking the draught plays the change-in sequence (about 2.5 s, player frozen): transform effect, then
   the shake set, then the howl set. Changing back (morning, Wolfsbane, passing out) plays the transform effect only (about
-  1.5 s). Built so far: the instant change without the sequence.
+  1.5 s). Built (0.3.0), with the art team's sheets.
 - **Tests:** each ability gets a play test through Mod Master's test API, like the built `alchemy:wolf-*` ones: swipe
   breaks a weed and hurts a slime, pounce moves 3 tiles and stops at a wall, dig empties an artifact spot, sniff marks one,
   howl stuns a monster, lope starts after 1.5 s in one direction, a villager can't be talked to. Render tests check every set is drawn from its sheet.
@@ -84,6 +84,9 @@ different timing.
 | Swim (P2) | 4 | 4 | Loops | 150 ms | 72 |
 | Fidgets (P2) | down | 3 fidgets, 4-6 frames each | Once each | 120 ms | 73 |
 | Cutscene actor | 4 + poses | 4 walk + poses | - | - | 59 (built) |
+
+**Status (0.3.0):** every P1 row above is built, plus P2 swim and fidgets; animals keeping away and tracking are not.
+The howl key is `HowlKey` in config.json ("H, LeftStick"). A tool-button tap swipes; holding it 0.25 s charges a pounce.
 
 ## Owner's answers (2026-11-30)
 

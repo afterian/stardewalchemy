@@ -22,9 +22,13 @@ internal sealed class AlchemyContent
 
     private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
     {
-        if (e.NameWithoutLocale.IsEquivalentTo(WerewolfRenderer.TextureAsset))
-            e.LoadFromModFile<Microsoft.Xna.Framework.Graphics.Texture2D>("assets/sprites/werewolf.png", AssetLoadPriority.Exclusive);
-        else if (e.NameWithoutLocale.IsEquivalentTo(PotionTexture))
+        foreach (var (asset, file) in WerewolfArt.Files())
+            if (e.NameWithoutLocale.IsEquivalentTo(asset))
+            {
+                e.LoadFromModFile<Microsoft.Xna.Framework.Graphics.Texture2D>("assets/sprites/" + file, AssetLoadPriority.Exclusive);
+                return;
+            }
+        if (e.NameWithoutLocale.IsEquivalentTo(PotionTexture))
             e.LoadFromModFile<Microsoft.Xna.Framework.Graphics.Texture2D>("assets/sprites/moonlit-draught.png", AssetLoadPriority.Exclusive);
         else if (e.NameWithoutLocale.IsEquivalentTo("Characters/" + IntroScene.ActorSprite))
             e.LoadFromModFile<Microsoft.Xna.Framework.Graphics.Texture2D>("assets/sprites/werewolf-actor.png", AssetLoadPriority.Exclusive);

@@ -2,35 +2,79 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewAlchemy.Core.Forms;
 using StardewValley;
+using StardewValley.Locations;
 
 namespace StardewAlchemy.Forms;
 
-/// <summary>Draws a player in werewolf form from the werewolf sheet, standing where the farmer's feet are.</summary>
+/// <summary>
+/// Draws a player in werewolf form from the art team's sheets (the clip the animator picks), standing where the farmer's
+/// feet are, with the night-eyes glow at the frame map's eye point.
+/// </summary>
 internal static class WerewolfRenderer
 {
-    public const string TextureAsset = "Mods/afterian.StardewAlchemy/Werewolf";
-
-    /// <summary>True when this player should be drawn as a werewolf right now. Cutscenes, festivals, riding, swimming
-    /// and sitting show the human for now (Phase 1).</summary>
+    /// <summary>True when this player should be drawn as a werewolf right now. Cutscenes and festivals show the human
+    /// (werewolf-design.md); so does riding (a werewolf can't ride).</summary>
     public static bool ShouldDraw(Farmer who) =>
         Werewolf.IsWerewolf(who)
         && !Game1.eventUp
-        && !who.isRidingHorse()
-        && !who.swimming.Value
-        && !who.bathingClothes.Value
-        && !who.IsSitting();
+        && !who.isRidingHorse();
+
+    /// <summary>Where the sheet's origin goes on screen: the middle of the farmer's feet.</summary>
+    public static Vector2 FeetOnScreen(Farmer who) =>
+        Game1.GlobalToLocal(Game1.viewport, FeetInWorld(who)) + new Vector2(0, who.yJumpOffset);
+
+    /// <summary>The feet in world pixels.</summary>
+    public static Vector2 FeetInWorld(Farmer who)
+    {
+        var box = who.GetBoundingBox();
+        return new Vector2(box.Center.X, box.Bottom);
+    }
+
+    public static float Layer(Farmer who) => Math.Max(0f, (who.GetBoundingBox().Bottom + 1) / 10000f);
+
+    /// <summary>What this player shows now: the clip, the source cell, and its row and column (for the frame map).</summary>
+    public static (WerewolfClip Clip, Rectangle Source, int Row, int Col) Frame(Farmer who)
+    {
+        var (clip, ms) = WolfActors.For(who).Choose(who);
+        var (x, y, w, h) = clip.Source(who.FacingDirection, ms);
+        var (row, col) = clip.Cell(who.FacingDirection, ms);
+        return (clip, new Rectangle(x, y, w, h), row, col);
+    }
 
     public static void Draw(SpriteBatch b, Farmer who)
     {
-        var texture = Game1.content.Load<Texture2D>(TextureAsset);
-        bool moving = who.isMoving() && !who.UsingTool;
-        var (x, y, w, h) = WerewolfSheet.Source(who.FacingDirection, moving, Game1.currentGameTime?.TotalGameTime.TotalMilliseconds ?? 0);
+        var (clip, source, row, col) = Frame(who);
+        var sheet = clip.Sheet;
+        var feet = FeetOnScreen(who);
+        float layer = Layer(who);
 
-        var box = who.GetBoundingBox();
-        var feet = Game1.GlobalToLocal(Game1.viewport, new Vector2(box.Center.X, box.Bottom)) + new Vector2(0, who.yJumpOffset);
-        float layer = Math.Max(0f, (box.Bottom + 1) / 10000f);
+        b.Draw(WerewolfArt.Texture(sheet), feet, source, Color.White, 0f, new Vector2(sheet.OriginX, sheet.OriginY), 4f, SpriteEffects.None, layer);
 
-        b.Draw(texture, feet, new Rectangle(x, y, w, h), Color.White, 0f,
-            new Vector2(WerewolfSheet.OriginX, WerewolfSheet.OriginY), 4f, SpriteEffects.None, layer);
+        if (NightEyesOn(who) && WerewolfArt.Map.Eyes(sheet.File, row, col) is { } eye)
+        {
+            var glow = WerewolfEffect.NightEyes;
+            int frame = (int)(WolfActor.Now / glow.FrameMs % glow.Frames);
+            var at = feet + new Vector2(eye.X - sheet.OriginX, eye.Y - sheet.OriginY) * 4f;
+            b.Draw(WerewolfArt.Texture(glow), at, new Rectangle(frame * glow.CellWidth, 0, glow.CellWidth, glow.CellHeight), Color.White, 0f,
+                new Vector2(glow.CellWidth / 2f, glow.CellHeight / 2f), 4f, SpriteEffects.None, layer + 0.0001f);
+        }
+    }
+
+    /// <summary>Night eyes: at night and underground.</summary>
+    public static bool NightEyesOn(Farmer who)
+    {
+        var location = who.currentLocation;
+        if (location == null)
+            return false;
+        return location is MineShaft || location is VolcanoDungeon || Game1.isDarkOut(location);
+    }
+
+    /// <summary>The front paw on the current frame, in world pixels (for a held-up item); null if the frame map has none.</summary>
+    public static Vector2? PawInWorld(Farmer who)
+    {
+        var (clip, _, row, col) = Frame(who);
+        if (WerewolfArt.Map.Paw(clip.Sheet.File, row, col) is not { } paw)
+            return null;
+        return FeetInWorld(who) + new Vector2(paw.X - clip.Sheet.OriginX, paw.Y - clip.Sheet.OriginY) * 4f;
     }
 }
