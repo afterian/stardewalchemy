@@ -39,6 +39,7 @@ public sealed class ModEntry : Mod
         Pranks.Init(helper, Monitor, config, harmony);
         GrimoireMenu.Helper = helper;
         GrimoireBook.Init(helper);
+        HollowStory.Init(helper, Monitor, harmony);
 
         helper.Events.GameLoop.DayEnding += (_, _) => Werewolf.Revert(Game1.player, quiet: true);
         helper.Events.GameLoop.DayStarted += (_, _) => Werewolf.Revert(Game1.player, quiet: true);

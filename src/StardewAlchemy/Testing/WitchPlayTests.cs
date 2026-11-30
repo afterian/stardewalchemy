@@ -298,6 +298,7 @@ internal static class WitchPlayTests
         finally
         {
             t.Location.characters.Remove(npc);
+            Pranks.ClearVillagerHats();
             who.modData.Remove(Pranks.HatKey);
             who.hat.Value = oldHat;
             t.HoldNothing();

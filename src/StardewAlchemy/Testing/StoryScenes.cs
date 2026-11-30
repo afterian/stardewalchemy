@@ -31,7 +31,51 @@ internal static class StoryScenes
             Expect: "+event {mod}_Intro",
             After: t => t.Check("you're on the path at the bus stop",
                 Game1.currentLocation?.Name == IntroScene.Location && Game1.player.TilePoint.Y is >= 22 and <= 25, t.State())),
+
+        // Scene 1.1: Abigail's room, the day after her letter, in Pierre's shop with her at home.
+        new SceneTest("abigail-room", "1.1 Abigail's room", HollowIds.AbigailRoom,
+            Prepare: t =>
+            {
+                if (Utility.isFestivalDay())
+                    t.Skip("story scenes never start on a festival day");
+                Before(HollowIds.FoundFur, HollowIds.AbigailLetter);
+            },
+            Trigger: t => AbigailRoom(t),
+            Expect: "+event {mod}_E1_AbigailRoom, +mail {mod}_E1_AbigailRoom_Done, +item (O){mod}_AbigailsNotebook, +quest {mod}_Q1_Witnesses",
+            Answers: "1", LaunchedOnly: true),
+
+        // Scene 1.5: the stakeout, near Marnie's coop between 10 PM and midnight, once the plan is made.
+        new SceneTest("stakeout", "1.5 The stakeout", HollowIds.Stakeout,
+            Prepare: t =>
+            {
+                if (Utility.isFestivalDay())
+                    t.Skip("story scenes never start on a festival day");
+                Before(HollowIds.FoundFur, HollowIds.AbigailLetter, HollowIds.AbigailRoom, HollowIds.TalkedMarnie, HollowIds.TalkedLinus,
+                    HollowIds.TalkedShane, HollowIds.Witnesses, HollowIds.FurTuft, HollowIds.PlanMade);
+                Game1.player.eventsSeen.Add(HollowIds.AbigailRoom);
+                Game1.player.modData[HollowIds.StakeoutNightKey] = ((int)Game1.Date.TotalDays).ToString();
+            },
+            Trigger: t => Stakeout(t),
+            Expect: "+event {mod}_E1_Stakeout, +mail {mod}_E1_Stakeout_Done, +mailTomorrow {mod}_L1_Wizard",
+            Answers: "1", LaunchedOnly: true),
     };
+
+    private static IEnumerable<object?> WarpTo(IPlayTest t, string location, int x, int y, int facing)
+    {
+        Game1.warpFarmer(location, x, y, facing);
+        yield return t.WaitUntil(() => Game1.currentLocation?.Name == location && !Game1.isWarping && Game1.fadeToBlackAlpha <= 0, "arrive at " + location, 600);
+    }
+
+    /// <summary>Marks every story step before a scene as done (and the bus stop letter as read yesterday).</summary>
+    private static void Before(params string[] done)
+    {
+        var who = Game1.player;
+        StoryService.Reset(who);
+        foreach (string id in done)
+            who.mailReceived.Add(id);
+        who.eventsSeen.Add(Stories.IntroEventId);
+        who.modData[BuildInfo.UniqueId + "/AbigailLetterRead"] = ((int)Game1.Date.TotalDays - 1).ToString();
+    }
 
     private static IEnumerable<object?> WalkFromFarmToBusStop(IPlayTest t)
     {
@@ -42,5 +86,26 @@ internal static class StoryScenes
         }
         Game1.warpFarmer(IntroScene.Location, IntroScene.FarmerStartX, IntroScene.Row, 1);
         yield return t.WaitUntil(() => Game1.currentLocation?.Name == IntroScene.Location && !Game1.isWarping, "arrive at the bus stop", 600);
+    }
+
+    private static IEnumerable<object?> AbigailRoom(IPlayTest t)
+    {
+        foreach (var s in t.SetClock(1000))
+            yield return s;
+        var abigail = Game1.getCharacterFromName("Abigail");
+        var shop = Game1.getLocationFromName(Episode1Scenes.RoomLocation);
+        if (abigail != null && shop != null)
+            t.PlaceNpc(abigail, shop, new Microsoft.Xna.Framework.Vector2(Episode1Scenes.RoomAbigailX, Episode1Scenes.RoomAbigailY), 0);
+        foreach (var s in WarpTo(t, Episode1Scenes.RoomLocation, 13, 28, 0))
+            yield return s;
+    }
+
+    private static IEnumerable<object?> Stakeout(IPlayTest t)
+    {
+        t.SetWeather("Sun");
+        foreach (var s in t.SetClock(2210))
+            yield return s;
+        foreach (var s in WarpTo(t, Episode1Scenes.StakeoutLocation, Episode1Scenes.CoopX, Episode1Scenes.CoopY + 3, 2))
+            yield return s;
     }
 }

@@ -21,6 +21,8 @@ public static class CutsceneCatalog
     {
         new Cutscene("bus-stop", "P.1 The bus stop", IntroScene.Location, Stories.IntroEventId,
             t => IntroScene.Script(t("story.intro.thought"))),
+        new Cutscene("abigail-room", "1.1 Abigail's room", Episode1Scenes.RoomLocation, HollowIds.AbigailRoom, Episode1Scenes.AbigailRoom, Answers: "1"),
+        new Cutscene("stakeout", "1.5 The stakeout", Episode1Scenes.StakeoutLocation, HollowIds.Stakeout, Episode1Scenes.Stakeout, Answers: "1"),
     };
 
     public static Cutscene? Get(string id) => All.FirstOrDefault(c => c.Id.Equals(id, StringComparison.OrdinalIgnoreCase));

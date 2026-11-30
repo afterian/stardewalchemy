@@ -1,0 +1,33 @@
+{
+  "location": "Tent",
+  "width": 6,
+  "height": 6,
+  "tileSize": 16,
+  "legend": {
+    "walkable": ".",
+    "blocked": "#",
+    "water": "~",
+    "warp": "W",
+    "door": "D"
+  },
+  "grid": [
+    "######",
+    "######",
+    "##.###",
+    "#....#",
+    "##...#",
+    "##.###"
+  ],
+  "warps": [
+    {
+      "x": 2,
+      "y": 6,
+      "target": "Mountain",
+      "targetX": 29,
+      "targetY": 7
+    }
+  ],
+  "doors": [],
+  "actions": [],
+  "picture": "C:\\Users\\ken\\AppData\\Local\\StardewAlchemy\\selftest\\Mods\\StardewModMaster\\exports\\maps\\tent.map.png"
+}

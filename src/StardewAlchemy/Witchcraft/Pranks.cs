@@ -204,7 +204,8 @@ internal static class Pranks
     {
         try
         {
-            if (villagerHats.Count == 0 || !villagerHats.TryGetValue(__instance.Name, out var hat) || Game1.eventUp && !__instance.IsVillager)
+            // Cutscenes show villagers as they are (story scenes must never inherit a prank).
+            if (villagerHats.Count == 0 || Game1.eventUp || !villagerHats.TryGetValue(__instance.Name, out var hat))
                 return;
             var local = __instance.getLocalPosition(Game1.viewport) + new Vector2(32, -4 + __instance.yJumpOffset);
             hat.draw(b, local - new Vector2(40, 40), 1.333f, alpha, (__instance.StandingPixel.Y + 2) / 10000f, __instance.FacingDirection);
@@ -214,6 +215,9 @@ internal static class Pranks
             monitor.LogOnce("Couldn't draw a swapped hat: " + ex.Message, LogLevel.Warn);
         }
     }
+
+    /// <summary>Takes every swapped hat off the villagers (play tests clean up with this).</summary>
+    public static void ClearVillagerHats() => villagerHats.Clear();
 
     /// <summary>The morning after a hat swap, everyone gets their own hat back.</summary>
     private static void GiveHatsBack()

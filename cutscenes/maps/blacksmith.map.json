@@ -1,0 +1,120 @@
+{
+  "location": "Blacksmith",
+  "width": 15,
+  "height": 20,
+  "tileSize": 16,
+  "legend": {
+    "walkable": ".",
+    "blocked": "#",
+    "water": "~",
+    "warp": "W",
+    "door": "D"
+  },
+  "grid": [
+    "#############..",
+    "##.........##..",
+    "#############..",
+    "#############..",
+    "####.##....##..",
+    "##.......##.#..",
+    "##.....#...##..",
+    "####.#########.",
+    "##.#.#.....#.##",
+    "#############.#",
+    "####.##########",
+    "###.....#######",
+    "##.......##..##",
+    "#####.......###",
+    "#####.........#",
+    "###..........##",
+    "##.......###.##",
+    "##.......####.#",
+    "###.......#..##",
+    "#####.#########"
+  ],
+  "warps": [
+    {
+      "x": 5,
+      "y": 20,
+      "target": "Town",
+      "targetX": 94,
+      "targetY": 82
+    }
+  ],
+  "doors": [],
+  "actions": [
+    {
+      "x": 2,
+      "y": 4,
+      "property": "Action",
+      "value": "Message \u0022Blacksmith.1\u0022"
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "property": "Action",
+      "value": "Message \u0022Blacksmith.2\u0022"
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "property": "Action",
+      "value": "Message \u0022Blacksmith.3\u0022"
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "property": "Action",
+      "value": "Letter \u0022Blacksmith.4\u0022"
+    },
+    {
+      "x": 4,
+      "y": 9,
+      "property": "Action",
+      "value": "Door Clint"
+    },
+    {
+      "x": 9,
+      "y": 12,
+      "property": "Action",
+      "value": "Message \u0022Blacksmith.5\u0022"
+    },
+    {
+      "x": 10,
+      "y": 12,
+      "property": "Action",
+      "value": "Message \u0022Blacksmith.6\u0022"
+    },
+    {
+      "x": 12,
+      "y": 13,
+      "property": "Action",
+      "value": "Message \u0022Blacksmith.7\u0022"
+    },
+    {
+      "x": 13,
+      "y": 13,
+      "property": "Action",
+      "value": "Message \u0022Blacksmith.8\u0022"
+    },
+    {
+      "x": 3,
+      "y": 14,
+      "property": "Action",
+      "value": "Blacksmith"
+    },
+    {
+      "x": 13,
+      "y": 15,
+      "property": "Action",
+      "value": "Message \u0022Blacksmith.9\u0022"
+    },
+    {
+      "x": 2,
+      "y": 18,
+      "property": "Action",
+      "value": "Message \u0022Blacksmith.10\u0022"
+    }
+  ],
+  "picture": "C:\\Users\\ken\\AppData\\Local\\StardewAlchemy\\selftest\\Mods\\StardewModMaster\\exports\\maps\\blacksmith.map.png"
+}

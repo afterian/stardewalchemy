@@ -1,0 +1,198 @@
+{
+  "location": "AnimalShop",
+  "width": 35,
+  "height": 20,
+  "tileSize": 16,
+  "legend": {
+    "walkable": ".",
+    "blocked": "#",
+    "water": "~",
+    "warp": "W",
+    "door": "D"
+  },
+  "grid": [
+    "##########.........................",
+    "#........#......#..##.##.....#.....",
+    "##########.###################.....",
+    "##########.###################.....",
+    "####.#########..#########...##.....",
+    "##.....#####......#####...####.....",
+    "###....#.##.##.....###.#.....#.....",
+    "#....#...##.......###.......##.....",
+    "###....#####......###......###.....",
+    "#####....######.#####......###.....",
+    "######.####...#.#.###.########.....",
+    "#....#.#.######.#####.#......#.#...",
+    "#####################.###########..",
+    "######.######....################..",
+    "#####..######.#..####...######..##.",
+    "###.....#######...###...........##.",
+    "###.#...###.......##......#.....##.",
+    "##..##...##.......##.....###....##.",
+    "######..................#####....#.",
+    "#############.####################."
+  ],
+  "warps": [
+    {
+      "x": 13,
+      "y": 20,
+      "target": "Forest",
+      "targetX": 90,
+      "targetY": 16
+    }
+  ],
+  "doors": [],
+  "actions": [
+    {
+      "x": 2,
+      "y": 4,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.1\u0022"
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.2\u0022"
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.3\u0022"
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.4\u0022"
+    },
+    {
+      "x": 7,
+      "y": 4,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.5\u0022"
+    },
+    {
+      "x": 16,
+      "y": 4,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.6\u0022"
+    },
+    {
+      "x": 17,
+      "y": 4,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.7\u0022"
+    },
+    {
+      "x": 24,
+      "y": 4,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.8\u0022"
+    },
+    {
+      "x": 8,
+      "y": 5,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.9\u0022"
+    },
+    {
+      "x": 22,
+      "y": 5,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.10\u0022"
+    },
+    {
+      "x": 28,
+      "y": 5,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.11\u0022"
+    },
+    {
+      "x": 7,
+      "y": 6,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.12\u0022"
+    },
+    {
+      "x": 21,
+      "y": 6,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.13\u0022"
+    },
+    {
+      "x": 5,
+      "y": 7,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.14\u0022"
+    },
+    {
+      "x": 8,
+      "y": 8,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.15\u0022"
+    },
+    {
+      "x": 4,
+      "y": 9,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.16\u0022"
+    },
+    {
+      "x": 6,
+      "y": 12,
+      "property": "Action",
+      "value": "Door Jas"
+    },
+    {
+      "x": 15,
+      "y": 12,
+      "property": "Action",
+      "value": "Door Marnie"
+    },
+    {
+      "x": 21,
+      "y": 13,
+      "property": "Action",
+      "value": "Door Shane"
+    },
+    {
+      "x": 30,
+      "y": 13,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.17\u0022"
+    },
+    {
+      "x": 24,
+      "y": 14,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.18\u0022"
+    },
+    {
+      "x": 25,
+      "y": 14,
+      "property": "Action",
+      "value": "Message \u0022AnimalShop.19\u0022"
+    },
+    {
+      "x": 29,
+      "y": 14,
+      "property": "Action",
+      "value": "NPCMessage Marnie \u0022Strings\\\\StringsFromMaps:AnimalShop.20/Strings\\\\StringsFromMaps:AnimalShop.21\u0022"
+    },
+    {
+      "x": 12,
+      "y": 15,
+      "property": "Action",
+      "value": "AnimalShop"
+    },
+    {
+      "x": 13,
+      "y": 15,
+      "property": "Action",
+      "value": "AnimalShop"
+    }
+  ],
+  "picture": "C:\\Users\\ken\\AppData\\Local\\StardewAlchemy\\selftest\\Mods\\StardewModMaster\\exports\\maps\\animalshop.map.png"
+}

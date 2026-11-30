@@ -84,3 +84,51 @@ public class IntroSceneTests
         Assert.True(frames > IntroScene.CrouchLeft, $"{frames} frames");
     }
 }
+
+public class HollowMoonTests
+{
+    [Fact]
+    public void FullSevenDaysAfterTheStartThenEveryFourteen()
+    {
+        var m = new StardewAlchemy.Core.Story.HollowMoon(100);
+        Assert.Equal(StardewAlchemy.Core.Story.MoonPhase.Full, m.PhaseOn(107));
+        Assert.Equal(StardewAlchemy.Core.Story.MoonPhase.Full, m.PhaseOn(121));
+        Assert.Equal(StardewAlchemy.Core.Story.MoonPhase.Waxing, m.PhaseOn(104));
+        Assert.Equal(StardewAlchemy.Core.Story.MoonPhase.Waning, m.PhaseOn(110));
+        Assert.Equal(StardewAlchemy.Core.Story.MoonPhase.New, m.PhaseOn(114));
+        Assert.Equal(7, m.NightsToFull(100));
+        Assert.Equal(0, m.NightsToFull(107));
+        Assert.Equal(13, m.NightsToFull(108));
+    }
+
+    [Fact]
+    public void ACountdownSetsTheNextFull()
+    {
+        var m = new StardewAlchemy.Core.Story.HollowMoon(100, 130);
+        Assert.Equal(StardewAlchemy.Core.Story.MoonPhase.New, m.PhaseOn(120));
+        Assert.Equal(StardewAlchemy.Core.Story.MoonPhase.Waxing, m.PhaseOn(128));
+        Assert.Equal(StardewAlchemy.Core.Story.MoonPhase.Full, m.PhaseOn(130));
+        Assert.Equal(7, m.NightsToFull(123));
+        Assert.Equal(StardewAlchemy.Core.Story.MoonPhase.Full, m.PhaseOn(144));
+    }
+
+    [Fact]
+    public void FullNightIsEightPmToTwoAm()
+    {
+        var m = new StardewAlchemy.Core.Story.HollowMoon(0);
+        Assert.False(m.IsFullNight(7, 1950));
+        Assert.True(m.IsFullNight(7, 2000));
+        Assert.True(m.IsFullNight(7, 2550));
+        Assert.True(m.IsFullNight(8, 300));
+        Assert.False(m.IsFullNight(8, 2100));
+    }
+
+    [Fact]
+    public void RoundTripsAndTwoPlayersDiffer()
+    {
+        var a = new StardewAlchemy.Core.Story.HollowMoon(5, 40);
+        Assert.Equal(a, StardewAlchemy.Core.Story.HollowMoon.Decode(a.Encode()));
+        Assert.Null(StardewAlchemy.Core.Story.HollowMoon.Decode("x"));
+        Assert.NotEqual(new StardewAlchemy.Core.Story.HollowMoon(3).PhaseOn(10), new StardewAlchemy.Core.Story.HollowMoon(10).PhaseOn(10));
+    }
+}

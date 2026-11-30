@@ -34,9 +34,9 @@ internal sealed class StoryService
 
     public static bool IntroSeen(Farmer who) => who.eventsSeen.Contains(Stories.IntroEventId);
 
-    /// <summary>The intro may start: first time, on foot from the farm, not on a festival day or during another event.</summary>
+    /// <summary>The intro may start: first time after the strange fur (scene P.0), on foot from the farm, not on a festival day or during another event.</summary>
     public static bool CanStartIntro(Farmer who) =>
-        !IntroSeen(who) && !Game1.eventUp && Game1.CurrentEvent == null && !Utility.isFestivalDay() && Game1.timeOfDay < 2400;
+        !IntroSeen(who) && who.mailReceived.Contains(Core.Story.HollowIds.FoundFur) && !Game1.eventUp && Game1.CurrentEvent == null && !Utility.isFestivalDay() && Game1.timeOfDay < 2400;
 
     private void OnWarped(object? sender, WarpedEventArgs e)
     {
@@ -76,6 +76,8 @@ internal sealed class StoryService
     /// <summary>Forgets the story so it can be played again.</summary>
     public static void Reset(Farmer who)
     {
+        HollowStory.Reset(who);
+        who.modData.Remove(Core.BuildInfo.UniqueId + "/AbigailLetterRead");
         who.eventsSeen.Remove(Stories.IntroEventId);
         foreach (var id in new[] { Stories.AbigailLetterId })
         {

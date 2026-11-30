@@ -29,6 +29,7 @@ internal static class PlayTests
         tests.AddScenario("wolf-transform", "The Moonlit Draught turns you into a werewolf: faster, no tools; turning back undoes it", Transform);
         WerewolfPlayTests.Register(tests);
         WitchPlayTests.Register(tests);
+        StoryPlayTests.Register(tests);
         StoryTestKit.Register(tests, helper, monitor);
         tests.AddInputHandler(WerewolfAbilities.Instance);
         tests.AddInputHandler(new StardewAlchemy.Witchcraft.GrimoireInput());
@@ -115,6 +116,7 @@ internal static class PlayTests
     {
         var who = Game1.player;
         StoryService.Reset(who);
+        who.mailReceived.Add(Core.Story.HollowIds.FoundFur);
 
         t.Step("walk from the farm to the bus stop");
         Game1.warpFarmer("Farm", 78, 17, 1);
