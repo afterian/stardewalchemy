@@ -73,7 +73,7 @@ internal static class KeyframeShots
 
         var shots = plan.Where(k => k.Command >= 0).Select(k => new Shot { Plan = k }).ToList();
         int next = 0, seen = 0, armedAt = -1;
-        var playing = t.PlayEvent(t.Arg("answers") ?? scene.Answers).GetEnumerator();
+        var playing = t.PlayEvent(t.Arg("answers") ?? scene.Answers, timeoutTicks: StoryTestKit.TimeoutFor(scene)).GetEnumerator();
         while (true)
         {
             // Arm the next keyframe when its command is reached (also when the game passed it within one tick).
@@ -104,6 +104,7 @@ internal static class KeyframeShots
                 string name = $"k{shot.Plan.Order:00}-{Slug(shot.Plan.Name)}";
                 yield return t.Capture(name);
                 Describe(t, scene, shot, t.Captured(name), name);
+                WriteSheets(t, scene, shots); // after every picture, so a scene that stops halfway still has its sheet
                 next++;
                 armedAt = -1;
                 continue;
@@ -268,7 +269,27 @@ internal static class KeyframeShots
         }
         html.Append("</main></body></html>");
         File.WriteAllText(Path.Combine(folder, "keyframes.html"), html.ToString());
-        t.Log($"keyframe sheet: {Path.Combine(folder, "keyframes.html")}");
+        Keep(folder, scene, taken);
+    }
+
+    /// <summary>A copy that the next play-test run doesn't wipe: %LOCALAPPDATA%\StardewAlchemy\keyframes\&lt;scene&gt;\ (on
+    /// the PC that's where a reviewer reads them). Emptied when a new run of the scene takes its first picture.</summary>
+    private static void Keep(string folder, Cutscene scene, List<Shot> taken)
+    {
+        try
+        {
+            string keep = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StardewAlchemy", "keyframes", scene.Id);
+            if (taken.Count == 1 && Directory.Exists(keep))
+                Directory.Delete(keep, recursive: true);
+            Directory.CreateDirectory(keep);
+            foreach (string f in taken.Select(s => s.FullPath).Append(Path.Combine(folder, "keyframes.html")).Append(Path.Combine(folder, "review.md")).Append(Path.Combine(folder, "keyframes.json")))
+                if (File.Exists(f))
+                    File.Copy(f, Path.Combine(keep, Path.GetFileName(f)), overwrite: true);
+        }
+        catch (Exception)
+        {
+            // The run's own files are still there.
+        }
     }
 
     private static bool Hidden(Character c) => c is NPC npc && npc.IsInvisible;

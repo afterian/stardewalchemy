@@ -92,7 +92,8 @@ internal static class StoryTestKit
 
         if (!skip && (t.Arg("record") != null || t.Slow))
             yield return t.RecordEvent(scene.Id);
-        foreach (var s in t.PlayEvent(scene.Answers, skip))
+        // Skipping answers nothing, so no answers then (PlayEvent fails on unused ones).
+        foreach (var s in t.PlayEvent(skip ? "" : scene.Answers, skip, TimeoutFor(scene.EventId)))
             yield return s;
         yield return t.WaitUntil(() => !Game1.eventUp && !Game1.isWarping && Game1.player.CanMove, "you get control back", 600);
 
@@ -176,7 +177,7 @@ internal static class StoryTestKit
         Game1.currentLocation.startEvent(new Event(c.Build(Translate), null, c.EventId));
         int every = int.TryParse(t.Arg("every"), out int e) && e > 0 ? e : 6;
         yield return t.RecordEvent(c.Id, every);
-        foreach (var s in t.PlayEvent(t.Arg("answers") ?? c.Answers))
+        foreach (var s in t.PlayEvent(t.Arg("answers") ?? c.Answers, timeoutTicks: TimeoutFor(c)))
             yield return s;
     }
 
@@ -225,6 +226,22 @@ internal static class StoryTestKit
             monitor.Log("Couldn't write the cutscene lab files: " + e.Message, log ? LogLevel.Warn : LogLevel.Trace);
         }
     }
+
+    /// <summary>How long PlayEvent may take for a scene: three times its simulated length (recording and pictures slow
+    /// the game down) plus a minute, and never under Mod Master's default minute.</summary>
+    internal static int TimeoutFor(Cutscene c)
+    {
+        try
+        {
+            return Math.Max(3600, CutsceneSim.Run(c.Build(Translate), null, c.Answers, c.ExtraCommands).LengthTicks * 3 + 3600);
+        }
+        catch (Exception)
+        {
+            return 3600 * 3;
+        }
+    }
+
+    internal static int TimeoutFor(string eventId) => CutsceneCatalog.All.FirstOrDefault(c => c.EventId == eventId) is { } c ? TimeoutFor(c) : 3600 * 3;
 
     internal static string Translate(string key) => helper.Translation.Get(key).ToString();
 

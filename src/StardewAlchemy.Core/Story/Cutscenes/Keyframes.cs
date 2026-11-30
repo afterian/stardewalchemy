@@ -63,7 +63,7 @@ public static class Keyframes
     {
         ["bus-stop"] = new(new string[0], "The bus stop path from the farm, the shelter above it. The werewolf stand-in art.", new[]
         {
-            new Keyframe("arrive", "start", "The farmer at the farm entrance on the left; the werewolf hunched far right, gnawing.", new[] { "at farmer 11 23", "visible Werewolf" }, 300),
+            new Keyframe("arrive", "start", "The farmer at the farm entrance on the left; the werewolf hunched far right, gnawing.", new[] { "at farmer 11 23", "visible Werewolf" }),
             new Keyframe("farmer stops", "emote farmer 8", "The farmer has stopped mid-path with a ? over their head; the werewolf still hunched.", new[] { "at farmer 20 23", "at Werewolf 29 23" }, 300),
             new Keyframe("werewolf sees you", "emote Werewolf 16", "The werewolf startled, facing the farmer, ! over it.", new[] { "at Werewolf 29 23" }, 300),
             new Keyframe("werewolf runs", "move Werewolf", "The werewolf running right toward town, the farmer watching.", null, 500),
