@@ -23,7 +23,7 @@ internal static class KeyframeShots
     {
         public PlannedKeyframe Plan = null!;
         public bool Taken;
-        public string File = "", FullPath = "";
+        public string File = "", FullPath = "", WholeFile = "";
         public int Tick, Command = -1;
         public string CommandText = "", Line = "", Location = "";
         public int Time;
@@ -98,12 +98,13 @@ internal static class KeyframeShots
             }
 
             // Take it once the delay has passed and any line has typed out.
-            if (armedAt >= 0 && Game1.ticks - armedAt >= Ms(shots[next].Plan.DelayMs) && LineReady())
+            if (armedAt >= 0 && Game1.ticks - armedAt >= Ms(shots[next].Plan.DelayMs) && Ready(shots[next], Game1.ticks - armedAt))
             {
                 var shot = shots[next];
                 string name = $"k{shot.Plan.Order:00}-{Slug(shot.Plan.Name)}";
+                var closeUp = CloseUpArea(t);
                 yield return t.Capture(name);
-                Describe(t, scene, shot, t.Captured(name), name);
+                Describe(t, scene, shot, t.Captured(name), name, closeUp);
                 WriteSheets(t, scene, shots); // after every picture, so a scene that stops halfway still has its sheet
                 next++;
                 armedAt = -1;
@@ -120,6 +121,35 @@ internal static class KeyframeShots
         WriteSheets(t, scene, shots);
     }
 
+    /// <summary>Most a keyframe waits for its line to show or a fade to clear (3 s), so a scene never stalls on it.</summary>
+    private const int MaxWaitTicks = 180;
+
+    /// <summary>Ready to photograph: a line's box is up and typed out, and the screen isn't fading (unless the moment is
+    /// the fade itself), or it has waited long enough.</summary>
+    private static bool Ready(Shot shot, int waited)
+    {
+        if (waited >= MaxWaitTicks)
+            return true;
+        string name = EventScript.Split(shot.CommandText).FirstOrDefault()?.ToLowerInvariant() ?? "";
+        bool fadeMoment = name is "fade" or "globalfade" or "globalfadetoclear" || shot.Plan.Name.StartsWith("fade");
+        if (!fadeMoment && (Game1.globalFade || Game1.fadeToBlackAlpha > 0.05f))
+            return false;
+        if (name is "speak" or "message" or "question" or "quickquestion" or "splitspeak" && Game1.activeClickableMenu is not DialogueBox)
+            return false;
+        return LineReady();
+    }
+
+    /// <summary>The window area a 1280x720 screen would show around the actors (20 x 12 tiles), for the close-up picture:
+    /// on a big monitor the game shows the whole map, so the full picture alone makes everyone tiny.</summary>
+    private static Rectangle CloseUpArea(IPlayTest t)
+    {
+        var points = new List<Vector2> { Game1.player.Tile };
+        if (Game1.CurrentEvent != null)
+            points.AddRange(Game1.CurrentEvent.actors.Where(a => !a.IsInvisible).Select(a => a.Tile));
+        var mid = new Vector2(points.Average(p => p.X), points.Average(p => p.Y));
+        return t.ScreenArea(new Vector2(MathF.Round(mid.X - 10), MathF.Round(mid.Y - 6)), 20, 12);
+    }
+
     private static bool LineReady()
     {
         if (Game1.activeClickableMenu is not DialogueBox box)
@@ -128,7 +158,7 @@ internal static class KeyframeShots
         return !box.transitioning && box.characterIndexInDialogue >= text.Length;
     }
 
-    private static void Describe(IPlayTest t, Cutscene scene, Shot shot, IRenderImage? frame, string name)
+    private static void Describe(IPlayTest t, Cutscene scene, Shot shot, IRenderImage? frame, string name, Rectangle closeUp)
     {
         shot.Taken = true;
         shot.Tick = Game1.ticks;
@@ -138,11 +168,15 @@ internal static class KeyframeShots
         shot.Line = Game1.activeClickableMenu is DialogueBox box ? box.getCurrentString() ?? "" : "";
         if (frame != null)
         {
-            var avg = frame.Average();
+            // The close-up (what a 1280x720 screen shows around the actors) is the review picture and its brightness
+            // is the light check; the whole window (with the dialogue box) is kept beside it.
+            var area = Rectangle.Intersect(closeUp, new Rectangle(0, 0, frame.Width, frame.Height));
+            var close = area.Width >= 64 && area.Height >= 64 && (area.Width < frame.Width || area.Height < frame.Height) ? frame.Crop(area) : frame;
+            var avg = close.Average();
             shot.Brightness = (0.299 * avg.R + 0.587 * avg.G + 0.114 * avg.B) / 255.0;
-            int h = Math.Max(1, frame.Height * PictureWidth / Math.Max(1, frame.Width));
-            shot.FullPath = frame.Width > PictureWidth ? frame.Resize(PictureWidth, h).Save(name) : frame.Save(name);
+            shot.FullPath = Scaled(close).Save(name);
             shot.File = Path.GetFileName(shot.FullPath);
+            shot.WholeFile = close == frame ? "" : Path.GetFileName(Scaled(frame).Save(name + "-whole"));
         }
         var ev = Game1.CurrentEvent;
         if (ev != null)
@@ -168,7 +202,7 @@ internal static class KeyframeShots
         switch (p[0])
         {
             case "night":
-                return (shot.DarkOut && shot.Brightness < 0.45, $"dark out {shot.DarkOut} at {shot.Time}, picture brightness {shot.Brightness:0.00} (night is under 0.45)");
+                return (shot.DarkOut && shot.Brightness < 0.22, $"dark out {shot.DarkOut} at {shot.Time}, picture brightness {shot.Brightness:0.00} (night is under 0.22)");
             case "day":
                 return (!shot.DarkOut && shot.Brightness > 0.3, $"dark out {shot.DarkOut} at {shot.Time}, picture brightness {shot.Brightness:0.00} (day is over 0.30)");
             case "place":
@@ -218,7 +252,7 @@ internal static class KeyframeShots
             look = look.Look,
             keyframes = shots.Select(s => new
             {
-                order = s.Plan.Order, name = s.Plan.Name, taken = s.Taken, file = s.File, look = s.Plan.Look, command = s.Command, commandText = s.CommandText,
+                order = s.Plan.Order, name = s.Plan.Name, taken = s.Taken, file = s.File, whole = s.WholeFile, look = s.Plan.Look, command = s.Command, commandText = s.CommandText,
                 plannedLine = s.Plan.Line, line = s.Line, time = s.Time, location = s.Location, darkOut = s.DarkOut, brightness = Math.Round(s.Brightness, 3),
                 actors = s.Actors, checks = s.Checks.Select(c => new { check = c.Check, passed = c.Passed, detail = c.Detail }),
             }),
@@ -232,7 +266,7 @@ internal static class KeyframeShots
         foreach (var s in shots)
         {
             md.AppendLine($"## {s.Plan.Order}. {s.Plan.Name}").AppendLine();
-            md.AppendLine(s.Taken ? $"- Picture: `{s.File}`" : "- Picture: **not taken** (the scene ended first)");
+            md.AppendLine(s.Taken ? $"- Picture: `{s.File}`{(s.WholeFile.Length > 0 ? $" (whole window with the dialogue box: `{s.WholeFile}`)" : "")}" : "- Picture: **not taken** (the scene ended first)");
             md.AppendLine($"- Beat: command {s.Command} `{s.CommandText.Replace("`", "'")}`");
             if (s.Line.Length > 0)
                 md.AppendLine($"- On screen: \"{s.Line}\"");
@@ -257,7 +291,7 @@ internal static class KeyframeShots
         {
             html.Append("<figure>");
             if (s.Taken && s.File.Length > 0)
-                html.Append($"<img src=\"{Esc(s.File)}\" alt=\"{Esc(s.Plan.Name)}\">");
+                html.Append($"<img src=\"{Esc(s.File)}\" alt=\"{Esc(s.Plan.Name)}\">{(s.WholeFile.Length > 0 ? $"<img src=\"{Esc(s.WholeFile)}\" alt=\"whole window\">" : "")}");
             html.Append($"<figcaption><b>{s.Plan.Order}. {Esc(s.Plan.Name)}</b> <span class=m>command {s.Command} at {s.Time}, {(s.DarkOut ? "dark out" : "daylight")}, brightness {s.Brightness:0.00}</span><br><code>{Esc(s.CommandText)}</code>");
             if (s.Line.Length > 0)
                 html.Append($"<br>&ldquo;{Esc(s.Line)}&rdquo;");
@@ -282,7 +316,7 @@ internal static class KeyframeShots
             if (taken.Count == 1 && Directory.Exists(keep))
                 Directory.Delete(keep, recursive: true);
             Directory.CreateDirectory(keep);
-            foreach (string f in taken.Select(s => s.FullPath).Append(Path.Combine(folder, "keyframes.html")).Append(Path.Combine(folder, "review.md")).Append(Path.Combine(folder, "keyframes.json")))
+            foreach (string f in taken.SelectMany(s => new[] { s.FullPath, s.WholeFile.Length > 0 ? Path.Combine(folder, s.WholeFile) : "" }).Where(f => f.Length > 0).Append(Path.Combine(folder, "keyframes.html")).Append(Path.Combine(folder, "review.md")).Append(Path.Combine(folder, "keyframes.json")))
                 if (File.Exists(f))
                     File.Copy(f, Path.Combine(keep, Path.GetFileName(f)), overwrite: true);
         }
@@ -291,6 +325,9 @@ internal static class KeyframeShots
             // The run's own files are still there.
         }
     }
+
+    private static IRenderImage Scaled(IRenderImage img) =>
+        img.Width > PictureWidth ? img.Resize(PictureWidth, Math.Max(1, img.Height * PictureWidth / img.Width)) : img;
 
     private static bool Hidden(Character c) => c is NPC npc && npc.IsInvisible;
 
