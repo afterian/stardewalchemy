@@ -399,8 +399,10 @@ internal static class StoryPlayTests
             yield return t.Screenshot("the Hollow Wolf fight begins");
             // A shorter fight for the test: start in act 2 (the bot still meets acts 2 and 3 and the Last Leap).
             HollowWolfFight.Health = (int)(HollowWolfFight.MaxHealth * 0.55f);
+            t.Step($"before the bot: form '{StardewAlchemy.Forms.Werewolf.FormOf(Who)}', holding {Who.CurrentItem?.QualifiedItemId}, canMove {Who.CanMove}, tile {Who.TilePoint}, boss tile {HollowWolfFight.BossTile}, boss box {HollowWolfFight.Boss!.GetBoundingBox()}");
             var bot = t.Bot(HollowWolfFight.Boss!, "Dodger", () => HollowWolfFight.DangerTiles());
-            int ticks = 0, shots = 0, hitsSeen = 0;
+            int ticks = 0, shots = 0, hitsSeen = 0, swings = 0, swingWait = 0;
+            var doing = new Dictionary<string, int>();
             for (; ticks < 60 * 60 * 5 && !won && HollowWolfFight.Active; ticks++)
             {
                 if (Game1.activeClickableMenu is StardewValley.Menus.DialogueBox box)
@@ -421,11 +423,26 @@ internal static class StoryPlayTests
                         t.Step($"hit by {HollowWolfFight.Hits[^1].Attack} while the bot was {bot.Doing}");
                 }
                 bot.Tick();
+                // Mod Master's bot swings through Game1.pressUseToolButton, which only swings a melee weapon on a real
+                // click (didPlayerJustLeftClick), so in a launched run its sword never moved. Swing the way a click does.
+                swingWait = Math.Max(0, swingWait - 16);
+                if (bot.Doing == "swinging" && swingWait == 0 && !Who.UsingTool && Who.CanMove)
+                {
+                    Who.BeginUsingTool();
+                    if (Who.UsingTool)
+                        swings++;
+                    swingWait = 350;
+                }
+                string what = bot.Doing.Split(' ')[0];
+                doing[what] = doing.TryGetValue(what, out int n) ? n + 1 : 1;
                 yield return t.WaitTicks(1);
                 if (ticks % 600 == 300 && shots++ < 6)
                     yield return t.Screenshot($"fight: act {HollowWolfFight.Act}, {HollowWolfFight.Health} health, {HollowWolfFight.Now}");
             }
             t.Metric("fight seconds", ticks / 60.0, "s");
+            t.Metric("sword swings", swings);
+            foreach (var d in doing.OrderByDescending(d => d.Value))
+                t.Metric("bot ticks " + d.Key, d.Value);
             t.Metric("telegraphed hits taken", HollowWolfFight.Hits.Count);
             t.Check("the Dodger bot wins", won, $"act {HollowWolfFight.Act}, health {HollowWolfFight.Health}/{HollowWolfFight.MaxHealth}, {bot.Doing}");
             t.Check("without a telegraphed hit", HollowWolfFight.Hits.Count == 0, string.Join(", ", HollowWolfFight.Hits.Select(h => $"{h.Attack} {h.Damage}")));

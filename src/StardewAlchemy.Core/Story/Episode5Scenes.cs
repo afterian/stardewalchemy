@@ -85,7 +85,7 @@ public static class Episode5Scenes
             $"{f.X} {f.Y - 3}",
             $"farmer {f.X} {f.Y} 0 Abigail {a.X} {a.Y + 1} 2",
             "skippable",
-            "ambientLight 230 230 180",
+            "ambientLight 185 180 115",
             "move farmer 0 -2 0",
             Ev.PoseAs("Abigail", "abigail-slingshot", 0, 0),
             "viewport move 0 -1 3000",

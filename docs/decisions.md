@@ -50,3 +50,15 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
 - **Boss fight:** the clock stops in the den, and the boss publishes its state in the shared boss-fight keys so fight
   bots can read it. The Dodger bot no longer takes telegraphed hits but deals too little damage to win in 5 minutes.
   That's to tune before Episode 5 opens.
+
+## 2026-12-01: the den fight, fixed and readable
+
+- **Boss could only be hit once:** the den skips the game's own monster update (our controller moves the boss), and
+  that update is what counts down the short invincibility after a hit. The boss and the shadow wolves now count it
+  down themselves. Mod Master's fight bot also never swung a sword: `Game1.pressUseToolButton` only swings a melee
+  weapon on a real click, so the den test swings the way a click does. The Dodger bot now wins act 2 to the end in
+  about 25 s with the Galaxy Sword, with no telegraphed hits (the bot fix belongs in Mod Master's `FightBot`).
+- **Light (user, 2026-12-01: "extremely dark, you can't see anything"):** moody but readable. The den's darkness is
+  `150 145 85` (was `230 230 180`, near black), with a soft glow on the farmer, the wolf and each marked zone while it
+  holds. Outside the moonlight the wolf is a dark blue shape with glowing eyes, not only eyes; in the moonlight it is
+  fully lit and takes full damage. Before and after: `artwork/review/den-fight-light-before-after.png`.

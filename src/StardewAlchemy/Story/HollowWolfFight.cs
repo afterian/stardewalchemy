@@ -190,7 +190,9 @@ internal static class HollowWolfFight
             phaseStart += Game1.currentGameTime.ElapsedGameTime.TotalMilliseconds; // the fight waits for menus and scenes
             return;
         }
-        Game1.ambientLight = new Color(230, 230, 180);
+        // Moody but readable (the user, 2026-12-01): a deep blue night where the farmer, the zones and the wolf's shape
+        // always show; the moonlight still reads as clearly brighter. 230 230 180 was near black.
+        Game1.ambientLight = DenAmbient;
         // The clock stands still in the den, so a long fight never ends in passing out at 2 AM.
         if (Context.IsMainPlayer)
             Game1.gameTimeInterval = 0;
@@ -400,6 +402,7 @@ internal static class HollowWolfFight
         else if (Now == Phase.Recover && (Attack == W.Lunge || Attack == W.Swipe) && !ClawsBroken)
             ClawHealth -= dealt;
         Health -= dealt;
+        monitor.Log($"Hollow Wolf: took {dealt} (raw {raw}, {(BossInLight ? "in the moonlight" : "in the dark")}, {Now}); {Health}/{MaxHealth} left.", LogLevel.Trace);
         if (BossInLight)
             flashUntil = Ms + 120;
         else
@@ -580,10 +583,26 @@ internal static class HollowWolfFight
 
     // ---- Drawing ----
 
+    /// <summary>The den's darkness during the fight (subtracted from white: this leaves a dim moonlit blue).</summary>
+    public static readonly Color DenAmbient = new(150, 145, 85);
+
     private static void KeepLights(GameLocation den)
     {
         if (Game1.currentLightSources == null)
             return;
+        // A soft glow on the farmer and on the wolf, so neither is ever lost in the dark.
+        Glow(Core.BuildInfo.UniqueId + "_FarmerGlow", Game1.player.getStandingPosition(), 2.2f);
+        if (Boss != null)
+            Glow(Core.BuildInfo.UniqueId + "_WolfGlow", Boss.getStandingPosition() + new Vector2(0, -48), 2.6f);
+        // The marked zone glows while it holds, so a telegraph never hides in the dark.
+        if (zone.Count > 0 && Now is Phase.Hold or Phase.Strike)
+        {
+            var mid = new Vector2((float)zone.Average(t => t.X) * 64 + 32, (float)zone.Average(t => t.Y) * 64 + 32);
+            float r = Math.Max(1.5f, (float)Math.Sqrt(zone.Count) * 0.9f);
+            Glow(Core.BuildInfo.UniqueId + "_ZoneGlow", mid, r);
+        }
+        else
+            Game1.currentLightSources.Remove(Core.BuildInfo.UniqueId + "_ZoneGlow");
         var centers = Act >= 3 ? new[] { W.PoolCenter } : Act == 1 ? W.Act1Shafts : W.Act2Shafts;
         for (int i = 0; i < 5; i++)
         {
@@ -603,6 +622,17 @@ internal static class HollowWolfFight
             else
                 Game1.currentLightSources.Add(id, new LightSource(id, LightSource.lantern, at, radius, new Color(40, 20, 0), LightSource.LightContext.None));
         }
+    }
+
+    private static void Glow(string id, Vector2 at, float radius)
+    {
+        if (Game1.currentLightSources.TryGetValue(id, out var l))
+        {
+            l.position.Value = at;
+            l.radius.Value = radius;
+        }
+        else
+            Game1.currentLightSources.Add(id, new LightSource(id, LightSource.lantern, at, radius, new Color(90, 70, 20), LightSource.LightContext.None));
     }
 
     private static void OnRenderedStep(object? sender, RenderedStepEventArgs e)
@@ -642,7 +672,18 @@ internal static class HollowWolfFight
         }
     }
 
-    private static bool Before_MonsterUpdate(Monster __instance) => !(IsBoss(__instance) || IsAdd(__instance));
+    /// <summary>
+    /// Our controller moves the boss and its adds, so the game's own update is skipped; but the hit timer it runs still has
+    /// to count down, or the first blow leaves the boss invincible for the rest of the fight.
+    /// </summary>
+    private static bool Before_MonsterUpdate(Monster __instance, GameTime time)
+    {
+        if (!(IsBoss(__instance) || IsAdd(__instance)))
+            return true;
+        if (__instance.invincibleCountdown > 0)
+            __instance.invincibleCountdown = Math.Max(0, __instance.invincibleCountdown - time.ElapsedGameTime.Milliseconds);
+        return false;
+    }
 
     private static bool Before_MonsterDraw(Monster __instance, SpriteBatch b)
     {
@@ -675,14 +716,7 @@ internal static class HollowWolfFight
     {
         var feet = Game1.GlobalToLocal(Game1.viewport, boss.Position + new Vector2(32, 64));
         float layer = boss.StandingPixel.Y / 10000f;
-        if (!BossInLight && Now != Phase.Defeated)
-        {
-            // Outside the moonlight it's only eyes in the dark (row 89).
-            var eyes = Game1.content.Load<Texture2D>(Core.Witchcraft.Ids.Texture("hollow-wolf-eyes"));
-            int f = Now is Phase.Windup or Phase.Hold ? 3 : (int)(Ms / 900 % 3);
-            b.Draw(eyes, feet + new Vector2(0, -180), new Rectangle(f * 32, 0, 32, 16), Color.White, 0f, new Vector2(16, 8), 4f, SpriteEffects.None, layer);
-            return;
-        }
+        bool dark = !BossInLight && Now != Phase.Defeated;
         int row = Core.Forms.WerewolfSheet.RowFor(facing);
         Texture2D sheet;
         int col;
@@ -715,6 +749,16 @@ internal static class HollowWolfFight
         {
             sheet = Game1.content.Load<Texture2D>(Core.Witchcraft.Ids.Texture("hollow-wolf"));
             col = 0;
+        }
+        if (dark)
+        {
+            // Outside the moonlight: a dark shape with glowing eyes (row 89), so you can always see where it is and what
+            // it's doing, but only the moonlight shows it properly.
+            b.Draw(sheet, feet, new Rectangle(col * 64, row * 64, 64, 64), new Color(80, 88, 130), 0f, new Vector2(32, 63), 4f, SpriteEffects.None, layer);
+            var eyes = Game1.content.Load<Texture2D>(Core.Witchcraft.Ids.Texture("hollow-wolf-eyes"));
+            int f = Now is Phase.Windup or Phase.Hold ? 3 : (int)(Ms / 900 % 3);
+            b.Draw(eyes, feet + new Vector2(0, -180), new Rectangle(f * 32, 0, 32, 16), Color.White, 0f, new Vector2(16, 8), 4f, SpriteEffects.None, layer + 0.0001f);
+            return;
         }
         var tint = Ms < flashUntil ? Color.White * 2f : Color.White;
         b.Draw(sheet, feet, new Rectangle(col * 64, row * 64, 64, 64), tint, 0f, new Vector2(32, 63), 4f, SpriteEffects.None, layer);
