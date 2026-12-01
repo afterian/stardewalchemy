@@ -194,7 +194,7 @@ public static class Episode6Scenes
             $"farmer 7 13 0",
             "skippable",
             $"addTemporaryActor {WitchSprite} 16 32 7 7 0 false Character {WitchActor}",
-            "move farmer 0 -4 0",
+            "move farmer 0 -3 0", // a tile of room between the farmer and the Witch
             "faceDirection Witch 2",
             "move Witch 0 1 2",
             Ev.PoseAs(WitchActor, "witch-poses", 0),

@@ -73,3 +73,24 @@ as her outfit (e40d852).
 | 3.x Linus returns | Linus, Abigail and the farmer on the path by the tent; the lines and the question are right. | Linus's bitten arm doesn't show (art?). Raining (the save's weather) again. |
 
 Retake after the tent staging: `alchemy:keyframes-empty-tent,alchemy:keyframes-lake,alchemy:keyframes-stakeout`.
+
+# Episodes 2-6 and the Witch, 2026-12-01
+
+24 scenes photographed (`%LOCALAPPDATA%\StardewAlchemy\keyframes\<scene>\`). All checks pass after the kit fixes below.
+
+| Scene | Looks right | Fixed | Still open |
+| --- | --- | --- | --- |
+| 2.6 Empty tent | Torn tent, cold fire, Abigail at the camp. | The cold fire, claw marks and blanket sorted behind the map's own fire and tree, so the fire still burned. | The tear is small in the close-up. |
+| 3.4 Linus returns | Linus in his changing pose, the lines and the question. | Abigail stepped onto the farmer's tile; the farmer now stops a tile short. | Linus's bitten arm (art). |
+| 4.3 Wizard brews / draught | Purple tower, green cauldron smoke, lines. | | |
+| 4.4 Linus finds the den | Linus by his fire, lines. | Photographed in the save's rain; the kit now sets clear weather. | |
+| 4.5 Promise | Graveyard at dusk, the pinky-swear lines and both questions. | | |
+| 5.1 Abigail is gone | Pierre's shop, Caroline and Pierre, the question. | | |
+| 5.3 Den entrance | The falls, the wolf stone, the crack opening. | Daylight in the pictures; the kit now photographs it at night, as the story plays it. | |
+| 5.4 Confrontation / 5.6 Victory | Abigail, the wolf, the lines. | Near black (230 230 180 and 180 180 120); now 150 145 85, like the fight. The kit no longer restarts the confrontation for the victory, and the victory's "end newDay" no longer saves mid-run. | |
+| 6.2 Linus is himself | Linus back to normal by his fire. | It used to fail: the confrontation's fight was left running in the den. | |
+| 6.3 Wizard's lesson | The lesson and the cellar cauldron. | | |
+| 6.4 Saloon | The whole town, every line. | | |
+| 6.5 Notebook | Abigail's room, both questions. | | |
+| 6.6 Epilogue | Night at the farmhouse. | Daylight before (kit). | |
+| Witch (a, b) | The hut, the Witch's lines. | The farmer walked into the Witch; now stops a tile short. | |

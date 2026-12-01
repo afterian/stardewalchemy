@@ -41,7 +41,8 @@ internal static class KeyframeShots
             yield break;
         }
         t.KeepProgress();
-        string script = scene.Build(StoryTestKit.Translate);
+        // A scene that ends the day (the victory) would save the game, which closes a play-test run: end it plainly.
+        string script = scene.Build(StoryTestKit.Translate).Replace("/end newDay", "/end");
         var plan = Keyframes.Plan(scene, CutsceneSim.Run(script, null, scene.Answers, scene.ExtraCommands));
         foreach (var k in plan.Where(k => k.Command < 0))
             t.Check($"keyframe {k.Order} {k.Name}: its command is in the script", false, "nothing in the script matches it; fix Keyframes.cs");
@@ -63,6 +64,18 @@ internal static class KeyframeShots
         }
         else
         {
+            // Scenes the story plays on a full night (the den, the falls, the epilogue): at night, in clear weather.
+            // No scene sets weather of its own, so photograph in clear weather rather than the save's.
+            t.SetWeather("Sun");
+            if (NightScenes.Contains(scene.Id) && t.Launched)
+            {
+                foreach (var s in t.SetClock(2200))
+                    yield return s;
+            }
+            // Entering the den starts the confrontation (and the fight) until the wolf is beaten; for the later den
+            // scenes, step in as if it already was (KeepProgress puts the flag back).
+            if (scene.Location == Core.Story.HollowWolf.DenLocation && scene.Id != "confront" && !Game1.player.mailReceived.Contains(Core.Story.HollowIds.Victory))
+                Game1.player.mailReceived.Add(Core.Story.HollowIds.Victory);
             var start = EventScript.Parse(script).Actors.FirstOrDefault(a => a.Name == "farmer");
             Game1.warpFarmer(scene.Location, start?.X ?? 0, start?.Y ?? 0, start?.Facing ?? 2);
             yield return t.WaitUntil(() => Game1.currentLocation?.Name == scene.Location && !Game1.isWarping && Game1.fadeToBlackAlpha <= 0, "arrive at " + scene.Location, 600);
@@ -119,7 +132,12 @@ internal static class KeyframeShots
         foreach (var missed in shots.Where(s => !s.Taken))
             t.Check($"keyframe {missed.Plan.Order} {missed.Plan.Name}: photographed", false, $"the scene ended before \"{missed.Plan.CommandText}\" was reached");
         WriteSheets(t, scene, shots);
+        // The confrontation starts the real fight when it ends; leave the den quiet for the next scene.
+        if (Story.HollowWolfFight.Active)
+            Story.HollowWolfFight.Stop(Game1.getLocationFromName(Core.Story.HollowWolf.DenLocation));
     }
+
+    private static readonly HashSet<string> NightScenes = new() { "den-entrance", "confront", "victory", "epilogue" };
 
     /// <summary>Most a keyframe waits for its line to show or a fade to clear (6 s), so a scene never stalls on it.</summary>
     private const int MaxWaitTicks = 360;

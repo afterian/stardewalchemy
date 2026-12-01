@@ -85,7 +85,7 @@ public static class Episode5Scenes
             $"{f.X} {f.Y - 3}",
             $"farmer {f.X} {f.Y} 0 Abigail {a.X} {a.Y + 1} 2",
             "skippable",
-            "ambientLight 185 180 115",
+            "ambientLight 150 145 85", // as the fight: moody but readable
             "move farmer 0 -2 0",
             Ev.PoseAs("Abigail", "abigail-slingshot", 0, 0),
             "viewport move 0 -1 3000",
@@ -118,7 +118,7 @@ public static class Episode5Scenes
             $"{p.X} {p.Y}",
             $"farmer {p.X} {p.Y + 4} 0 Abigail {p.X + 2} {p.Y + 4} 0",
             "skippable",
-            "ambientLight 180 180 120",
+            "ambientLight 150 145 85", // readable, as the fight
             Ev.Sprite("hollow-wolf-states", 384, 0, 64, 64, 400, 3, 0, p.X - 1.5f, p.Y - 3, extra: new[] { "hold_last_frame" }),
             "pause 1500",
             Ev.Sprite("hollow-wolf-spirit", 0, 0, 64, 64, 350, 8, 0, p.X - 1.5f, p.Y - 3, extra: new[] { "hold_last_frame" }),

@@ -143,11 +143,12 @@ public static class Episode2Scenes
             $"farmer {CampfireX - 4} {CampfireY + 2} 1 Abigail {CampfireX + 1} {CampfireY + 1} 3",
             "skippable",
             "ambientLight 60 40 10",
-            // The camp as the creature left it (rows 129-131, 97), over the map's tent and fire.
-            Ev.Sprite("linus-tent-torn", 0, 0, 48, 96, 90000, 1, 0, TornTentX, TornTentY, sortTileY: TornTentY + 5.9f),
-            Ev.Sprite("campfire-cold", 0, 0, 16, 16, 90000, 1, 0, CampfireX, CampfireY, sortTileY: CampfireY + 0.6f),
-            Ev.Sprite("claw-marks", 0, 0, 16, 32, 90000, 1, 0, ClawTreeX, ClawTreeY, sortTileY: ClawTreeY + 1.9f),
-            Ev.Sprite("snagged-blanket", 0, 0, 16, 16, 90000, 1, 0, BlanketX, BlanketY, sortTileY: BlanketY + 0.9f),
+            // The camp as the creature left it (rows 129-131, 97). Each sorts in front of the map's own tent, fire and tree
+            // (sorting at their own row put them behind, so the fire still burned in the pictures).
+            Ev.Sprite("linus-tent-torn", 0, 0, 48, 96, 90000, 1, 0, TornTentX, TornTentY, sortTileY: TornTentY + 7f),
+            Ev.Sprite("campfire-cold", 0, 0, 16, 16, 90000, 1, 0, CampfireX, CampfireY, sortTileY: CampfireY + 1.5f),
+            Ev.Sprite("claw-marks", 0, 0, 16, 32, 90000, 1, 0, ClawTreeX, ClawTreeY, sortTileY: ClawTreeY + 3f),
+            Ev.Sprite("snagged-blanket", 0, 0, 16, 16, 90000, 1, 0, BlanketX, BlanketY, sortTileY: BlanketY + 1.5f),
             Ev.PoseAs("Abigail", "abigail-story-poses", 2, 1),
             "move farmer 3 0 1",
             Say("Abigail", k(1)),

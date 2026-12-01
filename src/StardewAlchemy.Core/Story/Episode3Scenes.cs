@@ -72,7 +72,7 @@ public static class Episode3Scenes
             Ev.PoseAs("Linus", "linus-changing", 0),
             Say("Abigail", k(1)),
             "speed farmer 5",
-            "move farmer -4 0 3",
+            "move farmer -3 0 3", // a tile short, so Abigail can step in beside the farmer later
             Say("Linus", k(2)),
             Say("Linus", k(3)),
             HollowCinematics.Command("vision-carried"),
