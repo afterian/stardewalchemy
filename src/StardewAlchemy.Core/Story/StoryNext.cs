@@ -54,6 +54,15 @@ public static class StoryNext
     /// </summary>
     public static IReadOnlyList<string> For(Func<string, bool> has, int lastEpisode = 6)
     {
+        var keys = Story(has, lastEpisode).ToList();
+        // The player's own secret, under the story: the bite, and whether they know how to cure it yet.
+        if (has(HollowIds.Bitten) && !has(HollowIds.BiteCured))
+            keys.Add(has(Witchcraft.Brewing.WolfsbaneDraught.LearnFlag) ? "bite.brew" : "bite");
+        return keys;
+    }
+
+    private static IReadOnlyList<string> Story(Func<string, bool> has, int lastEpisode)
+    {
         foreach (var step in Steps)
         {
             if (has(step.Done))

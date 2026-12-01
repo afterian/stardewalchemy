@@ -75,3 +75,17 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
   pages still to do, through all six episodes, and "coming in a later update" at the release gate (`Core/Story/StoryNext.cs`).
 - **The fence clue:** back to Abigail with the three witnesses but no fur tuft, she says to look along the fence by
   Marnie's coop, and the quest's objective says the same. The 6.5 notebook scene no longer waits for Abigail to be home.
+
+## 2026-12-01: the early draught and the secret bite (user)
+
+- **The cauldron comes the morning after the stakeout** (end of Episode 1), with the Grimoire and a few witch seeds,
+  for every player, not only at the release gate. The Wizard's note hints: water and a little fur make a strong brew.
+- **The Werewolf Draught is the first brew:** water plus any fur (the strange grey fur, the tuft from Marnie's fence,
+  wolf fur or the Hollow Wolf's fur), no cauldron power, 2 hours.
+- **The secret bite:** drinking it before the story ends bites the farmer (flag `Bitten`, never held by the gate).
+  Abigail is never told and never finds out. A bitten farmer now and then stares at the moon (night) or sniffs the
+  ground (day), at most once a day, and eight scenes end with a private thought (the stakeout, the Wizard's lore, the
+  lake, Linus's return, the Wizard brewing, the promise, the victory, the notebook). The notebook keeps a secret line
+  under "What to do next".
+- **The cure is the Wolfsbane Draught,** learned by watching the Wizard brew it in Episode 4 (no longer handed out
+  with the early cauldron). Drinking one cures the bite. New art rows 175-178 (stand-ins until then).

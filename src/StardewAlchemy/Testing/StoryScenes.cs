@@ -147,9 +147,11 @@ internal static class StoryScenes
                 Game1.player.eventsSeen.Add(HollowIds.LinusReturns);
                 StardewAlchemy.Story.HollowStory.AddQuest(Game1.player, HollowIds.QuestCountdown);
                 Game1.player.addItemToInventory(ItemRegistry.Create(StardewAlchemy.Core.Witchcraft.WitchItems.Wolfsbane.QualifiedId, 3));
+                Game1.player.mailReceived.Remove(StardewAlchemy.Core.Witchcraft.Brewing.WolfsbaneDraught.LearnFlag);
             },
             Trigger: t => Tower(t),
-            Expect: "+event {mod}_E4_WizardBrews, +mail {mod}_E4_WizardBrews_Done, +modData {mod}/BrewDay, -item (O){mod}_Wolfsbane",
+            // Watching him brew it teaches the Wolfsbane Draught (the cure for the secret bite).
+            Expect: "+event {mod}_E4_WizardBrews, +mail {mod}_E4_WizardBrews_Done, +modData {mod}/BrewDay, -item (O){mod}_Wolfsbane, +mail {mod}_F_Recipe_WolfsbaneDraught",
             Answers: "", LaunchedOnly: true),
         new SceneTest("promise", "4.5 Abigail's promise", HollowIds.Promise,
             Prepare: t =>
@@ -248,9 +250,12 @@ internal static class StoryScenes
                 Game1.player.eventsSeen.Add(HollowIds.LinusFree);
                 Game1.player.addItemToInventory(ItemRegistry.Create("(O)" + HollowIds.HollowWolfFur));
                 Game1.player.mailReceived.Remove(StardewAlchemy.Core.Witchcraft.Grimoire.CauldronFlag);
+                // A player who never had the early cauldron (or a test save): the lesson teaches both draughts.
+                foreach (string f in new[] { StardewAlchemy.Core.Witchcraft.Brewing.WerewolfDraught.LearnFlag, StardewAlchemy.Core.Witchcraft.Brewing.WolfsbaneDraught.LearnFlag, StardewAlchemy.Core.Witchcraft.Grimoire.TierFlag(1) })
+                    Game1.player.mailReceived.Remove(f);
             },
             Trigger: t => Tower(t),
-            Expect: "+event {mod}_E6_WizardLesson, +mail {mod}_E6_WizardLesson_Done, +mail {mod}_F_Cauldron, -quest {mod}_Q6_Fur, +item (F){mod}_WitchsCauldron",
+            Expect: "+event {mod}_E6_WizardLesson, +mail {mod}_E6_WizardLesson_Done, +mail {mod}_F_Cauldron, -quest {mod}_Q6_Fur, +item (F){mod}_WitchsCauldron, +mail {mod}_F_Recipe_WerewolfDraught, +mail {mod}_F_Recipe_WolfsbaneDraught, +mail {mod}_F_RoomTier1",
             Answers: "2", LaunchedOnly: true),
         new SceneTest("saloon", "6.4 The town talks", HollowIds.SaloonParty,
             Prepare: t =>

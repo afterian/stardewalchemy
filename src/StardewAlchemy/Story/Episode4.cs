@@ -83,6 +83,8 @@ internal static class Episode4
             {
                 who.Items.ReduceId(WitchItems.Wolfsbane.QualifiedId, 3);
                 who.modData[BrewDayKey] = S.Today.ToString();
+                // Watching him brew it teaches the Wolfsbane Draught (the cure for the secret bite).
+                who.mailReceived.Add(Brewing.WolfsbaneDraught.LearnFlag);
             }));
         S.Scenes.Add(new S.Scene(Ids.DraughtScene, Episode2Scenes.TowerLocation,
             who => S.Has(who, Ids.WizardBrews) && S.Today > BrewDay(who) && Game1.timeOfDay is >= 600 and < 2300,

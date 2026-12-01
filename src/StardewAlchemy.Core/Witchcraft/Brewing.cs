@@ -33,8 +33,12 @@ public static class Brewing
     public const string Milk = "(O)184", LargeMilk = "(O)186", GoatMilk = "(O)436", LargeGoatMilk = "(O)438";
     public static readonly string[] MilkIds = { Milk, LargeMilk, GoatMilk, LargeGoatMilk };
 
+    /// <summary>
+    /// The first brew (user, 2026-12-01: "really early, like water plus one of the fur pieces"): water and any fur, from
+    /// the story's first strange fur and the tuft by Marnie's coop to wolf fur, with no cauldron power needed.
+    /// </summary>
     public static readonly BrewRecipe WerewolfDraught = new("WerewolfDraught", WitchItems.WerewolfDraught, BrewBase.Water,
-        new[] { WitchItems.WolfFur.QualifiedId, Ids.Object("HollowWolfFur") }, 6, 240, 2, (150, 160, 190), BrewKind.Transform);
+        new[] { WitchItems.WolfFur.QualifiedId, Ids.Object("HollowWolfFur"), Ids.Object("StrangeFur"), Ids.Object("GreyFurTuft") }, 0, 120, 2, (150, 160, 190), BrewKind.Transform);
     public static readonly BrewRecipe WolfsbaneDraught = new("WolfsbaneDraught", WitchItems.WolfsbaneDraught, BrewBase.Water,
         new[] { WitchItems.Wolfsbane.QualifiedId }, 2, 120, 2, (110, 70, 160), BrewKind.Cure);
 

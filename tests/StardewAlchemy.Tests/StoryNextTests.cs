@@ -71,10 +71,40 @@ public class StoryNextTests
             done.Add(flag);
             keys.UnionWith(StoryNext.For(done.Contains, 6));
         }
-        keys.UnionWith(new[] { "witness.marnie", "witness.linus", "witness.shane", "tuft", "tuft.after-marnie", "page.1", "page.2", "page.3", "silver.order" });
+        keys.UnionWith(new[] { "bite", "bite.brew", "witness.marnie", "witness.linus", "witness.shane", "tuft", "tuft.after-marnie", "page.1", "page.2", "page.3", "silver.order" });
         Assert.Contains("done", StoryNext.For(done.Contains, 6));
         foreach (string k in keys)
             tr.Get("story.next." + k);
         Assert.Empty(tr.Missing);
+    }
+}
+
+public class SecretBiteTests
+{
+    [Fact]
+    public void TheWerewolfDraughtIsAnEarlyBrew()
+    {
+        var r = StardewAlchemy.Core.Witchcraft.Brewing.WerewolfDraught;
+        Assert.Equal(0, r.Power);
+        Assert.Contains("(O)" + HollowIds.GreyFurTuft, r.Mains);
+        Assert.Contains("(O)" + HollowIds.StrangeFur, r.Mains);
+    }
+
+    [Fact]
+    public void TheNotebookKeepsTheSecretUntilItsCured()
+    {
+        var flags = new HashSet<string> { HollowIds.Bitten };
+        Assert.Equal("bite", StoryNext.For(flags.Contains, 6)[^1]);
+        flags.Add(StardewAlchemy.Core.Witchcraft.Brewing.WolfsbaneDraught.LearnFlag);
+        Assert.Equal("bite.brew", StoryNext.For(flags.Contains, 6)[^1]);
+        flags.Add(HollowIds.BiteCured);
+        Assert.DoesNotContain(StoryNext.For(flags.Contains, 6), k => k.StartsWith("bite"));
+    }
+
+    [Fact]
+    public void TheBiteIsNeverHeldByTheReleaseGate()
+    {
+        Assert.True(HollowIds.Released(HollowIds.Bitten, 1));
+        Assert.True(HollowIds.Released(HollowIds.BiteCured, 1));
     }
 }

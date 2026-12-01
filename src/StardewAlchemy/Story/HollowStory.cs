@@ -81,6 +81,7 @@ internal static class HollowStory
         helper.Events.GameLoop.TimeChanged += (_, _) => checkScenesNextTick = true;
         helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
         helper.Events.GameLoop.DayEnding += (_, _) => DayEnding(Game1.player);
+        helper.Events.GameLoop.DayStarted += (_, _) => { if (StoryAllowed(Game1.player)) Episode1.DayStarted(Game1.player); };
         helper.Events.GameLoop.DayStarted += (_, _) => DayStarted(Game1.player);
         Witchcraft.GrimoireBook.MoonNights = who => Moon(who) is { } m ? m.NightsToFull(Today) : 0;
         StoryEventCommands.Register(helper, monitor);
@@ -122,18 +123,25 @@ internal static class HollowStory
         {
             who.mailReceived.Add(noted);
             Game1.addHUDMessage(new HUDMessage(T("story.gate", new { episode = last + 1 })));
-            // So testers can brew and plant while they wait: the Wizard sends his old cauldron and the Grimoire early.
-            if (!Witchcraft.Witchcraft.HasCauldron(who))
-            {
-                Witchcraft.Witchcraft.Unlock(who, giveCauldron: true);
-                // Krobus sells the witch seeds, but early farms can't reach him yet: a few of each to start.
-                foreach (var seed in new[] { Core.Witchcraft.WitchItems.WolfsbaneSeeds, Core.Witchcraft.WitchItems.MandrakeSeeds, Core.Witchcraft.WitchItems.MoonpetalSeeds })
-                    who.addItemByMenuIfNecessary(ItemRegistry.Create(seed.QualifiedId, 5));
-                Game1.addHUDMessage(new HUDMessage(T("story.gate-cauldron")));
-            }
+            GiveEarlyCauldron(who);
             monitor.Log($"Story: stopped at the release gate (episodes 1-{last}) before {id}.", LogLevel.Info);
         }
         return false;
+    }
+
+    /// <summary>
+    /// The Wizard's old cauldron and the Grimoire, with a few witch seeds, once (user, 2026-12-01: the cauldron comes
+    /// after the stakeout, so the Werewolf Draught is an early brew). The cure, the Wolfsbane Draught, waits for Episode 4.
+    /// </summary>
+    public static void GiveEarlyCauldron(Farmer who)
+    {
+        if (Witchcraft.Witchcraft.HasCauldron(who))
+            return;
+        Witchcraft.Witchcraft.Unlock(who, giveCauldron: true, teachCure: false);
+        // Krobus sells the witch seeds, but early farms can't reach him yet: a few of each to start.
+        foreach (var seed in new[] { Core.Witchcraft.WitchItems.WolfsbaneSeeds, Core.Witchcraft.WitchItems.MandrakeSeeds, Core.Witchcraft.WitchItems.MoonpetalSeeds })
+            who.addItemByMenuIfNecessary(ItemRegistry.Create(seed.QualifiedId, 5));
+        Game1.addHUDMessage(new HUDMessage(T("story.gate-cauldron")));
     }
 
     public static void SendTomorrow(Farmer who, string letterId)
@@ -328,6 +336,9 @@ internal static class HollowStory
         monitor.Log($"Story: scene {scene.EventId} started.", LogLevel.Debug);
     }
 
+    /// <summary>After a scene's rewards (played or skipped): the player and the scene's event id.</summary>
+    public static event Action<Farmer, string>? SceneFinished;
+
     public static void Finish(Farmer who, Scene scene)
     {
         string rewarded = scene.EventId + "_Done";
@@ -335,6 +346,7 @@ internal static class HollowStory
             return;
         who.mailReceived.Add(rewarded);
         scene.OnEnd(who);
+        SceneFinished?.Invoke(who, scene.EventId);
         monitor.Log($"Story: scene {scene.EventId} finished.", LogLevel.Debug);
     }
 

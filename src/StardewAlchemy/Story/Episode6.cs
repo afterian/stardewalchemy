@@ -50,7 +50,7 @@ internal static class Episode6
             () => Sc.WizardLesson(Line),
             who =>
             {
-                Witchcraft.Witchcraft.Unlock(who, giveCauldron: true);
+                Witchcraft.Witchcraft.Unlock(who, giveCauldron: !Witchcraft.Witchcraft.HasCauldron(who));
                 S.CompleteQuest(who, Ids.QuestFur);
                 DelayedAction.functionAfterDelay(() => Witchcraft.GrimoireBook.Open(Grimoire.Werewolf), 600);
             }));

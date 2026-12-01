@@ -54,16 +54,22 @@ internal static class Witchcraft
 
     public static int BrewsMade(Farmer who) => who.modData.TryGetValue(BrewsMadeKey, out string? s) && int.TryParse(s, out int n) ? n : 0;
 
-    /// <summary>Recipes are found by trying ingredients; the two story draughts must be taught first (story episode 6).</summary>
+    /// <summary>Recipes are found by trying ingredients; the two story draughts must be taught first (the Werewolf
+    /// Draught comes with the cauldron, the Wolfsbane Draught from watching the Wizard brew it in Episode 4).</summary>
     public static bool Knows(Farmer who, BrewRecipe recipe) =>
         (recipe != Brewing.WerewolfDraught && recipe != Brewing.WolfsbaneDraught) || who.mailReceived.Contains(recipe.LearnFlag);
 
-    /// <summary>Gives the cauldron, teaches the story draughts and the first crafting recipes (the end of the story, or a test).</summary>
-    public static void Unlock(Farmer who, bool giveCauldron)
+    /// <summary>
+    /// Gives the cauldron, teaches the Werewolf Draught and the first crafting recipes (after the stakeout, the end of
+    /// the story, or a test). <paramref name="teachCure"/>: the Wolfsbane Draught too (the story teaches it in Episode 4,
+    /// so the cure for the secret bite is something to find).
+    /// </summary>
+    public static void Unlock(Farmer who, bool giveCauldron, bool teachCure = true)
     {
         who.mailReceived.Add(CauldronFlag);
         who.mailReceived.Add(Brewing.WerewolfDraught.LearnFlag);
-        who.mailReceived.Add(Brewing.WolfsbaneDraught.LearnFlag);
+        if (teachCure)
+            who.mailReceived.Add(Brewing.WolfsbaneDraught.LearnFlag);
         LearnRecipes(who);
         GrimoireBook.Refresh(who);
         if (giveCauldron)
@@ -322,6 +328,7 @@ internal static class Witchcraft
         {
             Werewolf.Transform(who, animate: true);
             Story.Episode6.AfterDraught(who);
+            Story.Bitten.AfterDraught(who);
             return;
         }
         if (Brewing.FormFor(item) is { } small)
@@ -331,7 +338,9 @@ internal static class Witchcraft
         }
         if (item == WitchItems.WolfsbaneDraught)
         {
-            if (!Werewolf.Revert(who, animate: true))
+            bool reverted = Werewolf.Revert(who, animate: true);
+            bool cured = Story.Bitten.Cure(who);
+            if (!reverted && !cured)
                 Game1.addHUDMessage(HUDMessage.ForCornerTextbox(T("brew.wolfsbane-nothing")));
             return;
         }

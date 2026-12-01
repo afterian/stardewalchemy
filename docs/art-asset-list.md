@@ -273,6 +273,18 @@ game shows them scaled to the screen) and leave the bottom 48 pixels quiet, beca
 | 173 | `eyes-other.png` | 32x16 | 4 (blink, glare) | The other creature's eyes in the epilogue (6.6), different from row 89 |
 | 174 | `witch-poses.png` | 16x32 | sniff 2, pulling a bottle from her sleeve 1 | Optional, with rows 53 and 85: the Witch scene |
 
+### Batch 8: The secret bite (user, 2026-12-01)
+
+Drinking the Werewolf Draught before the story ends bites the farmer; Abigail never finds out. It plays with stand-ins
+(the farmer's own sprite and emotes, base-game sounds) until these exist.
+
+| # | File | Size | Frames | What it is |
+| --- | --- | --- | --- | --- |
+| 175 | `farmer-moon-gaze.png` | 16x32 overlay | 2 (head tilted up, ears hint) | The farmer staring at the moon at night (now: faces up) |
+| 176 | `farmer-sniff.png` | 16x32 overlay | 2 (crouch, sniff) | The farmer sniffing the ground in the day (now: an emote) |
+| 177 | `bite-mark.png` | 16x16 | 1 | A small bite mark for the inventory/Grimoire "secret" line (optional) |
+| 178 | `wolfsbane-draught-cure.png` | 32x32 | 6 | A short purple shimmer when the bite is cured (optional; now: the change-back puff) |
+
 ### Batch 7: More forms (Phase 7, later, may change)
 
 | # | File | Size | Frames | What it is |

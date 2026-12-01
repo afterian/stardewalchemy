@@ -24,6 +24,7 @@ internal static class WitchPlayTests
         tests.AddScenario("witch-pranks", "Pranks on a villager: toads, sneezes, squeaks and a hat swap, with no friendship change", PranksTest);
         tests.AddCoverage("witchcraft", "The Witch's Cauldron, the witch's room, crops and brews (phases 3-4)",
             new[] { "witch-data", "witch-cauldron", "witch-room", "witch-crops", "witch-brews" });
+        tests.AddScenario("witch-bite", "The early Werewolf Draught (water and the fur tuft, no power) and the secret bite: drinking it before the story ends bites, the Wolfsbane Draught cures it; the cauldron comes the morning after the stakeout", BiteTest);
         tests.AddScenario("witch-notebook", "Abigail's notebook (Episode 1) opens the book at the mystery from its item", NotebookTest);
         tests.AddScenario("witch-grimoire", "The Grimoire opens from its item, its chapters open as you go, and every open chapter draws", GrimoireTest);
         tests.AddCoverage("pranks", "Pranks (phase 5)", new[] { "witch-pranks" });
@@ -247,12 +248,20 @@ internal static class WitchPlayTests
             who.buffs.Remove(BrewEffects.For(b, 1)!.BuffId);
 
         t.Step("the Werewolf Draught and the Wolfsbane Draught");
+        // Not the secret bite here (alchemy:witch-bite tests that): as if it was already bitten and cured.
+        bool hadBite = who.mailReceived.Contains(Core.Story.HollowIds.Bitten), hadCure = who.mailReceived.Contains(Core.Story.HollowIds.BiteCured);
+        who.mailReceived.Add(Core.Story.HollowIds.Bitten);
+        who.mailReceived.Add(Core.Story.HollowIds.BiteCured);
         WC.Drink(who, WitchItems.WerewolfDraught, 0);
         yield return t.WaitUntil(() => Werewolf.IsWerewolf(who) && who.CanMove, "a werewolf", 400);
         t.Check("the Werewolf Draught changes you", Werewolf.IsWerewolf(who));
         WC.Drink(who, WitchItems.WolfsbaneDraught, 0);
         yield return t.WaitUntil(() => !Werewolf.IsWerewolf(who), "human again", 200);
         t.Check("the Wolfsbane Draught changes you back", !Werewolf.IsWerewolf(who));
+        if (!hadBite)
+            who.mailReceived.Remove(Core.Story.HollowIds.Bitten);
+        if (!hadCure)
+            who.mailReceived.Remove(Core.Story.HollowIds.BiteCured);
         yield return t.WaitUntil(() => who.CanMove, "free", 200);
     }
 
@@ -303,6 +312,59 @@ internal static class WitchPlayTests
             who.modData.Remove(Pranks.HatKey);
             who.hat.Value = oldHat;
             t.HoldNothing();
+        }
+    }
+
+    private static IEnumerable<object?> BiteTest(IPlayTest t)
+    {
+        Clear(t);
+        t.KeepProgress();
+        var who = Who;
+        Werewolf.Revert(who, quiet: true);
+        foreach (string f in new[] { WC.CauldronFlag, Core.Story.HollowIds.Bitten, Core.Story.HollowIds.BiteCured, Core.Story.HollowIds.StoryComplete,
+                     Brewing.WerewolfDraught.LearnFlag, Brewing.WolfsbaneDraught.LearnFlag })
+            who.mailReceived.Remove(f);
+
+        t.Step("the morning after the stakeout, the cauldron is at the door");
+        who.mailReceived.Add(Core.Story.HollowIds.Stakeout);
+        Story.Episode1.DayStarted(who);
+        t.Check("the cauldron is yours", WC.HasCauldron(who) && who.Items.ContainsId(WitchDecor.Cauldron.QualifiedId));
+        t.Check("the Werewolf Draught is known", WC.Knows(who, Brewing.WerewolfDraught));
+        t.Check("the cure isn't, yet", !WC.Knows(who, Brewing.WolfsbaneDraught));
+        t.CloseMenu();
+
+        t.Step("water and the fur tuft, with no decorations");
+        var cauldron = PlaceFurniture(t, WitchDecor.Cauldron.QualifiedId, t.Tile(4, 2));
+        t.StandAt(t.Tile(4, 3), 0);
+        t.Give("(O)" + Core.Story.HollowIds.GreyFurTuft, 1);
+        WC.SetState(cauldron, CauldronState.Empty.WithBase(BrewBase.Water).WithMain("(O)" + Core.Story.HollowIds.GreyFurTuft));
+        t.Check("it brews with no cauldron power", WC.StartBrew(cauldron, t.Location, who) == "");
+
+        t.Step("drink it before the story ends");
+        WC.Drink(who, WitchItems.WerewolfDraught, 0);
+        yield return t.WaitUntil(() => Werewolf.IsWerewolf(who) && who.CanMove, "a werewolf", 400);
+        t.Check("it bites", who.mailReceived.Contains(Core.Story.HollowIds.Bitten));
+        yield return t.WaitUntil(() => Game1.activeClickableMenu is StardewValley.Menus.DialogueBox, "the farmer's thought", 400);
+        t.Check("the farmer knows", Game1.activeClickableMenu is StardewValley.Menus.DialogueBox box && box.getCurrentString().Contains("the moon is pulling"),
+            (Game1.activeClickableMenu as StardewValley.Menus.DialogueBox)?.getCurrentString() ?? "no box");
+        yield return t.Screenshot("the secret bite");
+        for (int i = 0; i < 20 && Game1.activeClickableMenu is StardewValley.Menus.DialogueBox d; i++)
+        {
+            d.receiveLeftClick(0, 0);
+            yield return t.WaitTicks(20);
+        }
+        var next = GrimoireMenu.NextLines(who);
+        t.Check("the notebook keeps the secret", next.Last().Contains("Find a cure"), next.Last());
+
+        t.Step("the Wolfsbane Draught cures it");
+        WC.Drink(who, WitchItems.WolfsbaneDraught, 0);
+        yield return t.WaitUntil(() => !Werewolf.IsWerewolf(who), "human again", 300);
+        t.Check("cured", who.mailReceived.Contains(Core.Story.HollowIds.BiteCured) && !Story.Bitten.Is(who));
+        for (int i = 0; i < 20 && (Game1.activeClickableMenu is StardewValley.Menus.DialogueBox || !who.CanMove); i++)
+        {
+            if (Game1.activeClickableMenu is StardewValley.Menus.DialogueBox d2)
+                d2.receiveLeftClick(0, 0);
+            yield return t.WaitTicks(20);
         }
     }
 

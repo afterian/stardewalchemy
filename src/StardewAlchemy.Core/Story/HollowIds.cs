@@ -84,6 +84,10 @@ public static class HollowIds
     public const string WitchScene = P + "EX_WitchRemembers", WitchTip = P + "FX_WitchTip", WitchMet = P + "FX_WitchMet";
     public const string QuestFur = P + "Q6_Fur";
 
+    // The secret bite (user, 2026-12-01): drinking the Werewolf Draught before the story ends. No episode tag, so the
+    // release gate never holds it; the Wolfsbane Draught cures it. Abigail never finds out.
+    public const string Bitten = P + "Bitten", BiteCured = P + "BiteCured";
+
     // Items (art list row 50, clue-items frames)
     public const string StrangeFur = P + "StrangeFur", GreyFurTuft = P + "GreyFurTuft", HunterPage = P + "HunterPage",
         SilverShot = P + "SilverShot", HollowWolfFur = P + "HollowWolfFur", AbigailsNote = P + "AbigailsNote", AbigailsLure = P + "AbigailsLure",

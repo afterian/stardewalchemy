@@ -192,6 +192,13 @@ internal static class Episode1
     public static int StakeoutNight(Farmer who) =>
         who.modData.TryGetValue(Ids.StakeoutNightKey, out string? s) && int.TryParse(s, out int n) ? n : int.MaxValue;
 
+    /// <summary>The morning after the stakeout: the Wizard's old cauldron is at the door (user, 2026-12-01).</summary>
+    public static void DayStarted(Farmer who)
+    {
+        if (S.Has(who, Ids.Stakeout))
+            S.GiveEarlyCauldron(who);
+    }
+
     public static void DayEnding(Farmer who)
     {
         LetterReadDay(who);

@@ -48,6 +48,7 @@ public sealed class ModEntry : Mod
         GrimoireMenu.Helper = helper;
         GrimoireBook.Init(helper);
         HollowStory.Init(helper, Monitor, harmony);
+        Bitten.Init(helper);
         HollowDen.Init(helper);
         HollowWolfFight.Init(helper, Monitor, config, harmony);
         Cinematics.CinematicPlayer.Register(helper, Monitor);
