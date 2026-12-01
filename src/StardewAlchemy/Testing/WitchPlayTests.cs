@@ -24,6 +24,7 @@ internal static class WitchPlayTests
         tests.AddScenario("witch-pranks", "Pranks on a villager: toads, sneezes, squeaks and a hat swap, with no friendship change", PranksTest);
         tests.AddCoverage("witchcraft", "The Witch's Cauldron, the witch's room, crops and brews (phases 3-4)",
             new[] { "witch-data", "witch-cauldron", "witch-room", "witch-crops", "witch-brews" });
+        tests.AddScenario("witch-notebook", "Abigail's notebook (Episode 1) opens the book at the mystery from its item", NotebookTest);
         tests.AddScenario("witch-grimoire", "The Grimoire opens from its item, its chapters open as you go, and every open chapter draws", GrimoireTest);
         tests.AddCoverage("pranks", "Pranks (phase 5)", new[] { "witch-pranks" });
         tests.AddCoverage("grimoire", "The Grimoire guide book", new[] { "witch-grimoire" });
@@ -303,6 +304,18 @@ internal static class WitchPlayTests
             who.hat.Value = oldHat;
             t.HoldNothing();
         }
+    }
+
+    private static IEnumerable<object?> NotebookTest(IPlayTest t)
+    {
+        Clear(t);
+        Who.mailReceived.Add(Core.Story.HollowIds.AbigailRoom);
+        t.StandAt(t.Tile(4, 3), 2);
+        t.Hold("(O)" + Core.Story.HollowIds.AbigailsNotebook);
+        t.Check("the action button opens the notebook", t.Action(t.Tile(4, 4)) && Game1.activeClickableMenu is GrimoireMenu);
+        t.Check("at the mystery", (Game1.activeClickableMenu as GrimoireMenu)?.Chapter == Grimoire.Mystery, $"chapter {(Game1.activeClickableMenu as GrimoireMenu)?.Chapter}");
+        yield return t.Screenshot("Abigail's notebook");
+        Game1.exitActiveMenu();
     }
 
     private static IEnumerable<object?> GrimoireTest(IPlayTest t)

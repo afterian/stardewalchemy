@@ -51,10 +51,11 @@ internal static class Episode1
 
     public static void Register()
     {
-        // 1.1 Abigail's room: in Pierre's shop 9 AM-9 PM, a day after reading her letter, with her at home.
+        // 1.1 Abigail's room: in Pierre's shop 9 AM-9 PM, from the day her letter is read (the scene brings her to her room,
+        // so her own schedule can't keep a player waiting).
+        // (It used to wait until the day after, and talking to her elsewhere did nothing: a play tester was stuck.)
         S.Scenes.Add(new S.Scene(Ids.AbigailRoom, Episode1Scenes.RoomLocation,
-            who => S.Has(who, Ids.AbigailLetter) && S.Today > LetterReadDay(who) && Game1.timeOfDay is >= 900 and < 2100
-                   && Game1.getCharacterFromName("Abigail")?.currentLocation?.Name == Episode1Scenes.RoomLocation,
+            who => S.Has(who, Ids.AbigailLetter) && S.Today >= LetterReadDay(who) && Game1.timeOfDay is >= 900 and < 2100,
             () => Episode1Scenes.AbigailRoom(Line),
             who =>
             {
@@ -62,6 +63,10 @@ internal static class Episode1
                 S.AddQuest(who, Ids.QuestWitnesses);
             },
             TitleKey: "story.episode.1"));
+
+        // Talking to Abigail anywhere before 1.1: she says where and when to find her.
+        S.Talks.Add(new S.Talk("Abigail", (who, _) => S.Has(who, Ids.AbigailLetter) && !S.Has(who, Ids.AbigailRoom), (who, npc) =>
+            Conversation.With().Say(npc, S.T(Game1.timeOfDay >= 2100 ? "story.e1-wait.late" : "story.e1-wait.1")).Run()));
 
         // 1.2 The witnesses.
         S.Talks.Add(new S.Talk("Marnie", (who, _) => who.hasQuest(Ids.QuestWitnesses) && !S.Has(who, Ids.TalkedMarnie), (who, npc) =>

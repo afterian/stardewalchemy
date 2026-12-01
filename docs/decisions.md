@@ -62,3 +62,11 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
   `150 145 85` (was `230 230 180`, near black), with a soft glow on the farmer, the wolf and each marked zone while it
   holds. Outside the moonlight the wolf is a dark blue shape with glowing eyes, not only eyes; in the moonlight it is
   fully lit and takes full damage. Before and after: `artwork/review/den-fight-light-before-after.png`.
+
+## 2026-12-01: Episode 1 play-test fixes (user)
+
+- **Abigail's room starts the same day** her letter is read (user: "that's what I would do"), 9 AM to 9 PM in
+  Pierre's shop, whether or not her schedule has her home (the scene brings her to her room). The letter says to come
+  to her room at the back of the shop in the daytime, and talking to her anywhere before the scene says the same.
+- **Abigail's notebook opens the book:** hold it and press the action button (right-click, A); it opens at the
+  Mystery chapter. Before this it did nothing.

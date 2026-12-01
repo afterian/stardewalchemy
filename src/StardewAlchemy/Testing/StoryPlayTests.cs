@@ -17,6 +17,7 @@ internal static class StoryPlayTests
         api = tests;
         tests.AddInputHandler(new ClueInput());
         tests.AddScenario("story-fur", "P.0: the strange fur sparkles in Cindersap for a player who hasn't started; picking it up starts the story and the Hollow Moon", Fur);
+        tests.AddScenario("story-abigail-hint", "1.1: after her letter, talking to Abigail outside her room says where to find her (a play tester was stuck)", AbigailHint);
         tests.AddScenario("story-witnesses", "1.2: Marnie, Linus and Shane (in the Saloon at night) each tell what they saw once; the quest counts them", Witnesses, launchedOnly: true);
         tests.AddScenario("story-tuft", "1.3: after Marnie's talk, the fur tuft sparkles by her coop", Tuft);
         tests.AddScenario("story-plan", "1.4: with three witnesses and the tuft, Abigail plans the stakeout", Plan, launchedOnly: true);
@@ -33,7 +34,7 @@ internal static class StoryPlayTests
             new[] { "story-clint", "scene-wizard-brews", "scene-promise", "scene-abigail-gone", "story-trail", "story-den-fight", "story-den-statue",
                 "scene-linus-free", "scene-wizard-lesson", "scene-saloon", "scene-notebook" });
         tests.AddCoverage("story-episode-1", "The Hollow Moon: prologue and episode 1",
-            new[] { "story-fur", "story-intro", "scene-abigail-room", "story-witnesses", "story-tuft", "story-plan", "scene-stakeout" });
+            new[] { "story-fur", "story-intro", "story-abigail-hint", "scene-abigail-room", "story-witnesses", "story-tuft", "story-plan", "scene-stakeout" });
     }
 
     private sealed class ClueInput
@@ -147,6 +148,27 @@ internal static class StoryPlayTests
         t.ExpectProgress("+mail {mod}_F1_FurTuft, +item (O){mod}_GreyFurTuft");
         foreach (var s in t.GoHome())
             yield return s;
+    }
+
+    private static IEnumerable<object?> AbigailHint(IPlayTest t)
+    {
+        if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
+        t.KeepProgress();
+        StoryService.Reset(Who);
+        foreach (string f in new[] { Ids.FoundFur, Ids.AbigailLetter })
+            Who.mailReceived.Add(f);
+        var abigail = Game1.getCharacterFromName("Abigail");
+        t.StandAt(t.Tile(3, 3), 1);
+        t.PlaceNpc(abigail, t.Location, t.Tile(4, 3), 3);
+        yield return t.WaitTicks(5);
+        foreach (var s in t.Talk(abigail))
+            yield return s;
+        string said = t.StoryLog(); // every line she said, as JSON
+        string want = HollowStory.T(Game1.timeOfDay >= 2100 ? "story.e1-wait.late" : "story.e1-wait.1");
+        t.Check("Abigail says to come to her room", said.Contains(want.Substring(0, 12)), said.Length > 300 ? said[..300] : said);
+        foreach (var s in ClickThrough(t))
+            yield return s;
+        t.Check("her room scene is still to come", !HollowStory.Has(Who, Ids.AbigailRoom));
     }
 
     private static IEnumerable<object?> Plan(IPlayTest t)

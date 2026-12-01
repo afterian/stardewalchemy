@@ -57,10 +57,13 @@ internal static class GrimoireBook
 
     internal static void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
     {
-        if (!Context.IsPlayerFree || !e.Button.IsActionButton() || Game1.player.ActiveObject?.QualifiedItemId != WitchItems.Grimoire.QualifiedId)
+        string? held = Game1.player.ActiveObject?.QualifiedItemId;
+        // Abigail's notebook (Episode 1) is the same book before it becomes the Grimoire: it opens at the mystery.
+        bool notebook = held == "(O)" + Core.Story.HollowIds.AbigailsNotebook;
+        if (!Context.IsPlayerFree || !e.Button.IsActionButton() || (held != WitchItems.Grimoire.QualifiedId && !notebook))
             return;
         helper.Input.Suppress(e.Button);
-        Open();
+        Open(notebook ? Grimoire.Mystery : 0);
     }
 
     public static void Open(int chapter = 0)
