@@ -145,7 +145,7 @@ public static class HollowCinematics
         card.Y.Set(0, 48).Set(0.8f, 42, Ease.OutCubic);
         card.Scale.Set(0, 1.5f);
         card.Alpha.Set(0, 0).Set(0.7f, 1, Ease.OutQuad).Set(2.7f, 1).Set(3.4f, 0, Ease.InQuad);
-        string name = t($"cine.title.{episode}", $"Episode {episode}: {EpisodeNames[episode - 1]}");
+        string name = t($"story.episode.{episode}", $"Episode {episode}: {EpisodeNames[episode - 1]}");
         c.Texts.Add(new TextCue(0.35f, 3.1f, name, "title", 160, 42, CharsPerSecond: 200));
         c.Beat(1.6f, "title", "The episode card with its name, over the scene's first moment");
         return c;

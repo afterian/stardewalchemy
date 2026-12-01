@@ -12,8 +12,8 @@ centred on bigger screens instead of scaled up.
   player, the reel renderer and the tests all show the same picture, and skipping or scrubbing just works.
 - **In an event:** `afterian.StardewAlchemy_Cinematic <id>` plays the shot; the event waits on that command, then
   carries on. The event still owns actors, dialogue boxes, questions, the skip button and its seen flag (skipping the
-  event ends the shot). Add the command to the scene's `ExtraCommands` in `CutsceneCatalog` so the offline cutscene
-  preview accepts it.
+  event ends the shot). `Ev.Commands` lists it, so every scene in `CutsceneCatalog` and the offline cutscene preview
+  accept it.
 - **On its own:** `alchemy_cine <id>` in the SMAPI console (no id lists them; Escape stops it).
 - **Screen size** (`CinematicWindow`): 4x at most, which is 1280x720, the Steam Deck's own picture. On the Deck it fills
   the screen with thin bars. On anything bigger than 1280x800 (1080p, 1440p, 4K) the shot stays 1280x720 in a framed
@@ -36,8 +36,10 @@ centred on bigger screens instead of scaled up.
 
 ## The shots, and where each one plays
 
-Scenes play a shot with `HollowCinematics.Command("<id>")` in their event script (and list
-`HollowCinematics.EventCommand` in their `ExtraCommands`). Shots marked *async* play on top while the event goes on.
+Scenes play a shot with `HollowCinematics.Command("<id>")` in their event script. Shots marked *async* play on top
+while the event goes on. Episodes 1-3 use their shots now (titles, pin map, notebook, the three visions); after the
+last diary page, `Episode3.cs` plays `vision-warden` on its own (`CinematicPlayer.Play`), with the still card if its art
+is missing. The title shots read the episode names from `story.episode.<n>`.
 
 | Id | Scene and beat | Replaces in the scene script | What it does | Length |
 | --- | --- | --- | --- | --- |

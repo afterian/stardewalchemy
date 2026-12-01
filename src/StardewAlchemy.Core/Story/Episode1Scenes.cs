@@ -1,3 +1,5 @@
+using StardewAlchemy.Core.Cinematics;
+
 namespace StardewAlchemy.Core.Story;
 
 /// <summary>
@@ -48,7 +50,7 @@ public static class Episode1Scenes
             $"{RoomAbigailX + 1} {RoomAbigailY + 1}",
             $"farmer {RoomFarmerX} {RoomFarmerY} 0 Abigail {RoomAbigailX} {RoomAbigailY} 0",
             "skippable",
-            Ev.EpisodeTitle(1),
+            HollowCinematics.Command("title-1"),
             "ambientLight 110 110 70",
             // Her desk lamp, the sighting map on the wall and the desk clutter (art list rows 105-107).
             Ev.Sprite("light-glow", 0, 0, 32, 32, 60000, 1, 0, RoomAbigailX - 1, RoomAbigailY - 1, extra: new[] { "color", "Orange" }),
@@ -72,12 +74,12 @@ public static class Episode1Scenes
             Say("Abigail", k(2)),
             Choice(new[] { k(3), k(4), k(5) }, new[] { Branch("Abigail", k(6), 25), Branch("Abigail", k(7), 0), Branch("Abigail", k(8), 10) }),
             Say("Abigail", k(9)),
-            Ev.ShowCard("pin-map-closeup", 0, 3000),
+            HollowCinematics.Command("pin-map"),
             Say("Abigail", k(10)),
             Say("Abigail", k(11)),
             Ev.PoseAs("Abigail", "abigail-notebook-pose", 0),
             Say("Abigail", k(12)),
-            Ev.ShowCard("notebook-cover", 0, 2000),
+            HollowCinematics.Command("notebook"),
             Ev.Unposed("Abigail"),
             "faceDirection Abigail 2",
             Say("Abigail", k(13)),

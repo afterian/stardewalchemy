@@ -1,3 +1,5 @@
+using StardewAlchemy.Core.Cinematics;
+
 namespace StardewAlchemy.Core.Story;
 
 /// <summary>
@@ -17,7 +19,7 @@ public static class Ev
     public const string WitchTip = BuildInfo.UniqueId + "_witchTip";
 
     /// <summary>The mod's own event commands, for <c>Cutscene.ExtraCommands</c>.</summary>
-    public static readonly IReadOnlyList<string> Commands = new[] { Card, Pose, Unpose, Overlay, OverlayOff, Title, WitchTip };
+    public static readonly IReadOnlyList<string> Commands = new[] { Card, Pose, Unpose, Overlay, OverlayOff, Title, WitchTip, HollowCinematics.EventCommand };
 
     /// <summary>A sheet's asset name as event scripts need it (slashes would end the command, so backslashes).</summary>
     public static string Sheet(string file) => ("Mods/" + BuildInfo.UniqueId + "/" + file).Replace('/', '\\');

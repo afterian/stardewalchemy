@@ -1,3 +1,5 @@
+using StardewAlchemy.Core.Cinematics;
+
 namespace StardewAlchemy.Core.Story;
 
 /// <summary>Event scripts for Episode 3: The Warden's Pages (docs/story/03-episode-3.md).</summary>
@@ -19,7 +21,7 @@ public static class Episode3Scenes
             $"{wx + 1} {wy + 2}",
             $"farmer {Episode2Scenes.TowerFarmerX} {Episode2Scenes.TowerFarmerY} 0 Wizard {wx} {wy} 2",
             "skippable",
-            Ev.EpisodeTitle(3),
+            HollowCinematics.Command("title-3"),
             "move farmer 0 -4 0",
             "playSound pickUpItem",
             "pause 3000",
@@ -31,7 +33,7 @@ public static class Episode3Scenes
             "pause 600",
             "faceDirection Wizard 1",
             Say("Wizard", k(2)),
-            Ev.ShowCard("vision-cards", 4, 2500),
+            HollowCinematics.Command("vision-charm"),
             Say("Wizard", k(3)),
             Say("Wizard", k(4)),
             "ambientLight 90 60 90",
@@ -73,7 +75,7 @@ public static class Episode3Scenes
             "move farmer -4 0 3",
             Say("Linus", k(2)),
             Say("Linus", k(3)),
-            Ev.ShowCard("vision-cards", 5, 2000),
+            HollowCinematics.Command("vision-carried"),
             Say("Linus", k(4)),
             Say("Linus", k(5)),
             Ev.OverlayOn("vignette", "vignette", 1, 0.5f),

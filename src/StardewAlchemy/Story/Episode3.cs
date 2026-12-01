@@ -138,7 +138,12 @@ internal static class Episode3
         {
             S.Set(who, Ids.Pages);
             S.RefreshQuests();
-            letter.exitFunction = () => StoryEventCommands.ShowCardNow("vision-cards", 3, 2000);
+            letter.exitFunction = () =>
+            {
+                // The warden at the waterfall (docs/cinematics.md); the still card if the shot's art is missing.
+                if (!StardewAlchemy.Cinematics.CinematicPlayer.Play("vision-warden"))
+                    StoryEventCommands.ShowCardNow("vision-cards", 3, 2000);
+            };
         }
     }
 }

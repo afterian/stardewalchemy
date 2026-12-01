@@ -1,3 +1,5 @@
+using StardewAlchemy.Core.Cinematics;
+
 namespace StardewAlchemy.Core.Story;
 
 /// <summary>Event scripts for Episode 2: Tracks in the Forest (docs/story/02-episode-2.md). Same rules as <see cref="Episode1Scenes"/>.</summary>
@@ -32,7 +34,7 @@ public static class Episode2Scenes
             $"{WizardX + 1} {WizardY + 2}",
             $"farmer {TowerFarmerX} {TowerFarmerY} 0 Wizard {WizardX} {WizardY} 1",
             "skippable",
-            Ev.EpisodeTitle(2),
+            HollowCinematics.Command("title-2"),
             "move farmer 0 -3 0",
             Say("Wizard", k(1)),
             Ev.Sprite("biting-stool", 0, 0, 16, 16, 120, 4, 1, TowerFarmerX + 1, TowerFarmerY - 3),
@@ -42,10 +44,7 @@ public static class Episode2Scenes
             "ambientLight 90 60 90",
             Ev.Sprite("smoke-puff", 0, 0, 32, 32, 120, 8, 1, WizardX + 1.5f, WizardY - 1, extra: new[] { "color", "LimeGreen" }),
             Say("Wizard", k(3)),
-            Ev.ShowCard("vision-cards", 0, 2500),
-            Ev.ShowCard("vision-cards", 1, 2500),
-            "playSound dog_bark",
-            Ev.ShowCard("vision-cards", 2, 2500),
+            HollowCinematics.Command("vision-old-valley"),
             Say("Wizard", k(4)),
             Say("Wizard", k(5)),
             Say("Wizard", k(6)),
