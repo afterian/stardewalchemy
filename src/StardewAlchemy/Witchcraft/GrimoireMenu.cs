@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 using StardewAlchemy.Core.Witchcraft;
 using StardewModdingAPI;
 using StardewValley;
@@ -50,8 +51,78 @@ internal sealed class GrimoireMenu : IClickableMenu
         rows.Clear();
         for (int i = 0; i < Rows; i++)
             rows.Add(new ClickableComponent(new Rectangle(LeftX, yPositionOnScreen + 200 + i * 60, PageW, 56), i.ToString()) { myID = i });
-        upperRightCloseButton = new ClickableTextureComponent(new Rectangle(xPositionOnScreen + width - 36, yPositionOnScreen - 8, 48, 48), Game1.mouseCursors, new Rectangle(337, 494, 12, 12), 4f);
+        upperRightCloseButton = new ClickableTextureComponent(new Rectangle(xPositionOnScreen + width - 36, yPositionOnScreen - 8, 48, 48), Game1.mouseCursors, new Rectangle(337, 494, 12, 12), 4f) { myID = CloseId };
         allClickableComponents = tabs.Concat(rows).Append(upperRightCloseButton).ToList();
+        // Controller and Steam Deck: the d-pad or stick moves between the tabs, the pages and the close button; the
+        // first and last page rows scroll the list when there are more pages than rows.
+        for (int c = 0; c < tabs.Count; c++)
+        {
+            tabs[c].leftNeighborID = c > 0 ? tabs[c - 1].myID : -1;
+            tabs[c].rightNeighborID = c < tabs.Count - 1 ? tabs[c + 1].myID : CloseId;
+            tabs[c].downNeighborID = 0;
+        }
+        for (int i = 0; i < rows.Count; i++)
+        {
+            rows[i].upNeighborID = i == 0 ? ClickableComponent.CUSTOM_SNAP_BEHAVIOR : i - 1;
+            rows[i].downNeighborID = i == rows.Count - 1 ? ClickableComponent.CUSTOM_SNAP_BEHAVIOR : i + 1;
+            rows[i].rightNeighborID = CloseId;
+        }
+        upperRightCloseButton.leftNeighborID = tabs[^1].myID;
+        upperRightCloseButton.downNeighborID = 0;
+        if (Game1.options.SnappyMenus)
+            snapToDefaultClickableComponent();
+    }
+
+    private const int CloseId = 200;
+
+    public override void snapToDefaultClickableComponent()
+    {
+        var entries = Entries;
+        int first = Enumerable.Range(0, Math.Min(Rows, entries.Count - scroll)).FirstOrDefault(i => entries[scroll + i].IsOpen(has), -1);
+        currentlySnappedComponent = getComponentWithID(first >= 0 ? first : 100 + Chapter);
+        snapCursorToCurrentSnappedComponent();
+    }
+
+    /// <summary>Past the first or last page row: scroll the list, or from the top row go up to the chapter's tab.</summary>
+    protected override void customSnapBehavior(int direction, int oldRegion, int oldID)
+    {
+        int max = Math.Max(0, Entries.Count - Rows);
+        if (direction == 0 && oldID == 0)
+        {
+            if (scroll > 0)
+                scroll--;
+            else
+                currentlySnappedComponent = getComponentWithID(100 + Chapter);
+        }
+        else if (direction == 2 && oldID == rows.Count - 1 && scroll < max)
+            scroll++;
+        snapCursorToCurrentSnappedComponent();
+    }
+
+    /// <summary>The shoulder buttons (LB, RB) and triggers turn to the previous or next open chapter; B closes the book.</summary>
+    public override void receiveGamePadButton(Buttons b)
+    {
+        base.receiveGamePadButton(b);
+        int step = b switch
+        {
+            Buttons.LeftShoulder or Buttons.LeftTrigger => -1,
+            Buttons.RightShoulder or Buttons.RightTrigger => 1,
+            _ => 0,
+        };
+        if (step != 0)
+        {
+            for (int c = Chapter + step; c >= 1 && c <= Grimoire.Chapters; c += step)
+                if (Grimoire.ChapterOpen(c, has))
+                {
+                    ShowChapter(c);
+                    if (Game1.options.SnappyMenus)
+                        snapToDefaultClickableComponent();
+                    return;
+                }
+            Game1.playSound("cancel");
+        }
+        else if (b == Buttons.B && Game1.activeClickableMenu == this)
+            exitThisMenu();
     }
 
     public override void gameWindowSizeChanged(Rectangle oldBounds, Rectangle newBounds)

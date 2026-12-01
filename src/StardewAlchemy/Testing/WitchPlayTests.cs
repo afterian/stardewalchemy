@@ -316,6 +316,34 @@ internal static class WitchPlayTests
         t.Check("at the mystery", (Game1.activeClickableMenu as GrimoireMenu)?.Chapter == Grimoire.Mystery, $"chapter {(Game1.activeClickableMenu as GrimoireMenu)?.Chapter}");
         yield return t.Screenshot("Abigail's notebook");
         Game1.exitActiveMenu();
+
+        // Controller / Steam Deck: snapped to a page, LB / RB turn chapters, A opens a page, B closes.
+        t.Step("with a controller");
+        Who.mailReceived.Add(Grimoire.FirstChange);
+        bool snappy = Game1.options.snappyMenus;
+        Game1.options.snappyMenus = true;
+        try
+        {
+            GrimoireBook.Open(Grimoire.Mystery);
+            var menu = (GrimoireMenu)Game1.activeClickableMenu;
+            t.Check("the cursor starts on a page", menu.currentlySnappedComponent?.myID is >= 0 and < 8, $"snapped {menu.currentlySnappedComponent?.myID}");
+            var at = menu.currentlySnappedComponent!.bounds.Center;
+            menu.receiveLeftClick(at.X, at.Y);
+            t.Check("A on it opens that page", menu.Selected != null, menu.Selected ?? "none");
+            menu.receiveGamePadButton(Microsoft.Xna.Framework.Input.Buttons.RightShoulder);
+            int next = menu.Chapter;
+            t.Check("RB turns to the next open chapter", next != Grimoire.Mystery && Grimoire.ChapterOpen(next, GrimoireBook.Has(Who)), $"chapter {next}");
+            menu.receiveGamePadButton(Microsoft.Xna.Framework.Input.Buttons.LeftShoulder);
+            t.Check("LB turns back", menu.Chapter == Grimoire.Mystery, $"chapter {menu.Chapter}");
+            menu.receiveGamePadButton(Microsoft.Xna.Framework.Input.Buttons.B);
+            t.Check("B closes the book", Game1.activeClickableMenu == null);
+        }
+        finally
+        {
+            Game1.options.snappyMenus = snappy;
+            if (Game1.activeClickableMenu is GrimoireMenu)
+                Game1.exitActiveMenu();
+        }
     }
 
     private static IEnumerable<object?> GrimoireTest(IPlayTest t)
