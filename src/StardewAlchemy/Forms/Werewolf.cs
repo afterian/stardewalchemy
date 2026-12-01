@@ -35,6 +35,9 @@ internal static class Werewolf
 
     public static bool IsWerewolf(Farmer who) => FormOf(who) == FormState.Werewolf;
 
+    /// <summary>True while a change waits for the burst to cover the player.</summary>
+    public static bool SwapPending => pendingSwap != null;
+
     /// <summary>True while the change sequence is playing (the player is frozen).</summary>
     public static bool Changing => pendingSwap != null || (IsWerewolf(Game1.player) && WolfActors.For(Game1.player).Action == WerewolfActions.ChangeIn);
 
@@ -69,7 +72,7 @@ internal static class Werewolf
     /// <summary>Back to human. <paramref name="animate"/> plays the transform burst first. False if they weren't changed.</summary>
     public static bool Revert(Farmer who, bool quiet = false, bool animate = false)
     {
-        if (animate && IsWerewolf(who) && who.currentLocation != null)
+        if (animate && FormOf(who).Length > 0 && who.currentLocation != null)
         {
             Burst(who);
             who.freezePause = WerewolfRules.ChangeOutMs;
@@ -81,6 +84,7 @@ internal static class Werewolf
         bool was = who.modData.ContainsKey(FormState.ModDataKey);
         who.modData.Remove(FormState.ModDataKey);
         who.modData.Remove(WolfActor.ActionKey);
+        SmallForms.Clear(who);
         WolfActors.Forget(who);
         if (who.IsLocalPlayer)
         {
@@ -113,6 +117,7 @@ internal static class Werewolf
 
     private static void SetWolf(Farmer who, bool quiet)
     {
+        SmallForms.Clear(who);
         who.modData[FormState.ModDataKey] = new FormState(FormState.Werewolf, Today).Encode();
         if (who.IsLocalPlayer)
             who.mailReceived.Add(Core.Witchcraft.Grimoire.FirstChange);
@@ -127,7 +132,7 @@ internal static class Werewolf
     }
 
     /// <summary>The transform burst over the player, its pin point on the feet, above the player (shared with co-op players).</summary>
-    private static void Burst(Farmer who)
+    internal static void Burst(Farmer who)
     {
         var fx = WerewolfEffect.TransformBurst;
         var at = WerewolfRenderer.FeetInWorld(who) - new Vector2(WerewolfEffect.BurstOriginX, WerewolfEffect.BurstOriginY) * 4f;

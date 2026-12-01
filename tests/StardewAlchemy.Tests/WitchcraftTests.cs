@@ -37,7 +37,7 @@ public class WitchArtTests
         foreach (var item in WitchItems.Objects)
         {
             var (w, h) = Size(item.Sheet);
-            Assert.Equal(16, h);
+            Assert.True(h >= 16 && h % 16 == 0, item.Name); // a form sheet (the tonics) is several rows of 16
             Assert.True(w >= (item.Frame + 1) * 16, item.Name);
         }
     }

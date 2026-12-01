@@ -50,10 +50,21 @@ public static class Brewing
     public static readonly BrewRecipe SneezingSnuff = new("SneezingSnuff", WitchItems.SneezingSnuff, BrewBase.None, new[] { "(O)22" }, 5, 60, 2, (220, 210, 120), BrewKind.Prank);
     public static readonly BrewRecipe HatSwapCharm = new("HatSwapCharm", WitchItems.HatSwapCharm, BrewBase.Water, new[] { "(O)428" }, 12, 180, 1, (120, 180, 230), BrewKind.Prank);
 
+    /// <summary>The small forms' tonics: a sardine for the cat, corn for the crow, seaweed for the toad.</summary>
+    public static readonly BrewRecipe CatTonic = new("CatTonic", WitchItems.CatTonic, BrewBase.Milk, new[] { "(O)131" }, 4, 120, 2, (70, 60, 90), BrewKind.Transform);
+    public static readonly BrewRecipe CrowTonic = new("CrowTonic", WitchItems.CrowTonic, BrewBase.Water, new[] { "(O)270" }, 4, 120, 2, (50, 60, 90), BrewKind.Transform);
+    public static readonly BrewRecipe ToadTonic = new("ToadTonic", WitchItems.ToadTonic, BrewBase.Water, new[] { "(O)152" }, 4, 120, 2, (110, 150, 60), BrewKind.Transform);
+
+    /// <summary>The tonic for each small form.</summary>
+    public static readonly (BrewRecipe Recipe, Forms.SmallForm Form)[] FormTonics =
+        { (CatTonic, Forms.SmallForm.Cat), (CrowTonic, Forms.SmallForm.Crow), (ToadTonic, Forms.SmallForm.Toad) };
+
+    public static Forms.SmallForm? FormFor(WitchItem item) => FormTonics.FirstOrDefault(t => t.Recipe.Output == item).Form;
+
     public static readonly BrewRecipe[] All =
     {
         WerewolfDraught, WolfsbaneDraught, OwlsEye, LuckyClover, FeatherStep, IronSkin, MagnetTonic, SleepySyrup,
-        ToadJar, SqueakyPowder, SneezingSnuff, HatSwapCharm,
+        ToadJar, SqueakyPowder, SneezingSnuff, HatSwapCharm, CatTonic, CrowTonic, ToadTonic,
     };
 
     public static readonly AddIn[] AddIns =

@@ -34,10 +34,10 @@ public static class WitchItems
     public static readonly WitchItem Moonpetal = new("Moonpetal", "moonpetal", 0, 70, Ingredient, 40);
     public static readonly WitchItem WolfFur = new("WolfFur", "wolf-fur", 0, 40, Ingredient, 41);
 
-    /// <summary>Seeds have no picture of their own yet (not in the art list): they show the plant they grow.</summary>
-    public static readonly WitchItem WolfsbaneSeeds = new("WolfsbaneSeeds", "wolfsbane", 0, 30, Seed, 38);
-    public static readonly WitchItem MandrakeSeeds = new("MandrakeSeeds", "mandrake-root", 0, 40, Seed, 39);
-    public static readonly WitchItem MoonpetalSeeds = new("MoonpetalSeeds", "moonpetal", 0, 35, Seed, 40);
+    /// <summary>The seed packets (art team, 2026-11-30: artwork/review/seed-packets).</summary>
+    public static readonly WitchItem WolfsbaneSeeds = new("WolfsbaneSeeds", "wolfsbane-seeds", 0, 30, Seed, 38);
+    public static readonly WitchItem MandrakeSeeds = new("MandrakeSeeds", "mandrake-seeds", 0, 40, Seed, 39);
+    public static readonly WitchItem MoonpetalSeeds = new("MoonpetalSeeds", "moonpetal-seeds", 0, 35, Seed, 40);
 
     public static readonly WitchItem WerewolfDraught = new("WerewolfDraught", "werewolf-draught", 0, 400, Brew, 36);
     public static readonly WitchItem WolfsbaneDraught = new("WolfsbaneDraught", "wolfsbane-brew", 0, 150, Brew, 37);
@@ -53,13 +53,18 @@ public static class WitchItems
     public static readonly WitchItem SneezingSnuff = new("SneezingSnuff", "prank-items", 2, 100, Brew, 45);
     public static readonly WitchItem HatSwapCharm = new("HatSwapCharm", "prank-items", 3, 150, Brew, 45);
 
+    /// <summary>The small-form tonics (row 56). No bottle art yet: each shows its animal (the form sheet's first frame).</summary>
+    public static readonly WitchItem CatTonic = new("CatTonic", "form-cat", 0, 200, Brew, 56);
+    public static readonly WitchItem CrowTonic = new("CrowTonic", "form-crow", 0, 200, Brew, 56);
+    public static readonly WitchItem ToadTonic = new("ToadTonic", "form-toad", 0, 200, Brew, 56);
+
     public static readonly WitchItem Grimoire = new("Grimoire", "grimoire", 0, 0, Tool, 78);
 
     public static readonly WitchItem[] Objects =
     {
         EmptyVial, Wolfsbane, MandrakeRoot, Moonpetal, WolfFur, WolfsbaneSeeds, MandrakeSeeds, MoonpetalSeeds,
         WerewolfDraught, WolfsbaneDraught, OwlsEye, LuckyClover, FeatherStep, IronSkin, MagnetTonic, SleepySyrup,
-        ToadJar, SqueakyPowder, SneezingSnuff, HatSwapCharm, Grimoire,
+        ToadJar, SqueakyPowder, SneezingSnuff, HatSwapCharm, Grimoire, CatTonic, CrowTonic, ToadTonic,
     };
 
     public static WitchItem? ByName(string name) => Objects.FirstOrDefault(i => i.Name == name);

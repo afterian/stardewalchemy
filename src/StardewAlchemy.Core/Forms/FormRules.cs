@@ -8,7 +8,10 @@ public sealed record FormRules(int SpeedBonus, bool BlocksTools)
 
     public static readonly FormRules Human = new(SpeedBonus: 0, BlocksTools: false);
 
-    public static FormRules For(string form) => form == FormState.Werewolf ? Werewolf : Human;
+    /// <summary>The small forms (cat, crow, toad): no tools either; speed is set by the form (and the weather).</summary>
+    public static FormRules Small(SmallForm form) => new(SpeedBonus: form.SpeedBonus, BlocksTools: true);
+
+    public static FormRules For(string form) => form == FormState.Werewolf ? Werewolf : SmallForm.ByName(form) is { } small ? Small(small) : Human;
 }
 
 /// <summary>The werewolf's abilities (docs/werewolf-design.md). First guesses, tuned after play tests.</summary>

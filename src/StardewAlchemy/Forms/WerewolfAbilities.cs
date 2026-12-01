@@ -220,7 +220,11 @@ internal sealed class WerewolfAbilities
         while (swipeHitsDone < times.Length && now - swipeStart >= times[swipeHitsDone])
         {
             swipeHitsDone++;
-            Hit(Front(Player), WerewolfRules.SwipeDamage(Player.CombatLevel), slash: true);
+            // The Wolfman (underground) hits twice as hard.
+            bool wolfman = WerewolfRenderer.IsWolfman(Player);
+            if (wolfman)
+                Player.mailReceived.Add(Core.Witchcraft.Grimoire.Used("Wolfman"));
+            Hit(Front(Player), wolfman ? Wolfman.SwipeDamage(Player.CombatLevel) : WerewolfRules.SwipeDamage(Player.CombatLevel), slash: true);
         }
         if (swipeHitsDone >= times.Length)
             swipeStart = -1;

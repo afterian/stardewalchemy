@@ -27,6 +27,9 @@
 
   <ItemGroup>
     <None Update="i18n\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The Hollow Den's layout from the art team's handoff (artwork/review/full-mod-art/hollow-den), built to assets/.
+         It lives in data/, not assets/: ModBuildConfig packages a project assets/ folder INSTEAD of the built one (no sprites). -->
+    <None Include="data\hollow-den-layout.json" Link="assets\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

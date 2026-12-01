@@ -31,5 +31,5 @@ public readonly record struct FormState(string Form, int Day)
     /// <summary>The form that applies today: the stored one if it started today, else human.</summary>
     public string ActiveOn(int today) => Form.Length > 0 && Day == today ? Form : Human;
 
-    public static bool IsKnown(string form) => form == Werewolf;
+    public static bool IsKnown(string form) => form == Werewolf || SmallForm.ByName(form) != null;
 }

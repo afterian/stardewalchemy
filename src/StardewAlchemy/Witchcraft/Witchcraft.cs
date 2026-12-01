@@ -321,6 +321,12 @@ internal static class Witchcraft
         if (item == WitchItems.WerewolfDraught)
         {
             Werewolf.Transform(who, animate: true);
+            Story.Episode6.AfterDraught(who);
+            return;
+        }
+        if (Brewing.FormFor(item) is { } small)
+        {
+            Forms.SmallForms.Transform(who, small, potency);
             return;
         }
         if (item == WitchItems.WolfsbaneDraught)

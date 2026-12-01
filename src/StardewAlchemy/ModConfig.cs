@@ -16,4 +16,11 @@ public sealed class ModConfig
 
     /// <summary>Whether other players can play pranks on you (toads, sneezes, hat swaps). Villagers don't mind.</summary>
     public bool PranksOnMe { get; set; } = true;
+
+    /// <summary>The Hollow Wolf fight: Relaxed (the default: longer warnings, softer hits), Normal or Souls.</summary>
+    public Core.Story.BossDifficulty BossDifficulty { get; set; } = Core.Story.BossDifficulty.Relaxed;
+
+    /// <summary>The release gate: how far The Hollow Moon goes (1-6). Later episodes wait, with a "to be continued" note.</summary>
+    // Testing builds stop after Episode 1 (the Wizard sends the cauldron and Grimoire there, so brewing and planting open).
+    public int StoryEpisodes { get; set; } = 1;
 }

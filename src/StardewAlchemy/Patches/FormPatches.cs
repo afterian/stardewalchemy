@@ -46,6 +46,11 @@ internal static class FormPatches
     {
         try
         {
+            if (SmallForms.ShouldDraw(__instance))
+            {
+                SmallForms.Draw(b, __instance);
+                return false;
+            }
             if (!WerewolfRenderer.ShouldDraw(__instance))
                 return true;
             WerewolfRenderer.Draw(b, __instance);
@@ -63,7 +68,14 @@ internal static class FormPatches
     {
         try
         {
-            if (!FarmerRenderer.isDrawingForUI || who == null || !Werewolf.IsWerewolf(who))
+            if (!FarmerRenderer.isDrawingForUI || who == null)
+                return true;
+            if (SmallForms.Of(who) != null)
+            {
+                SmallForms.DrawPortrait(b, who, position, scale, overrideColor, layerDepth);
+                return false;
+            }
+            if (!Werewolf.IsWerewolf(who))
                 return true;
             var portrait = WerewolfSets.Portrait;
             b.Draw(WerewolfArt.Texture(portrait), position, new Rectangle(0, 0, portrait.CellWidth, portrait.CellHeight), overrideColor, 0f,
@@ -81,6 +93,13 @@ internal static class FormPatches
     private static bool Before_UseTool(ref bool __result)
     {
         var who = Game1.player;
+        // A small form's tool button is its trick, whatever it holds.
+        if (who != null && SmallForms.Of(who) != null && Game1.activeClickableMenu == null && !Game1.eventUp)
+        {
+            SmallForms.Trick(who);
+            __result = false;
+            return false;
+        }
         if (who == null || !FormRules.For(Werewolf.FormOf(who)).BlocksTools || who.CurrentItem is not Tool)
             return true;
         if (!who.UsingTool && Game1.activeClickableMenu == null)
@@ -97,7 +116,15 @@ internal static class FormPatches
     {
         try
         {
-            if (!who.IsLocalPlayer || !__instance.IsVillager || Game1.eventUp || Game1.isFestival() || !Werewolf.IsWerewolf(who))
+            if (!who.IsLocalPlayer || !__instance.IsVillager || Game1.eventUp || Game1.isFestival())
+                return true;
+            if (SmallForms.Of(who) is { } small)
+            {
+                SmallForms.React(__instance, who, small);
+                __result = true;
+                return false;
+            }
+            if (!Werewolf.IsWerewolf(who))
                 return true;
             WerewolfAbilities.Instance?.React(__instance, force: true);
             __result = true;

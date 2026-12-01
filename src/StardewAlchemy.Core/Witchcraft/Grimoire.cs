@@ -70,7 +70,7 @@ public static class Grimoire
         yield return E("cauldron.addins", Cauldron, WitchItems.Moonpetal.QualifiedId, Opens(CauldronFlag));
         yield return E("cauldron.bottling", Cauldron, WitchItems.EmptyVial.QualifiedId, Opens(CauldronFlag));
         yield return E("cauldron.seeds", Cauldron, WitchItems.MandrakeSeeds.QualifiedId, Opens(CauldronFlag));
-        foreach (var r in Brewing.All.Where(r => r.Kind is BrewKind.Transform or BrewKind.Cure))
+        foreach (var r in Brewing.All.Where(r => r.Kind is BrewKind.Transform or BrewKind.Cure && Brewing.FormFor(r.Output) == null))
             yield return E("recipe." + r.Name, Cauldron, r.Output.QualifiedId, Opens(r.LearnFlag, Brewed(r)), new GrimoireGoal("brew", Brewed(r))) with { Recipe = r };
 
         // 4. The Witch's Room: power, and every piece once its tier is open.
@@ -86,7 +86,13 @@ public static class Grimoire
         foreach (var r in Brewing.All.Where(r => r.Kind == BrewKind.Prank))
             yield return E("recipe." + r.Name, PranksChapter, r.Output.QualifiedId, Opens(Brewed(r)), new GrimoireGoal("brew", Brewed(r))) with { Recipe = r };
 
-        // 7. Other Forms: written when the forms are.
+        // 7. Other Forms: the Wolfman (the werewolf in the Mines) and the small forms, each once its tonic is brewed.
+        yield return E("forms.wolfman", OtherForms, null, Opens(FirstChange), new GrimoireGoal("try", Used("Wolfman")));
+        foreach (var (r, form) in Brewing.FormTonics)
+        {
+            yield return E("recipe." + r.Name, OtherForms, r.Output.QualifiedId, Opens(Brewed(r)), new GrimoireGoal("brew", Brewed(r))) with { Recipe = r };
+            yield return E("forms." + form.Name, OtherForms, r.Output.QualifiedId, Opens(Brewed(r), Used("Form_" + form.Name)), new GrimoireGoal("trick", Used("Trick_" + form.Name)));
+        }
     }
 
     public static IEnumerable<GrimoireEntry> InChapter(int chapter) => Entries.Where(e => e.Chapter == chapter);

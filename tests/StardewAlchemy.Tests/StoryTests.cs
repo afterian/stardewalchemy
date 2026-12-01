@@ -61,7 +61,7 @@ public class IntroSceneTests
     }
 
     [Fact]
-    public void WerewolfRunsRightOffThePath() => Assert.Contains($"move {IntroScene.Actor} {IntroScene.ExitX - IntroScene.WolfX} 0 1", Commands);
+    public void WerewolfRunsRightOffThePath() => Assert.Contains(Commands, c => c.Contains("werewolf-lope") && c.Contains("motion 8 0"));
 
     [Fact]
     public void EndsWithTheFarmerFreeOnThePath() => Assert.Equal($"end position {IntroScene.FarmerStopX} {IntroScene.Row}", Commands[^1]);
@@ -131,4 +131,105 @@ public class HollowMoonTests
         Assert.Null(StardewAlchemy.Core.Story.HollowMoon.Decode("x"));
         Assert.NotEqual(new StardewAlchemy.Core.Story.HollowMoon(3).PhaseOn(10), new StardewAlchemy.Core.Story.HollowMoon(10).PhaseOn(10));
     }
+}
+
+public class HollowWolfTests
+{
+    private static readonly StardewAlchemy.Core.Story.BossDifficulty[] All =
+        { StardewAlchemy.Core.Story.BossDifficulty.Relaxed, StardewAlchemy.Core.Story.BossDifficulty.Normal, StardewAlchemy.Core.Story.BossDifficulty.Souls };
+
+    [Fact]
+    public void EveryAttackIsFairAtEveryDifficulty()
+    {
+        foreach (var a in StardewAlchemy.Core.Story.HollowWolf.Attacks.Append(StardewAlchemy.Core.Story.HollowWolf.Bite))
+            foreach (var d in All)
+            {
+                Assert.True(StardewAlchemy.Core.Story.HollowWolf.CanEscape(a, d), $"{a.Id} at {d}");
+                Assert.True(a.WindupMs > 0, a.Id + " needs a windup pose");
+                Assert.True(StardewAlchemy.Core.Story.HollowWolf.HoldMs(a, d, true) >= StardewAlchemy.Core.Story.HollowWolf.MinHoldMs(d));
+            }
+    }
+
+    [Fact]
+    public void RelaxedHoldsLonger() =>
+        Assert.Equal(1500, StardewAlchemy.Core.Story.HollowWolf.HoldMs(StardewAlchemy.Core.Story.HollowWolf.Lunge, StardewAlchemy.Core.Story.BossDifficulty.Relaxed, false));
+
+    [Fact]
+    public void HealthByCombatAndPlayers()
+    {
+        Assert.Equal(2250, StardewAlchemy.Core.Story.HollowWolf.Health(3, 1));
+        Assert.Equal(3600, StardewAlchemy.Core.Story.HollowWolf.Health(3, 2));
+    }
+
+    [Theory]
+    [InlineData(1f, 1)]
+    [InlineData(0.61f, 1)]
+    [InlineData(0.6f, 2)]
+    [InlineData(0.26f, 2)]
+    [InlineData(0.25f, 3)]
+    public void Acts(float health, int act) => Assert.Equal(act, StardewAlchemy.Core.Story.HollowWolf.ActFor(health));
+
+    [Fact]
+    public void MoonlightShafts()
+    {
+        Assert.True(StardewAlchemy.Core.Story.HollowWolf.InMoonlight(1, 5, 5));
+        Assert.True(StardewAlchemy.Core.Story.HollowWolf.InMoonlight(1, 6, 6));
+        Assert.False(StardewAlchemy.Core.Story.HollowWolf.InMoonlight(1, 8, 12));
+        Assert.True(StardewAlchemy.Core.Story.HollowWolf.InMoonlight(3, 11, 9));
+        Assert.False(StardewAlchemy.Core.Story.HollowWolf.InMoonlight(3, 3, 3));
+    }
+
+    [Fact]
+    public void ZonesPointAtTheTarget()
+    {
+        var line = StardewAlchemy.Core.Story.HollowWolf.Zone(StardewAlchemy.Core.Story.HollowWolf.Lunge, 9, 8, 9, 14);
+        Assert.Equal(14, line.Count);
+        Assert.All(line, t => Assert.True(t.Y > 8));
+        var leap = StardewAlchemy.Core.Story.HollowWolf.Zone(StardewAlchemy.Core.Story.HollowWolf.Leap, 9, 8, 4, 12);
+        Assert.Contains((4, 12), leap);
+        var last = StardewAlchemy.Core.Story.HollowWolf.Zone(StardewAlchemy.Core.Story.HollowWolf.LastLeap, 9, 8, 0, 0);
+        Assert.DoesNotContain(StardewAlchemy.Core.Story.HollowWolf.SafeTile, last);
+        Assert.Contains((10, 8), last);
+        var swipe = StardewAlchemy.Core.Story.HollowWolf.Zone(StardewAlchemy.Core.Story.HollowWolf.Swipe, 9, 8, 12, 8);
+        Assert.All(swipe, t => Assert.True(t.X >= 9));
+    }
+
+    [Fact]
+    public void MovesByAct()
+    {
+        Assert.Equal(new[] { "lunge", "swipe" }, StardewAlchemy.Core.Story.HollowWolf.Moves(1).Select(m => m.Id));
+        Assert.Contains("howl", StardewAlchemy.Core.Story.HollowWolf.Moves(2).Select(m => m.Id));
+        Assert.DoesNotContain("howl", StardewAlchemy.Core.Story.HollowWolf.Moves(3).Select(m => m.Id));
+        Assert.DoesNotContain("last-leap", StardewAlchemy.Core.Story.HollowWolf.Moves(3).Select(m => m.Id));
+    }
+}
+
+public class ReleaseGateTests
+{
+    private static string Id(string tag) => StardewAlchemy.Core.Story.HollowIds.P + tag;
+
+    [Theory]
+    [InlineData("F0_FoundFur", 0)]
+    [InlineData("E1_AbigailRoom", 1)]
+    [InlineData("Q2_Wizard", 2)]
+    [InlineData("E4_Promise", 4)]
+    [InlineData("L6_Marnie", 6)]
+    [InlineData("EX_WitchRemembers", 6)]
+    [InlineData("HunterPage", -1)]
+    public void EpisodeComesFromTheTag(string tag, int episode) => Assert.Equal(episode, StardewAlchemy.Core.Story.HollowIds.EpisodeOf(Id(tag)));
+
+    [Fact]
+    public void LaterEpisodesWait()
+    {
+        Assert.True(StardewAlchemy.Core.Story.HollowIds.Released(Id("E2_Lake"), 2));
+        Assert.False(StardewAlchemy.Core.Story.HollowIds.Released(Id("Q3_Linus"), 2));
+        Assert.True(StardewAlchemy.Core.Story.HollowIds.Released("(O)136", 1));
+    }
+
+    [Fact]
+    public void EveryStoryIdHasAnEpisode() =>
+        // The prologue's bus stop and Abigail's first letter (older ids) always run.
+        Assert.All(StardewAlchemy.Core.Story.HollowIds.AllProgress.Concat(StardewAlchemy.Core.Story.HollowIds.AllQuests)
+                .Where(id => id != Id("Intro") && id != Id("AbigailLetter")),
+            id => Assert.InRange(StardewAlchemy.Core.Story.HollowIds.EpisodeOf(id), 0, 6));
 }

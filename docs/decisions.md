@@ -4,6 +4,8 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
 
 ## Confirmed
 
+- Story build (2026-11-30, scripts approved by the user): the scenes follow docs/story with base-game sounds (user) and the art team's batch 6b art. Engineering choices: the boss is a tagged vanilla monster whose AI and drawing are Alchemy's (half damage outside the moonlight, poise 20 with silver shot 8, mane and claws breakable, adds); difficulty is config `BossDifficulty` (Relaxed by default). Linus missing and Linus changing are drawn only for that player (asset swaps are per machine). The Witch scene gives Owl's Eye as her "lantern brew" because no separate art or brew exists.
+
 - Witchcraft (2026-11-30, Claude's design within the approved plan): the cauldron is 2 x 1 furniture. Fill it with a watering can or milk, add one main ingredient and up to two add-ins (Moonpetal, Mandrake Root and Honey raise potency, which is the bottle's quality star; Sap makes one more bottle), Brew, wait in game time, then Bottle into Empty Vials (crafted from Refined Quartz). Recipes are found by trying ingredients; only the Werewolf and Wolfsbane draughts must be taught (story episode 6). Power = the tier of each decoration within 7 tiles, two of a kind at most (max 48); decoration recipes open by tier after 0, 3 and 10 brews. Krobus sells the witch seeds once you have the cauldron. Pranks are used on a villager (action button) or a player (config `PranksOnMe` to opt out); no friendship change. Seed packets have no art yet (they show the plant).
 
 - Werewolf art (2026-11-30): the art team's batch 1 sheets are wired in as delivered (no changes to the art). Tool button: tap = claw swipe, hold 0.25 s = pounce charge. Howl on H / left stick click (config `HowlKey`). The howl ring is drawn world-scaled to the 5-tile stun radius, as the art handoff asks.
@@ -33,3 +35,18 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
 - A full moon (e.g. the 15th of each season) for the story and forced changes, or none?
 - Cauldron name: "Witcher's Cauldron" (user's words) or "Witch's Cauldron"?
 - Who gives the quest: the Wizard, a new character, or a townsperson with a secret?
+
+## 2026-11-30: first test slice, extra forms
+
+- **Release gate:** `StoryEpisodes` in config.json (default 1 for the first test slice). Scenes, letters, quests and
+  clues from a later episode wait (the episode comes from the id's tag, `E4_`, `Q2_` and so on). The first time the
+  story reaches the gate, a note says the next episode comes later, and the Wizard sends the cauldron, the Grimoire and
+  five of each witch seed, so testers can brew and plant. Mod Master's play tests run with the gate open.
+- **Wolfman:** not a separate form. The werewolf stands up as the Wolfman in the Mines and the Volcano (rows 54-55),
+  and its swipe does twice the damage there.
+- **Small forms:** cat, crow and toad (row 56), one tonic each, a few hours long. The tool button is the form's trick:
+  the cat's meow (villagers melt, a little friendship once a day), the crow's caw (up to three shiny things a day) and
+  the toad's hop (quicker in the rain). The tonics show their animal until bottle art exists.
+- **Boss fight:** the clock stops in the den, and the boss publishes its state in the shared boss-fight keys so fight
+  bots can read it. The Dodger bot no longer takes telegraphed hits but deals too little damage to win in 5 minutes.
+  That's to tune before Episode 5 opens.

@@ -29,6 +29,7 @@ internal static class PlayTests
         tests.AddScenario("wolf-transform", "The Moonlit Draught turns you into a werewolf: faster, no tools; turning back undoes it", Transform);
         WerewolfPlayTests.Register(tests);
         WitchPlayTests.Register(tests);
+        FormPlayTests.Register(tests);
         StoryPlayTests.Register(tests);
         StoryTestKit.Register(tests, helper, monitor);
         tests.AddInputHandler(WerewolfAbilities.Instance);

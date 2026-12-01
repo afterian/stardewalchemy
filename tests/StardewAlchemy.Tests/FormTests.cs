@@ -92,3 +92,81 @@ public class WerewolfSheetTests
         return (Read(16), Read(20));
     }
 }
+
+public class SmallFormTests
+{
+    [Theory]
+    [InlineData("cat")]
+    [InlineData("crow")]
+    [InlineData("toad")]
+    public void SmallFormsAreKnownForms(string form) => Assert.Equal(new FormState(form, 7), FormState.Decode(new FormState(form, 7).Encode()));
+
+    [Fact]
+    public void SheetRowsAreDownRightUpLeft()
+    {
+        Assert.Equal(0, SmallForm.Row(2));
+        Assert.Equal(1, SmallForm.Row(1));
+        Assert.Equal(2, SmallForm.Row(0));
+        Assert.Equal(3, SmallForm.Row(3));
+    }
+
+    [Fact]
+    public void StandsInColumnZeroAndWalksThroughFour()
+    {
+        var cat = SmallForm.Cat;
+        Assert.Equal(0, cat.Column(false, 999));
+        Assert.Equal(new[] { 1, 2, 3, 4, 1 }, new[] { 0, 1, 2, 3, 4 }.Select(i => cat.Column(true, i * cat.WalkFrameMs)));
+        Assert.Equal((32, 48), cat.Source(3, true, cat.WalkFrameMs));
+    }
+
+    [Fact]
+    public void TonicsLastHoursAndStopAtTwo()
+    {
+        Assert.Equal(1300, SmallForm.Crow.EndsAt(900, 0));
+        Assert.Equal(1700, SmallForm.Crow.EndsAt(900, 2));
+        Assert.Equal(2600, SmallForm.Toad.EndsAt(2400, 1));
+    }
+
+    [Fact]
+    public void ToadIsQuickInTheRain()
+    {
+        Assert.Equal(0, SmallForm.Toad.Speed(raining: false));
+        Assert.Equal(2, SmallForm.Toad.Speed(raining: true));
+        Assert.Equal(2, SmallForm.Crow.Speed(raining: true));
+    }
+
+    [Fact]
+    public void SmallFormsCantUseTools() => Assert.All(SmallForm.All, f => Assert.True(FormRules.For(f.Name).BlocksTools));
+
+    [Fact]
+    public void EachSmallFormHasATonic() =>
+        Assert.Equal(SmallForm.All, StardewAlchemy.Core.Witchcraft.Brewing.FormTonics.Select(t => t.Form));
+
+    [Fact]
+    public void WolfmanHitsTwiceAsHard() => Assert.Equal((10, 10), Wolfman.SwipeDamage(0));
+
+    [Fact]
+    public void WolfmanSwipeRunsItsFiveFrames()
+    {
+        Assert.Equal((0, 0), Wolfman.AttackSource(2, 0, 480));
+        Assert.Equal((96, 48), Wolfman.AttackSource(1, 200, 480));
+        Assert.Equal((192, 144), Wolfman.AttackSource(3, 479, 480));
+        Assert.Equal((192, 0), Wolfman.AttackSource(2, 9999, 480));
+    }
+
+    [Fact]
+    public void FormSheetsMatchTheHandoff()
+    {
+        foreach (var f in SmallForm.All)
+            Assert.Equal((80, 64), Png(f.Sheet));
+        Assert.Equal((160, 192), Png(Wolfman.Sheet));
+        Assert.Equal((240, 192), Png(Wolfman.AttackSheet));
+    }
+
+    private static (int, int) Png(string sheet)
+    {
+        var bytes = File.ReadAllBytes(Path.Combine(RepoPaths.Root, "artwork", "exports", sheet + ".png"));
+        int W(int o) => bytes[o] << 24 | bytes[o + 1] << 16 | bytes[o + 2] << 8 | bytes[o + 3];
+        return (W(16), W(20));
+    }
+}

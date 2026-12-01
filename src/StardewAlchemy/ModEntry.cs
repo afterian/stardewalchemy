@@ -1,6 +1,7 @@
 using HarmonyLib;
 using StardewAlchemy.Content;
 using StardewAlchemy.Core;
+using StardewAlchemy.Core.Forms;
 using StardewAlchemy.Forms;
 using StardewAlchemy.Patches;
 using StardewAlchemy.Story;
@@ -18,9 +19,16 @@ public sealed class ModEntry : Mod
 {
     private ModConfig config = new();
 
+    /// <summary>The player's settings (play tests read the boss difficulty).</summary>
+    internal static ModConfig Config { get; private set; } = new();
+
     public override void Entry(IModHelper helper)
     {
         config = helper.ReadConfig<ModConfig>();
+        Config = config;
+        // Mod Master's play tests cover the whole story: the release gate is open while they run (never saved).
+        if (Environment.GetEnvironmentVariable("SMM_SELFTEST") == "1")
+            config.StoryEpisodes = 6;
         helper.Events.GameLoop.GameLaunched += OnGameLaunched;
         helper.ConsoleCommands.Add("alchemy", "Shows the Stardew Alchemy version and status.", (_, _) => LogStatus());
         if (!config.Enabled)
@@ -40,7 +48,10 @@ public sealed class ModEntry : Mod
         GrimoireMenu.Helper = helper;
         GrimoireBook.Init(helper);
         HollowStory.Init(helper, Monitor, harmony);
+        HollowDen.Init(helper);
+        HollowWolfFight.Init(helper, Monitor, config, harmony);
         Cinematics.CinematicPlayer.Register(helper, Monitor);
+        SmallForms.Init(helper, Monitor);
 
         helper.Events.GameLoop.DayEnding += (_, _) => Werewolf.Revert(Game1.player, quiet: true);
         helper.Events.GameLoop.DayStarted += (_, _) => Werewolf.Revert(Game1.player, quiet: true);
@@ -51,6 +62,13 @@ public sealed class ModEntry : Mod
         };
 
         helper.ConsoleCommands.Add("alchemy_wolf", "Turns you into a werewolf for the rest of the day.", (_, _) => IfReady(() => Werewolf.Transform(Game1.player, animate: true)));
+        helper.ConsoleCommands.Add("alchemy_form", "Turns you into a small form for a few hours: alchemy_form cat|crow|toad.", (_, args) => IfReady(() =>
+        {
+            if (SmallForm.ByName(args.FirstOrDefault()) is { } form)
+                SmallForms.Transform(Game1.player, form, 0);
+            else
+                Monitor.Log("Pick a form: cat, crow or toad.", LogLevel.Info);
+        }));
         helper.ConsoleCommands.Add("alchemy_human", "Turns you back into a human.", (_, _) => IfReady(() => Werewolf.Revert(Game1.player, animate: true)));
         helper.ConsoleCommands.Add("alchemy_potion", "Puts a Moonlit Draught (the werewolf test potion) in your backpack.", (_, _) => IfReady(() =>
             Game1.player.addItemByMenuIfNecessary(ItemRegistry.Create(BuildInfo.MoonlitDraughtQualifiedId))));

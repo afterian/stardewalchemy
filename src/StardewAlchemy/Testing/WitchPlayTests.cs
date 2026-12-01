@@ -327,7 +327,7 @@ internal static class WitchPlayTests
         {
             bool open = Grimoire.ChapterOpen(c, has);
             if (c == Grimoire.OtherForms)
-                t.Check("Other Forms waits for the forms", !open);
+                t.Check("Other Forms opens with the first change (the Wolfman page)", open == has(Grimoire.FirstChange));
             if (!open)
                 continue;
             menu.ShowChapter(c);

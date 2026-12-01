@@ -20,9 +20,29 @@ public static class CutsceneCatalog
     public static readonly IReadOnlyList<Cutscene> All = new[]
     {
         new Cutscene("bus-stop", "P.1 The bus stop", IntroScene.Location, Stories.IntroEventId,
-            t => IntroScene.Script(t("story.intro.thought"))),
-        new Cutscene("abigail-room", "1.1 Abigail's room", Episode1Scenes.RoomLocation, HollowIds.AbigailRoom, Episode1Scenes.AbigailRoom, Answers: "1"),
-        new Cutscene("stakeout", "1.5 The stakeout", Episode1Scenes.StakeoutLocation, HollowIds.Stakeout, Episode1Scenes.Stakeout, Answers: "1"),
+            t => IntroScene.Script(t("story.intro.thought")), ExtraCommands: Ev.Commands),
+        new Cutscene("abigail-room", "1.1 Abigail's room", Episode1Scenes.RoomLocation, HollowIds.AbigailRoom, Episode1Scenes.AbigailRoom, Answers: "1", ExtraCommands: Ev.Commands),
+        new Cutscene("stakeout", "1.5 The stakeout", Episode1Scenes.StakeoutLocation, HollowIds.Stakeout, Episode1Scenes.Stakeout, Answers: "1", ExtraCommands: Ev.Commands),
+        new Cutscene("wizard-lore", "2.2 The Wizard's lore", Episode2Scenes.TowerLocation, HollowIds.WizardLore, t => Episode2Scenes.WizardLore(t, 7), Answers: "1", ExtraCommands: Ev.Commands),
+        new Cutscene("lake", "2.5 The suspect at the lake", Episode2Scenes.MountainLocation, HollowIds.Lake, Episode2Scenes.Lake, Answers: "1", ExtraCommands: Ev.Commands),
+        new Cutscene("empty-tent", "2.6 Linus is gone", Episode2Scenes.MountainLocation, HollowIds.EmptyTent, Episode2Scenes.EmptyTent, Answers: "1", ExtraCommands: Ev.Commands),
+        new Cutscene("wizard-warden", "3.2 The Wizard and the warden", Episode2Scenes.TowerLocation, HollowIds.WizardWarden, Episode3Scenes.WizardWarden, Answers: "1", ExtraCommands: Ev.Commands),
+        new Cutscene("linus-returns", "3.4 Linus comes back", Episode2Scenes.MountainLocation, HollowIds.LinusReturns, Episode3Scenes.LinusReturns, Answers: "1,1", ExtraCommands: Ev.Commands),
+        new Cutscene("wizard-brews", "4.3 The Wizard brews the draught", Episode2Scenes.TowerLocation, HollowIds.WizardBrews, Episode4Scenes.WizardBrews, ExtraCommands: Ev.Commands),
+        new Cutscene("draught", "4.3 The draught, the next day", Episode2Scenes.TowerLocation, HollowIds.DraughtScene, Episode4Scenes.Draught, ExtraCommands: Ev.Commands),
+        new Cutscene("linus-den", "4.4 Linus finds the den", Episode2Scenes.MountainLocation, HollowIds.LinusDraught, t => Episode4Scenes.LinusDen(t, 29, 11), Answers: "1", ExtraCommands: Ev.Commands),
+        new Cutscene("promise", "4.5 Abigail's promise", Episode4Scenes.TownLocation, HollowIds.Promise, Episode4Scenes.Promise, Answers: "1,1", ExtraCommands: Ev.Commands),
+        new Cutscene("abigail-gone", "5.1 Abigail is gone", Episode1Scenes.RoomLocation, HollowIds.AbigailGone, Episode5Scenes.AbigailGone, Answers: "1", ExtraCommands: Ev.Commands),
+        new Cutscene("confront", "5.4 The Hollow Wolf", HollowWolf.DenLocation, HollowIds.Confront, Episode5Scenes.Confront, Answers: "1", ExtraCommands: Ev.Commands),
+        new Cutscene("victory", "5.6 The Hollow Wolf goes home", HollowWolf.DenLocation, HollowIds.Victory, Episode5Scenes.Victory, Answers: "1", ExtraCommands: Ev.Commands),
+        new Cutscene("linus-free", "6.2 Linus is himself", Episode2Scenes.MountainLocation, HollowIds.LinusFree, Episode6Scenes.LinusFree, Answers: "2", ExtraCommands: Ev.Commands),
+        new Cutscene("wizard-lesson", "6.3 The Wizard's lesson", Episode2Scenes.TowerLocation, HollowIds.WizardLesson, Episode6Scenes.WizardLesson, Answers: "2", ExtraCommands: Ev.Commands),
+        new Cutscene("saloon", "6.4 The town talks", Episode6Scenes.SaloonLocation, HollowIds.SaloonParty, Episode6Scenes.Saloon, ExtraCommands: Ev.Commands),
+        new Cutscene("notebook", "6.5 Abigail's notebook", Episode1Scenes.RoomLocation, HollowIds.NotebookScene, Episode6Scenes.Notebook, Answers: "1", ExtraCommands: Ev.Commands),
+        new Cutscene("epilogue", "6.6 The first Hollow Moon", "Farm", HollowIds.Epilogue, t => Episode6Scenes.Epilogue(t, 64, 15), ExtraCommands: Ev.Commands),
+        new Cutscene("witch-a", "The Witch remembers (during the story)", Episode6Scenes.WitchHutLocation, HollowIds.WitchScene, t => Episode6Scenes.Witch(t, false), ExtraCommands: Ev.Commands),
+        new Cutscene("witch-b", "The Witch remembers (after the story)", Episode6Scenes.WitchHutLocation, HollowIds.WitchScene + "B", t => Episode6Scenes.Witch(t, true), ExtraCommands: Ev.Commands),
+        new Cutscene("den-entrance", "5.3 Behind the falling water", "Forest", HollowIds.DenEntrance, t => Episode5Scenes.DenEntrance(t, 7, 89), ExtraCommands: Ev.Commands),
     };
 
     public static Cutscene? Get(string id) => All.FirstOrDefault(c => c.Id.Equals(id, StringComparison.OrdinalIgnoreCase));

@@ -41,8 +41,35 @@ internal static class WerewolfRenderer
         return (clip, new Rectangle(x, y, w, h), row, col);
     }
 
+    /// <summary>The Wolfman (art list rows 54-55): underground the werewolf stands up on two legs.</summary>
+    public static bool IsWolfman(Farmer who) => who.currentLocation is MineShaft or VolcanoDungeon;
+
+    private static void DrawWolfman(SpriteBatch b, Farmer who, WerewolfClip clip, double ms)
+    {
+        var feet = FeetOnScreen(who);
+        float layer = Layer(who);
+        b.Draw(Game1.shadowTexture, Game1.GlobalToLocal(Game1.viewport, FeetInWorld(who)), Game1.shadowTexture.Bounds, Color.White * 0.6f, 0f,
+            new Vector2(Game1.shadowTexture.Bounds.Center.X, Game1.shadowTexture.Bounds.Center.Y), 4f, SpriteEffects.None, layer - 0.0001f);
+        if (clip == WerewolfSets.Swipe)
+        {
+            var (ax, ay) = Wolfman.AttackSource(who.FacingDirection, ms, WerewolfSets.Swipe.DurationMs);
+            b.Draw(Game1.content.Load<Texture2D>(Core.Witchcraft.Ids.Texture(Wolfman.AttackSheet)), feet, new Rectangle(ax, ay, Wolfman.AttackWidth, Wolfman.AttackHeight),
+                Color.White, 0f, new Vector2(Wolfman.AttackOriginX, Wolfman.AttackOriginY), 4f, SpriteEffects.None, layer);
+            return;
+        }
+        var (x, y) = Wolfman.Source(who.FacingDirection, who.isMoving(), WolfActor.Now);
+        b.Draw(Game1.content.Load<Texture2D>(Core.Witchcraft.Ids.Texture(Wolfman.Sheet)), feet, new Rectangle(x, y, Wolfman.Width, Wolfman.Height),
+            Color.White, 0f, new Vector2(Wolfman.OriginX, Wolfman.OriginY), 4f, SpriteEffects.None, layer);
+    }
+
     public static void Draw(SpriteBatch b, Farmer who)
     {
+        if (IsWolfman(who))
+        {
+            var (wolfClip, wolfMs) = WolfActors.For(who).Choose(who);
+            DrawWolfman(b, who, wolfClip, wolfMs);
+            return;
+        }
         var (clip, source, row, col) = Frame(who);
         var sheet = clip.Sheet;
         var feet = FeetOnScreen(who);

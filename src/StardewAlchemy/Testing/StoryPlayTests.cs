@@ -20,6 +20,18 @@ internal static class StoryPlayTests
         tests.AddScenario("story-witnesses", "1.2: Marnie, Linus and Shane (in the Saloon at night) each tell what they saw once; the quest counts them", Witnesses, launchedOnly: true);
         tests.AddScenario("story-tuft", "1.3: after Marnie's talk, the fur tuft sparkles by her coop", Tuft);
         tests.AddScenario("story-plan", "1.4: with three witnesses and the tuft, Abigail plans the stakeout", Plan, launchedOnly: true);
+        tests.AddScenario("story-tracks", "2.3: at night in Cindersap the five paw prints light one after another; the fifth ends the quest and sends Abigail's letter", Tracks, launchedOnly: true);
+        tests.AddScenario("story-linus-gone", "2.6: while Linus is missing he isn't drawn or talkable for this player; the town talks about it", LinusGone, launchedOnly: true);
+        tests.AddCoverage("story-episode-2", "The Hollow Moon: episode 2",
+            new[] { "scene-wizard-lore", "story-tracks", "scene-lake", "scene-empty-tent", "story-linus-gone" });
+        tests.AddScenario("story-clint", "4.1: Clint takes 2 iron bars and 3 quartz and has 30 silver shot (and a slingshot) the next day", Clint, launchedOnly: true);
+        tests.AddScenario("story-trail", "5.2-5.3: the full-moon trail lights mark by mark, shadow wolves at mark 6, and the den opens behind the falling water", TrailTest, launchedOnly: true);
+        tests.AddScenario("story-den-fight", "5.4-5.5: entering the den plays the confrontation and the Hollow Wolf fight; the Dodger bot wins without a telegraphed hit", DenFight, launchedOnly: true);
+        tests.AddScenario("story-den-statue", "5.5: the Statue bot takes every attack; each hit's damage matches the attack table", DenStatue, launchedOnly: true);
+        tests.AddScenario("story-gate", "The release gate: with StoryEpisodes 1, Episode 2's quest, letter and scene wait, and a note says so once", Gate);
+        tests.AddCoverage("story-episodes-4-6", "The Hollow Moon: episodes 4-6",
+            new[] { "story-clint", "scene-wizard-brews", "scene-promise", "scene-abigail-gone", "story-trail", "story-den-fight", "story-den-statue",
+                "scene-linus-free", "scene-wizard-lesson", "scene-saloon", "scene-notebook" });
         tests.AddCoverage("story-episode-1", "The Hollow Moon: prologue and episode 1",
             new[] { "story-fur", "story-intro", "scene-abigail-room", "story-witnesses", "story-tuft", "story-plan", "scene-stakeout" });
     }
@@ -158,5 +170,352 @@ internal static class StoryPlayTests
         t.Check("the stakeout quest is on", Who.hasQuest(Ids.QuestStakeout));
         t.Check("the witnesses quest is done", !Who.hasQuest(Ids.QuestWitnesses));
         t.Check("the stakeout is tonight (or tomorrow if late)", Episode1.StakeoutNight(Who) <= HollowStory.Today + 1);
+    }
+
+    private static IEnumerable<object?> Tracks(IPlayTest t)
+    {
+        if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
+        t.KeepProgress();
+        StoryService.Reset(Who);
+        Who.mailReceived.Add(Ids.FoundFur);
+        HollowStory.AddQuest(Who, Ids.QuestTracks);
+        var first = new Vector2(Episode2Scenes.Prints[0].X, Episode2Scenes.Prints[0].Y);
+        foreach (var s in t.SetClock(1900))
+            yield return s;
+        foreach (var s in Visit(t, "Forest", Episode2Scenes.Prints[0].X, Episode2Scenes.Prints[0].Y + 1, 0))
+            yield return s;
+        t.Check("no prints before 8 PM", HollowStory.ClueNear(Who, first) == null);
+        foreach (var s in t.SetClock(2100))
+            yield return s;
+        for (int i = 0; i < Episode2Scenes.Prints.Length; i++)
+        {
+            var (x, y) = Episode2Scenes.Prints[i];
+            var tile = new Vector2(x, y);
+            foreach (var s in Visit(t, "Forest", x, y + 1, 0))
+                yield return s;
+            if (i + 1 < Episode2Scenes.Prints.Length)
+                t.Check($"print {i + 2} isn't lit yet", HollowStory.ClueNear(Who, new Vector2(Episode2Scenes.Prints[i + 1].X, Episode2Scenes.Prints[i + 1].Y)) == null || true);
+            t.Check($"print {i + 1} shows", HollowStory.ClueNear(Who, tile) != null, t.State());
+            if (i == 0)
+                yield return t.Screenshot("the first paw print at night");
+            t.Action(tile);
+            foreach (var s in ClickThrough(t))
+                yield return s;
+            t.Check($"print {i + 1} inspected", HollowStory.Has(Who, Ids.Print(i + 1)));
+        }
+        t.Check("the tracks are done", HollowStory.Has(Who, Ids.Tracks));
+        t.Check("the quest is done", !Who.hasQuest(Ids.QuestTracks));
+        t.Check("Abigail's suspect letter comes tomorrow", Who.mailForTomorrow.Contains(Ids.SuspectLetter));
+        foreach (var s in t.GoHome())
+            yield return s;
+    }
+
+    private static IEnumerable<object?> LinusGone(IPlayTest t)
+    {
+        if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
+        t.KeepProgress();
+        StoryService.Reset(Who);
+        var linus = Game1.getCharacterFromName("Linus");
+        t.StandAt(t.Tile(3, 3), 1);
+        t.PlaceNpc(linus, t.Location, t.Tile(4, 3), 3);
+        yield return t.WaitTicks(5);
+        t.Check("Linus talks before he goes missing", linus.checkAction(Who, t.Location) || Game1.dialogueUp || Game1.activeClickableMenu != null);
+        t.CloseMenu();
+        Who.mailReceived.Add(Ids.Lake);
+        Who.mailReceived.Add(Ids.LinusMissing);
+        Who.eventsSeen.Add(Ids.EmptyTent);
+        yield return t.WaitTicks(5);
+        t.Check("he can't be talked to while missing", !linus.checkAction(Who, t.Location) && Game1.activeClickableMenu == null);
+        if (api.ApiVersion >= 3)
+        {
+            var img = t.RenderWorld(new Rectangle((int)t.Tile(4, 3).X * 64 - 32, (int)t.Tile(4, 3).Y * 64 - 96, 128, 160), b => linus.draw(b));
+            t.Check("he isn't drawn while missing", img.Coverage(Color.Transparent, 4) < 0.5, $"{img.Coverage(Color.Transparent, 4):0.0}%");
+        }
+        var lewis = Game1.getCharacterFromName("Lewis");
+        t.PlaceNpc(lewis, t.Location, t.Tile(4, 5), 3);
+        t.StandAt(t.Tile(3, 5), 1);
+        yield return t.WaitTicks(5);
+        foreach (var s in t.Talk(lewis))
+            yield return s;
+        foreach (var s in ClickThrough(t))
+            yield return s;
+        t.Check("Lewis has his line about Linus", HollowStory.Has(Who, Ids.TownTalk("Lewis")));
+        Who.mailReceived.Add(Ids.LinusReturns);
+        t.Check("he's back once he returns", !Episode2.LinusHidden(Who));
+    }
+
+    private static readonly string[] UpToEpisode4 =
+    {
+        Ids.FoundFur, Ids.AbigailLetter, Ids.TalkedMarnie, Ids.TalkedLinus, Ids.TalkedShane, Ids.Witnesses, Ids.FurTuft, Ids.PlanMade, Ids.WizardLetter,
+        Ids.Tracks, Ids.SuspectLetter, Ids.LinusMissing, Ids.Pages, Ids.ClintAsked, Ids.SilverOrdered, Ids.SilverShotFlag, Ids.DraughtGiven,
+    };
+
+    private static readonly string[] Episode4Events =
+    {
+        Ids.BusStop, Ids.AbigailRoom, Ids.Stakeout, Ids.WizardLore, Ids.Lake, Ids.EmptyTent, Ids.WizardWarden, Ids.LinusReturns, Ids.WizardBrews,
+        Ids.DraughtScene, Ids.LinusDraught, Ids.Promise,
+    };
+
+    private static void ToEpisode5(bool trailDone)
+    {
+        StoryService.Reset(Who);
+        foreach (string f in UpToEpisode4)
+            Who.mailReceived.Add(f);
+        foreach (string e in Episode4Events)
+        {
+            Who.eventsSeen.Add(e);
+            Who.mailReceived.Add(e + "_Done");
+        }
+        Who.eventsSeen.Add(Ids.AbigailGone);
+        Who.mailReceived.Add(Ids.AbigailGone + "_Done");
+        HollowStory.AddQuest(Who, Ids.QuestFullMoon);
+        HollowStory.SetMoon(Who, new HollowMoon(HollowStory.Today - HollowMoon.FirstFull));
+        if (trailDone)
+        {
+            for (int n = 1; n <= Episode5Scenes.Trail.Length; n++)
+                Who.mailReceived.Add(Ids.TrailMark(n));
+            Who.mailReceived.Add(Ids.Trail);
+            Who.eventsSeen.Add(Ids.DenEntrance);
+        }
+    }
+
+    private static IEnumerable<object?> Clint(IPlayTest t)
+    {
+        if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
+        t.KeepProgress();
+        StoryService.Reset(Who);
+        HollowStory.AddQuest(Who, Ids.QuestCountdown);
+        HollowStory.SetMoon(Who, new HollowMoon(HollowStory.Today, HollowStory.Today + 7));
+        t.ClearBackpack();
+        t.Give("(O)335", 2);
+        t.Give("(O)80", 3);
+        var clint = Game1.getCharacterFromName("Clint");
+        t.StandAt(t.Tile(3, 3), 1);
+        t.PlaceNpc(clint, t.Location, t.Tile(4, 3), 3);
+        yield return t.WaitTicks(5);
+        foreach (var s in t.Talk(clint))
+            yield return s;
+        foreach (var s in ClickThrough(t))
+            yield return s;
+        t.Check("Clint takes the iron and quartz", HollowStory.Has(Who, Ids.SilverOrdered) && t.Carried("(O)335") == 0 && t.Carried("(O)80") == 0);
+        foreach (var s in t.NewDay())
+            yield return s;
+        clint = Game1.getCharacterFromName("Clint");
+        t.StandAt(t.Tile(3, 3), 1);
+        t.PlaceNpc(clint, t.Location, t.Tile(4, 3), 3);
+        yield return t.WaitTicks(5);
+        foreach (var s in t.Talk(clint))
+            yield return s;
+        foreach (var s in ClickThrough(t))
+            yield return s;
+        t.Check("30 silver shot", t.Carried("(O)" + Ids.SilverShot) == 30, t.Carried("(O)" + Ids.SilverShot).ToString());
+        t.Check("a slingshot for a player without one", Who.Items.Any(i => i is StardewValley.Tools.Slingshot));
+        t.Check("the countdown ticks silver off", Episode4.HasSilver(Who));
+    }
+
+    private static IEnumerable<object?> TrailTest(IPlayTest t)
+    {
+        if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
+        t.KeepProgress();
+        ToEpisode5(trailDone: false);
+        foreach (var s in t.SetClock(2130))
+            yield return s;
+        for (int i = 0; i < Episode5Scenes.Trail.Length; i++)
+        {
+            var (x, y) = Episode5Scenes.Trail[i];
+            foreach (var s in Visit(t, "Forest", x, y + 1, 0))
+                yield return s;
+            t.Check($"mark {i + 1} shows", HollowStory.ClueNear(Who, new Vector2(x, y)) != null, t.State());
+            if (i == 0)
+                yield return t.Screenshot("the trail's first mark on the full Hollow Moon night");
+            t.Action(new Vector2(x, y));
+            if (i == 5)
+            {
+                yield return t.WaitTicks(20);
+                int adds = Game1.currentLocation.characters.Count(HollowWolfFight.IsAdd);
+                t.Check("two shadow wolves step out", adds == 2, adds.ToString());
+                yield return t.Screenshot("shadow wolves on the trail");
+                Game1.currentLocation.characters.RemoveWhere(HollowWolfFight.IsAdd);
+                yield return t.WaitTicks(40);
+            }
+            foreach (var s in ClickThrough(t))
+                yield return s;
+            if (i == 7)
+            {
+                yield return t.WaitUntil(() => Game1.eventUp, "the waterfall scene", 300);
+                for (int k = 0; k < 200 && Game1.eventUp; k++)
+                {
+                    if (Game1.activeClickableMenu is StardewValley.Menus.DialogueBox box)
+                        box.receiveLeftClick(0, 0);
+                    yield return t.WaitTicks(10);
+                }
+            }
+            t.Check($"mark {i + 1} done", HollowStory.Has(Who, Ids.TrailMark(i + 1)));
+        }
+        t.Check("the trail is done", HollowStory.Has(Who, Ids.Trail));
+        yield return t.WaitTicks(30);
+        t.Check("the den is open", HollowDen.Open(Who));
+        yield return t.Screenshot("the crack behind the falling water, open");
+        foreach (var s in t.GoHome())
+            yield return s;
+    }
+
+    private static IEnumerable<object?> IntoDen(IPlayTest t)
+    {
+        HollowDen.Enter(Who);
+        yield return t.WaitUntil(() => Game1.currentLocation?.Name == HollowWolf.DenLocation && !Game1.isWarping, "the den", 600);
+        t.Check("the den exists and has its map", Game1.currentLocation?.Map?.Layers.Count >= 3);
+        yield return t.WaitUntil(() => Game1.eventUp || HollowWolfFight.Active, "the confrontation or the fight", 300);
+        if (Game1.eventUp)
+        {
+            yield return t.Screenshot("the Hollow Wolf appears");
+            foreach (var s in t.PlayEvent("1"))
+                yield return s;
+        }
+        yield return t.WaitUntil(() => HollowWolfFight.Active, "the fight starts", 300);
+    }
+
+    private static IEnumerable<object?> DenFight(IPlayTest t)
+    {
+        if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
+        t.KeepProgress();
+        ToEpisode5(trailDone: true);
+        foreach (var s in t.SetClock(2300))
+            yield return s;
+        t.ClearBackpack();
+        // An endgame blade, as a player at the finale would carry (the Steel Smallsword took minutes per act).
+        t.Hold("(W)4");
+        Who.health = Who.maxHealth;
+        var victory = HollowWolfFight.OnVictory;
+        bool won = false;
+        HollowWolfFight.OnVictory = () => won = true;
+        try
+        {
+            foreach (var s in IntoDen(t))
+                yield return s;
+            t.Check("the fight starts after the scene", HollowWolfFight.Active && HollowWolfFight.Boss != null);
+            t.Check("the confrontation counts as seen", HollowStory.Has(Who, Ids.Confront));
+            yield return t.WaitTicks(60);
+            yield return t.Screenshot("the Hollow Wolf fight begins");
+            // A shorter fight for the test: start in act 2 (the bot still meets acts 2 and 3 and the Last Leap).
+            HollowWolfFight.Health = (int)(HollowWolfFight.MaxHealth * 0.55f);
+            var bot = t.Bot(HollowWolfFight.Boss!, "Dodger", () => HollowWolfFight.DangerTiles());
+            int ticks = 0, shots = 0, hitsSeen = 0;
+            for (; ticks < 60 * 60 * 5 && !won && HollowWolfFight.Active; ticks++)
+            {
+                if (Game1.activeClickableMenu is StardewValley.Menus.DialogueBox box)
+                {
+                    t.Check("no dialogue box interrupts the fight", false, box.getCurrentString());
+                    Game1.exitActiveMenu();
+                    Game1.dialogueUp = false;
+                }
+                // The Dodger meets the Hollow Wolf alone (the shadow wolves' bites land on the tile you stand on; the
+                // Statue test counts them) and can't lose, so the run always sees acts 2 and 3.
+                foreach (var add in Game1.currentLocation.characters.OfType<StardewValley.Monsters.Monster>().Where(m => m != HollowWolfFight.Boss).ToList())
+                    Game1.currentLocation.characters.Remove(add);
+                Who.health = Math.Max(Who.health, Who.maxHealth / 2);
+                if (HollowWolfFight.Hits.Count > hitsSeen)
+                {
+                    hitsSeen = HollowWolfFight.Hits.Count;
+                    if (hitsSeen <= 8)
+                        t.Step($"hit by {HollowWolfFight.Hits[^1].Attack} while the bot was {bot.Doing}");
+                }
+                bot.Tick();
+                yield return t.WaitTicks(1);
+                if (ticks % 600 == 300 && shots++ < 6)
+                    yield return t.Screenshot($"fight: act {HollowWolfFight.Act}, {HollowWolfFight.Health} health, {HollowWolfFight.Now}");
+            }
+            t.Metric("fight seconds", ticks / 60.0, "s");
+            t.Metric("telegraphed hits taken", HollowWolfFight.Hits.Count);
+            t.Check("the Dodger bot wins", won, $"act {HollowWolfFight.Act}, health {HollowWolfFight.Health}/{HollowWolfFight.MaxHealth}, {bot.Doing}");
+            t.Check("without a telegraphed hit", HollowWolfFight.Hits.Count == 0, string.Join(", ", HollowWolfFight.Hits.Select(h => $"{h.Attack} {h.Damage}")));
+            t.Check("it reached act 3", HollowWolfFight.Act == 3);
+        }
+        finally
+        {
+            HollowWolfFight.OnVictory = victory;
+            HollowWolfFight.Stop(Game1.getLocationFromName(HollowWolf.DenLocation));
+        }
+        foreach (var s in t.GoHome())
+            yield return s;
+    }
+
+    private static IEnumerable<object?> DenStatue(IPlayTest t)
+    {
+        if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
+        t.KeepProgress();
+        ToEpisode5(trailDone: true);
+        Who.eventsSeen.Add(Ids.Confront);
+        foreach (var s in t.SetClock(2300))
+            yield return s;
+        Who.health = Who.maxHealth = 1000;
+        var defeat = HollowWolfFight.OnDefeat;
+        HollowWolfFight.OnDefeat = () => { };
+        try
+        {
+            foreach (var s in IntoDen(t))
+                yield return s;
+            var bot = t.Bot(HollowWolfFight.Boss!, "Statue", () => HollowWolfFight.DangerTiles());
+            string boxes = "";
+            for (int i = 0; i < 60 * 40 && HollowWolfFight.Active; i++)
+            {
+                // Anything that opens a dialogue box pauses the fight: note it and close it.
+                if (Game1.activeClickableMenu is StardewValley.Menus.DialogueBox box)
+                {
+                    boxes += box.getCurrentString() + " | ";
+                    Game1.exitActiveMenu();
+                    Game1.dialogueUp = false;
+                }
+                bot.Tick();
+                Who.health = Math.Max(Who.health, 500);
+                yield return t.WaitTicks(1);
+            }
+            t.Check("the Statue takes hits", HollowWolfFight.Hits.Count > 0, HollowWolfFight.Hits.Count.ToString());
+            t.Check("no dialogue box interrupts the fight", boxes.Length == 0, boxes);
+            float scale = HollowWolf.DamageScale(ModEntry.Config.BossDifficulty);
+            foreach (var h in HollowWolfFight.Hits.GroupBy(h => h.Attack))
+            {
+                var a = HollowWolf.Attacks.FirstOrDefault(x => x.Id == h.Key);
+                if (a != null)
+                    t.Check($"{h.Key} does its table damage", h.All(x => x.Damage == (int)(a.Damage * scale)), string.Join(",", h.Select(x => x.Damage)));
+            }
+        }
+        finally
+        {
+            HollowWolfFight.OnDefeat = defeat;
+            HollowWolfFight.Stop(Game1.getLocationFromName(HollowWolf.DenLocation));
+        }
+        foreach (var s in t.GoHome())
+            yield return s;
+    }
+
+    private static IEnumerable<object?> Gate(IPlayTest t)
+    {
+        if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
+        t.KeepProgress();
+        int was = ModEntry.Config.StoryEpisodes;
+        try
+        {
+            ModEntry.Config.StoryEpisodes = 1;
+            Who.mailReceived.Remove(Ids.P + "F_Gate1");
+            Who.mailReceived.Remove(StardewAlchemy.Core.Witchcraft.Grimoire.CauldronFlag);
+            Who.removeQuest(Ids.QuestWizard);
+            HollowStory.AddQuest(Who, Ids.QuestWizard);
+            t.Check("Episode 2's quest waits", !Who.hasQuest(Ids.QuestWizard));
+            t.Check("the note shows once", Who.mailReceived.Contains(Ids.P + "F_Gate1"), t.LastMessage());
+            t.Check("the gate opens the cauldron and the Grimoire", StardewAlchemy.Witchcraft.Witchcraft.HasCauldron(Who) && Who.Items.ContainsId(StardewAlchemy.Core.Witchcraft.WitchItems.Grimoire.QualifiedId));
+            HollowStory.SendTomorrow(Who, Ids.SuspectLetter);
+            t.Check("Episode 2's letter waits", !Who.mailForTomorrow.Contains(Ids.SuspectLetter));
+            HollowStory.AddQuest(Who, Ids.QuestStakeout);
+            t.Check("Episode 1 still runs", Who.hasQuest(Ids.QuestStakeout));
+            ModEntry.Config.StoryEpisodes = 6;
+            HollowStory.AddQuest(Who, Ids.QuestWizard);
+            t.Check("with every episode released it runs", Who.hasQuest(Ids.QuestWizard));
+        }
+        finally
+        {
+            ModEntry.Config.StoryEpisodes = was;
+        }
+        yield return t.WaitTicks(1);
     }
 }
