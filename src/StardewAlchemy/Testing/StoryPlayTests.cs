@@ -189,6 +189,16 @@ internal static class StoryPlayTests
         string said = t.StoryLog();
         t.Check("Abigail says to look by Marnie's coop", said.Contains("Marnie") && said.Contains("coop"), said.Length > 300 ? said[..300] : said);
         t.Check("no plan yet", !HollowStory.Has(Who, Ids.PlanMade));
+        t.Step("after the plan, she reminds you of the stakeout");
+        Who.mailReceived.Add(Ids.FurTuft);
+        Who.mailReceived.Add(Ids.PlanMade);
+        foreach (var s in t.Talk(abigail))
+            yield return s;
+        said = t.StoryLog();
+        t.Check("Abigail reminds you: ten o'clock, behind Marnie's coop", said.Contains("any dry night"), said.Length > 300 ? said[^300..] : said);
+        Who.mailReceived.Remove(Ids.FurTuft);
+        Who.mailReceived.Remove(Ids.PlanMade);
+        HollowStory.RefreshQuests();
         var quest = Who.questLog.FirstOrDefault(q => q.id.Value == Ids.QuestWitnesses);
         t.Check("the quest says to look by the coop", quest?.currentObjective == HollowStory.T("story.quest.witnesses.tuft"), quest?.currentObjective ?? "no quest");
     }

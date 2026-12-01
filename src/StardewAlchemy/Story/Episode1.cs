@@ -132,6 +132,10 @@ internal static class Episode1
                 .Run();
         }));
 
+        // Talking to Abigail before the stakeout: she reminds you when and where (it waits for any dry night).
+        S.Talks.Add(new S.Talk("Abigail", (who, _) => S.Has(who, Ids.PlanMade) && !S.Has(who, Ids.Stakeout), (who, npc) =>
+            Conversation.With().Say(npc, S.T("story.e1-stakeout-reminder")).Run()));
+
         // 1.5 The stakeout: near the coop, 10 PM to midnight, from the night set, not in rain.
         S.Scenes.Add(new S.Scene(Ids.Stakeout, Episode1Scenes.StakeoutLocation,
             who => S.Has(who, Ids.PlanMade) && S.Today >= StakeoutNight(who) && Game1.timeOfDay is >= 2200 and < 2400 && !Game1.IsRainingHere(who.currentLocation)
