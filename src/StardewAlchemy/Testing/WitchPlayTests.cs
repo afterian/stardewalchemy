@@ -309,9 +309,12 @@ internal static class WitchPlayTests
     private static IEnumerable<object?> NotebookTest(IPlayTest t)
     {
         Clear(t);
-        Who.mailReceived.Add(Core.Story.HollowIds.AbigailRoom);
+        foreach (string f in new[] { Core.Story.HollowIds.FoundFur, Core.Story.HollowIds.AbigailLetter, Core.Story.HollowIds.AbigailRoom, Core.Story.HollowIds.TalkedLinus })
+            Who.mailReceived.Add(f);
         t.StandAt(t.Tile(4, 3), 2);
         t.Hold("(O)" + Core.Story.HollowIds.AbigailsNotebook);
+        var lines = GrimoireMenu.NextLines(Who);
+        t.Check("what to do next lists the witnesses still to see", lines.Count == 4 && lines.Any(l => l.Contains("Shane")) && lines.Any(l => l.Contains("Marnie")) && !lines.Skip(1).Any(l => l.Contains("Linus,")), string.Join(" | ", lines));
         t.Check("the action button opens the notebook", t.Action(t.Tile(4, 4)) && Game1.activeClickableMenu is GrimoireMenu);
         t.Check("at the mystery", (Game1.activeClickableMenu as GrimoireMenu)?.Chapter == Grimoire.Mystery, $"chapter {(Game1.activeClickableMenu as GrimoireMenu)?.Chapter}");
         yield return t.Screenshot("Abigail's notebook");

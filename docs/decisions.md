@@ -70,3 +70,8 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
   to her room at the back of the shop in the daytime, and talking to her anywhere before the scene says the same.
 - **Abigail's notebook opens the book:** hold it and press the action button (right-click, A); it opens at the
   Mystery chapter. Before this it did nothing.
+- **What to do next (user: "I got kind of lost"):** the notebook and the Grimoire open on the Mystery chapter with a
+  "What to do next" page on the right: who, where and when for the next step, listing only the witnesses or diary
+  pages still to do, through all six episodes, and "coming in a later update" at the release gate (`Core/Story/StoryNext.cs`).
+- **The fence clue:** back to Abigail with the three witnesses but no fur tuft, she says to look along the fence by
+  Marnie's coop, and the quest's objective says the same. The 6.5 notebook scene no longer waits for Abigail to be home.

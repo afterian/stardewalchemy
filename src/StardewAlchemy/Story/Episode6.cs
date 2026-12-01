@@ -67,10 +67,10 @@ internal static class Episode6
                 who.addItemByMenuIfNecessary(ItemRegistry.Create("(O)206"));
             }));
 
-        // 6.5 Abigail's notebook: her room, 9 AM-9 PM, after the lesson and the party, with her at home.
+        // 6.5 Abigail's notebook: her room, 9 AM-9 PM, after the lesson and the party (the scene brings her to her room,
+        // as in 1.1, so her schedule can't keep a player waiting).
         S.Scenes.Add(new S.Scene(Ids.NotebookScene, Episode1Scenes.RoomLocation,
-            who => S.Has(who, Ids.WizardLesson) && S.Has(who, Ids.SaloonParty) && Game1.timeOfDay is >= 900 and < 2100
-                   && Game1.getCharacterFromName("Abigail")?.currentLocation?.Name == Episode1Scenes.RoomLocation,
+            who => S.Has(who, Ids.WizardLesson) && S.Has(who, Ids.SaloonParty) && Game1.timeOfDay is >= 900 and < 2100,
             () => Sc.Notebook(Line),
             who =>
             {

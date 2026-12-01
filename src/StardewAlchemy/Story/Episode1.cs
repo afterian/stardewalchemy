@@ -104,10 +104,15 @@ internal static class Episode1
             who => S.Has(who, Ids.TalkedMarnie) && !S.Has(who, Ids.FurTuft), who =>
             {
                 S.Set(who, Ids.FurTuft);
+                S.RefreshQuests();
                 who.currentLocation.playSound("discoverMineral");
                 Conversation.With().Do(() => S.GiveItem(who, "(O)" + Ids.GreyFurTuft))
                     .Think(S.T("story.e1-tuft.1")).Think(S.T("story.e1-tuft.2")).Run();
             }));
+
+        // Back to Abigail with the witnesses but not the tuft: she says what's missing (a play tester was stuck here).
+        S.Talks.Add(new S.Talk("Abigail", (who, _) => S.Has(who, Ids.Witnesses) && !S.Has(who, Ids.FurTuft) && !S.Has(who, Ids.PlanMade), (who, npc) =>
+            Conversation.With().Say(npc, S.T("story.e1-need-tuft")).Run()));
 
         // 1.4 Abigail makes a plan.
         S.Talks.Add(new S.Talk("Abigail", (who, _) => S.Has(who, Ids.Witnesses) && S.Has(who, Ids.FurTuft) && !S.Has(who, Ids.PlanMade), (who, npc) =>
@@ -162,7 +167,9 @@ internal static class Episode1
     public static string WitnessObjective(Farmer? who)
     {
         int done = who == null ? 0 : WitnessCount(who);
-        return done >= 3 ? S.T("story.quest.witnesses.done") : S.T("story.quest.witnesses.objective", new { done });
+        if (done >= 3)
+            return S.T(who != null && !S.Has(who, Ids.FurTuft) ? "story.quest.witnesses.tuft" : "story.quest.witnesses.done");
+        return S.T("story.quest.witnesses.objective", new { done });
     }
 
     private const string LetterReadKey = Core.BuildInfo.UniqueId + "/AbigailLetterRead";

@@ -168,6 +168,23 @@ internal sealed class GrimoireMenu : IClickableMenu
             }
     }
 
+    /// <summary>The story's next step (Core StoryNext), on the right page of the Mystery until a page is picked.</summary>
+    public static IReadOnlyList<string> NextLines(Farmer who) =>
+        Core.Story.StoryNext.For(GrimoireBook.Has(who), Math.Clamp(ModEntry.Config?.StoryEpisodes ?? 6, 1, 6)).Select(k => T("story.next." + k)).ToList();
+
+    private void DrawNext(SpriteBatch b)
+    {
+        int y = yPositionOnScreen + 80;
+        Utility.drawTextWithShadow(b, T("story.next.title"), Game1.dialogueFont, new Vector2(RightX, y), Game1.textColor);
+        y += 72;
+        foreach (string line in NextLines(Game1.player))
+        {
+            string parsed = Game1.parseText(line, Game1.smallFont, PageW);
+            Utility.drawTextWithShadow(b, parsed, Game1.smallFont, new Vector2(RightX, y), Game1.textColor);
+            y += (int)Game1.smallFont.MeasureString(parsed).Y + 16;
+        }
+    }
+
     public override void receiveScrollWheelAction(int direction) =>
         scroll = Math.Clamp(scroll + (direction > 0 ? -1 : 1), 0, Math.Max(0, Entries.Count - Rows));
 
@@ -220,7 +237,9 @@ internal sealed class GrimoireMenu : IClickableMenu
 
         // Right page: the chosen page.
         var chosen = entries.FirstOrDefault(e => e.Id == Selected && e.IsOpen(has));
-        if (chosen == null)
+        if (chosen == null && Chapter == Grimoire.Mystery)
+            DrawNext(b);
+        else if (chosen == null)
             Utility.drawTextWithShadow(b, Game1.parseText(T("grimoire.pick"), Game1.smallFont, PageW), Game1.smallFont, new Vector2(RightX, yPositionOnScreen + 80), Game1.textColor * 0.7f);
         else
             DrawPage(b, chosen);
