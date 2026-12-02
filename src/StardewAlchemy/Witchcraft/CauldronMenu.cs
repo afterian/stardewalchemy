@@ -6,6 +6,7 @@ using StardewValley;
 using StardewValley.BellsAndWhistles;
 using StardewValley.Menus;
 using StardewValley.Objects;
+using StardewValley.Tools;
 
 namespace StardewAlchemy.Witchcraft;
 
@@ -33,14 +34,26 @@ internal sealed class CauldronMenu : IClickableMenu
         this.cauldron = cauldron;
         this.location = location;
         int x = xPositionOnScreen, y = yPositionOnScreen;
-        baseSlot = new ClickableComponent(new Rectangle(x + 64, y + 120, 72, 72), "base") { myID = 1, rightNeighborID = 2 };
-        mainSlot = new ClickableComponent(new Rectangle(x + 176, y + 120, 72, 72), "main") { myID = 2, leftNeighborID = 1, rightNeighborID = 3 };
+        // Controller ids well clear of the backpack's (0-35) and the game's (101-107, 12340+), so the stick moves
+        // between the slots, the buttons and the backpack: slots above the buttons, the buttons above the backpack.
+        baseSlot = new ClickableComponent(new Rectangle(x + 64, y + 120, 72, 72), "base") { myID = BaseId, rightNeighborID = BaseId + 1, downNeighborID = BrewId };
+        mainSlot = new ClickableComponent(new Rectangle(x + 176, y + 120, 72, 72), "main") { myID = BaseId + 1, leftNeighborID = BaseId, rightNeighborID = BaseId + 2, downNeighborID = BrewId + 1 };
         for (int i = 0; i < addInSlots.Length; i++)
-            addInSlots[i] = new ClickableComponent(new Rectangle(x + 336 + i * 96, y + 120, 72, 72), "addin" + i) { myID = 3 + i, leftNeighborID = 2 + i, rightNeighborID = 4 + i };
-        brewButton = new ClickableComponent(new Rectangle(x + 64, y + 230, 180, 56), "brew") { myID = 10, rightNeighborID = 11, downNeighborID = 0 };
-        bottleButton = new ClickableComponent(new Rectangle(x + 264, y + 230, 180, 56), "bottle") { myID = 11, leftNeighborID = 10, rightNeighborID = 12, downNeighborID = 0 };
-        tipButton = new ClickableComponent(new Rectangle(x + 464, y + 230, 180, 56), "tip") { myID = 12, leftNeighborID = 11, downNeighborID = 0 };
-        inventory = new InventoryMenu(x + (W - 12 * 64) / 2, y + H - 3 * 64 - 48, true, highlightMethod: item => item != null && (Brewing.IsIngredient(item.QualifiedItemId) || Brewing.BaseOf(item.QualifiedItemId) != BrewBase.None));
+            addInSlots[i] = new ClickableComponent(new Rectangle(x + 336 + i * 96, y + 120, 72, 72), "addin" + i)
+            {
+                myID = BaseId + 2 + i, leftNeighborID = BaseId + 1 + i, rightNeighborID = i == addInSlots.Length - 1 ? -1 : BaseId + 3 + i, downNeighborID = BrewId + 1 + i,
+            };
+        brewButton = new ClickableComponent(new Rectangle(x + 64, y + 230, 180, 56), "brew") { myID = BrewId, rightNeighborID = BrewId + 1, upNeighborID = BaseId + 1, downNeighborID = 1 };
+        bottleButton = new ClickableComponent(new Rectangle(x + 264, y + 230, 180, 56), "bottle") { myID = BrewId + 1, leftNeighborID = BrewId, rightNeighborID = BrewId + 2, upNeighborID = BaseId + 2, downNeighborID = 4 };
+        tipButton = new ClickableComponent(new Rectangle(x + 464, y + 230, 180, 56), "tip") { myID = BrewId + 2, leftNeighborID = BrewId + 1, upNeighborID = BaseId + 3, downNeighborID = 7 };
+        inventory = new InventoryMenu(x + (W - 12 * 64) / 2, y + H - 3 * 64 - 48, true, highlightMethod: item => item != null
+            && (Brewing.IsIngredient(item.QualifiedItemId) || Brewing.BaseOf(item.QualifiedItemId) != BrewBase.None || item is WateringCan));
+        // The backpack's top row goes up to the button above it.
+        foreach (var slot in inventory.inventory.Take(12))
+        {
+            int col = slot.myID % 12;
+            slot.upNeighborID = col < 4 ? BrewId : col < 7 ? BrewId + 1 : BrewId + 2;
+        }
         allClickableComponents = new List<ClickableComponent> { baseSlot, mainSlot, brewButton, bottleButton, tipButton };
         allClickableComponents.AddRange(addInSlots);
         allClickableComponents.AddRange(inventory.inventory);
@@ -48,9 +61,24 @@ internal sealed class CauldronMenu : IClickableMenu
             snapToDefaultClickableComponent();
     }
 
+    internal const int BaseId = 9001, BrewId = 9010;
+
+    /// <summary>For the play tests: the component the stick moves to from <paramref name="from"/> (0 up, 1 right, 2 down, 3 left).</summary>
+    internal ClickableComponent? Neighbor(ClickableComponent from, int direction) => getComponentWithID(direction switch
+    {
+        0 => from.upNeighborID, 1 => from.rightNeighborID, 2 => from.downNeighborID, _ => from.leftNeighborID,
+    });
+
+    internal ClickableComponent BaseSlot => baseSlot;
+    internal ClickableComponent BrewButton => brewButton;
+    internal ClickableComponent BottleButton => bottleButton;
+    internal InventoryMenu Inventory => inventory;
+    internal string Message => message;
+
     public override void snapToDefaultClickableComponent()
     {
-        currentlySnappedComponent = inventory.inventory.FirstOrDefault() ?? mainSlot;
+        // An empty pot starts on the Base slot (fill it with water), else on the backpack.
+        currentlySnappedComponent = State.Base == BrewBase.None && State.Brewing == null ? baseSlot : inventory.inventory.FirstOrDefault() ?? mainSlot;
         snapCursorToCurrentSnappedComponent();
     }
 
@@ -86,6 +114,13 @@ internal sealed class CauldronMenu : IClickableMenu
         if (phase is CauldronPhase.Brewing or CauldronPhase.Ready)
             return;
 
+        // The Base slot: water from the watering can in the backpack (no need to hold it).
+        if (baseSlot.containsPoint(x, y) && state.Base == BrewBase.None)
+        {
+            message = FillWithWater() ?? message;
+            return;
+        }
+
         // Take an ingredient back out (the base is water or milk and is lost).
         if (mainSlot.containsPoint(x, y) && state.Main != null && state.AddIns.Count == 0)
         {
@@ -111,6 +146,8 @@ internal sealed class CauldronMenu : IClickableMenu
     {
         var state = State;
         string id = item.QualifiedItemId;
+        if (item is WateringCan)
+            return state.Base == BrewBase.None ? FillWithWater() : T("cauldron.has-base");
         if (state.Base == BrewBase.None && Brewing.BaseOf(id) == BrewBase.Milk)
         {
             Witchcraft.SetState(cauldron, state.WithBase(BrewBase.Milk));
@@ -136,6 +173,21 @@ internal sealed class CauldronMenu : IClickableMenu
         }
         Game1.playSound("cancel");
         return state.Main == null ? T("cauldron.not-main") : T("cauldron.not-addin");
+    }
+
+    /// <summary>Pours water from the first watering can in the backpack that has some. Returns a message, or null if it went in.</summary>
+    private string? FillWithWater()
+    {
+        var can = Who.Items.OfType<WateringCan>().OrderByDescending(c => c.WaterLeft).FirstOrDefault();
+        if (can == null || can.WaterLeft <= 0)
+        {
+            Game1.playSound("cancel");
+            return T(can == null ? "cauldron.no-can" : "cauldron.can-empty");
+        }
+        can.WaterLeft = Math.Max(0, can.WaterLeft - 4);
+        Witchcraft.SetState(cauldron, State.WithBase(BrewBase.Water));
+        Game1.playSound("slosh");
+        return T("cauldron.water-in");
     }
 
     private static string Name(string? qualifiedId) => qualifiedId == null ? "" : ItemRegistry.GetDataOrErrorItem(qualifiedId).DisplayName;

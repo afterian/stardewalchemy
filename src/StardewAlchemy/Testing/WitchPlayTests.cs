@@ -323,7 +323,7 @@ internal static class WitchPlayTests
         var who = Who;
         Werewolf.Revert(who, quiet: true);
         foreach (string f in new[] { WC.CauldronFlag, Core.Story.HollowIds.Bitten, Core.Story.HollowIds.BiteCured, Core.Story.HollowIds.StoryComplete,
-                     Brewing.WerewolfDraught.LearnFlag, Brewing.WolfsbaneDraught.LearnFlag })
+                     Brewing.WerewolfDraught.LearnFlag, Brewing.WolfsbaneDraught.LearnFlag, WC.StarterVialsFlag })
             who.mailReceived.Remove(f);
 
         t.Step("the morning after the stakeout, the cauldron is at the door");
@@ -334,12 +334,44 @@ internal static class WitchPlayTests
         t.Check("the cure isn't, yet", !WC.Knows(who, Brewing.WolfsbaneDraught));
         t.CloseMenu();
 
-        t.Step("water and the fur tuft, with no decorations");
+        t.Check("with a few empty vials", t.Carried(WitchItems.EmptyVial.QualifiedId) == WC.StarterVials, $"{t.Carried(WitchItems.EmptyVial.QualifiedId)} vials");
+
+        t.Step("in the pot, as a player would: water from the can in the backpack, the fur tuft, Brew");
         var cauldron = PlaceFurniture(t, WitchDecor.Cauldron.QualifiedId, t.Tile(4, 2));
         t.StandAt(t.Tile(4, 3), 0);
         t.Give("(O)" + Core.Story.HollowIds.GreyFurTuft, 1);
-        WC.SetState(cauldron, CauldronState.Empty.WithBase(BrewBase.Water).WithMain("(O)" + Core.Story.HollowIds.GreyFurTuft));
-        t.Check("it brews with no cauldron power", WC.StartBrew(cauldron, t.Location, who) == "");
+        t.Hold("(T)WateringCan");
+        if (who.CurrentTool is StardewValley.Tools.WateringCan can)
+            can.WaterLeft = can.waterCanMax;
+        t.HoldNothing();
+        if (!who.Items.Any(i => i is StardewValley.Tools.WateringCan))
+            who.addItemToInventory(ItemRegistry.Create("(T)WateringCan"));
+        foreach (var c in who.Items.OfType<StardewValley.Tools.WateringCan>())
+            c.WaterLeft = c.waterCanMax;
+        var pot = new CauldronMenu(cauldron, t.Location);
+        Game1.activeClickableMenu = pot;
+        yield return t.WaitTicks(5);
+        t.Check("a controller can reach Brew from the backpack", pot.Neighbor(pot.Inventory.inventory[0], 0) == pot.BrewButton);
+        t.Check("and the Base slot from Brew", pot.Neighbor(pot.BrewButton, 0) is { } up && pot.Neighbor(up, 3) == pot.BaseSlot);
+        t.Check("and Brew from the Base slot", pot.Neighbor(pot.BaseSlot, 2) == pot.BrewButton);
+        pot.receiveLeftClick(pot.BaseSlot.bounds.Center.X, pot.BaseSlot.bounds.Center.Y);
+        t.Check("the Base slot pours water from the can", WC.StateOf(cauldron).Base == BrewBase.Water, pot.Message);
+        int fur = who.Items.IndexOf(who.Items.First(i => i?.QualifiedItemId == "(O)" + Core.Story.HollowIds.GreyFurTuft));
+        var furSlot = pot.Inventory.inventory[fur].bounds.Center;
+        pot.receiveLeftClick(furSlot.X, furSlot.Y);
+        t.Check("the fur tuft goes in", WC.StateOf(cauldron).Main == "(O)" + Core.Story.HollowIds.GreyFurTuft, pot.Message);
+        pot.receiveLeftClick(pot.BrewButton.bounds.Center.X, pot.BrewButton.bounds.Center.Y);
+        t.Check("it brews with no cauldron power", WC.StateOf(cauldron).PhaseAt(WC.Now) == CauldronPhase.Brewing, pot.Message);
+        yield return t.Screenshot("brewing the Werewolf Draught");
+        t.CloseMenu();
+        foreach (var s in t.TimePasses(Brewing.WerewolfDraught.Minutes / 10))
+            yield return s;
+        pot = new CauldronMenu(cauldron, t.Location);
+        Game1.activeClickableMenu = pot;
+        yield return t.WaitTicks(5);
+        pot.receiveLeftClick(pot.BottleButton.bounds.Center.X, pot.BottleButton.bounds.Center.Y);
+        t.Check("it bottles into the starter vials", t.Carried(WitchItems.WerewolfDraught.QualifiedId) == Brewing.WerewolfDraught.Doses, pot.Message);
+        t.CloseMenu();
 
         t.Step("drink it before the story ends");
         WC.Drink(who, WitchItems.WerewolfDraught, 0);

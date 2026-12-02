@@ -39,7 +39,11 @@ internal static class Witchcraft
             prefix: new HarmonyMethod(typeof(Witchcraft), nameof(Before_FurnitureAction)));
         harmony.Patch(AccessTools.Method(typeof(Farmer), nameof(Farmer.doneEating)),
             prefix: new HarmonyMethod(typeof(Witchcraft), nameof(Before_DoneEating)));
-        helper.Events.GameLoop.DayStarted += (_, _) => LearnRecipes(Game1.player);
+        helper.Events.GameLoop.DayStarted += (_, _) =>
+        {
+            LearnRecipes(Game1.player);
+            GiveStarterVials(Game1.player);
+        };
         helper.Events.GameLoop.SaveLoaded += (_, _) => LearnRecipes(Game1.player);
         helper.Events.GameLoop.TimeChanged += (_, _) => ShedFur();
         helper.Events.GameLoop.UpdateTicked += (_, _) => NightVision();
@@ -76,6 +80,24 @@ internal static class Witchcraft
             who.addItemByMenuIfNecessary(ItemRegistry.Create(WitchDecor.Cauldron.QualifiedId));
         if (giveCauldron && !who.Items.ContainsId(WitchItems.Grimoire.QualifiedId))
             who.addItemByMenuIfNecessary(ItemRegistry.Create(WitchItems.Grimoire.QualifiedId));
+        if (giveCauldron)
+            GiveStarterVials(who);
+    }
+
+    public static readonly string StarterVialsFlag = Ids.Flag("StarterVials");
+    public const int StarterVials = 6;
+
+    /// <summary>
+    /// A few Empty Vials with the cauldron, once (play test 2026-12-02: the first Werewolf Draught comes long before
+    /// most farms have Refined Quartz, so it could be brewed but not bottled). Saves that had the cauldron already get
+    /// them the next morning.
+    /// </summary>
+    public static void GiveStarterVials(Farmer who)
+    {
+        if (!HasCauldron(who) || who.mailReceived.Contains(StarterVialsFlag))
+            return;
+        who.mailReceived.Add(StarterVialsFlag);
+        who.addItemByMenuIfNecessary(ItemRegistry.Create(WitchItems.EmptyVial.QualifiedId, StarterVials));
     }
 
     /// <summary>Teaches the crafting recipes for the tiers the player has reached (tier 1 with the cauldron, 2 after 3 brews, 3 after 10).</summary>

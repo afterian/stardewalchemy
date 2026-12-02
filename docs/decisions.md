@@ -109,3 +109,16 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
 - **Wolf form sheds fur** (user: "occasionally drop a fur so you can keep making the" potions): already 4% each 10 game
   minutes (about 4-5 a full wolf day); now with a rustle so it's noticed, and a play test.
 - The Wolfman rage form stays off; it may become a high-level unlock later (ask first).
+
+## 2026-12-02: brewing the Werewolf Draught on the Steam Deck (play test)
+
+- The user could not make the Werewolf Draught on the Deck. Three causes, all fixed:
+  - **Controller:** the cauldron menu's slot and button ids clashed with the backpack's (0-35), so the stick jumped
+    to the wrong places and could not go up from the backpack to Brew. They now use 9001+ and the stick moves
+    slots -> buttons -> backpack and back.
+  - **Water:** the only way in was holding the watering can and pressing the action button on the pot. Now the
+    Base slot in the menu (or picking the watering can in the backpack there) pours water from the can, no holding.
+  - **Vials:** bottling needs Empty Vials (Refined Quartz), which an early farm rarely has. The cauldron now comes
+    with 6 Empty Vials, once; saves that already have the cauldron get them the next morning (`F_StarterVials`).
+- The Grimoire's Werewolf Draught page, the Brewing page, the cauldron arrival note and the menu hints spell out the
+  steps. "Water" is the watering can (with water in it), never an item.
