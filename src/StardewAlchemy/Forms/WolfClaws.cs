@@ -9,12 +9,13 @@ using StardewValley.Tools;
 namespace StardewAlchemy.Forms;
 
 /// <summary>
-/// The werewolf's claws as tools (docs/wolf-levels.md, "Claws as tools"): a swipe or pounce cuts weeds and grass like a
-/// sword, chops trees, stumps, logs and twigs like an axe, and breaks stones, ore, gem nodes, boulders, the Mines' big
-/// rocks and barrels like a pickaxe. Each target goes through the game's own tool code with a hidden axe or pickaxe
-/// whose upgrade level comes from the wolf level, so drops, Foraging and Mining XP, professions, stats and quests work
-/// as with the real tools. Things the game keeps a player from breaking by accident stay safe: tapped trees, Town
-/// trees, fruit trees, saplings, giant crops, bushes and anything the player placed.
+/// The werewolf's claws as basic tools (docs/wolf-levels.md, "Claws as tools"): a swipe or pounce cuts weeds and grass
+/// like a sword, chops grown trees, their stumps and twigs like a copper axe, and breaks plain stones and copper nodes
+/// like a copper pickaxe (and the Mines' barrels, as a sword would), at every wolf level (<see cref="ClawTargets"/>). Each target goes through the game's own tool
+/// code with a hidden axe or pickaxe, so drops, Foraging and Mining XP, professions and stats work as with the tools.
+/// Harder things (ore past copper, gem and other special nodes, boulders, large stumps, logs) clank and stay. Things a
+/// fight shouldn't wreck stay safe too: tapped trees, Town trees, fruit trees, saplings, giant crops, bushes and anything
+/// the player placed.
 /// </summary>
 internal static class WolfClaws
 {
@@ -22,28 +23,19 @@ internal static class WolfClaws
     private static MeleeWeapon? claws;
     private static ClawAxe? axe;
     private static ClawPickaxe? pickaxe;
-    private static double tooWeakShownAt = double.MinValue;
+    private static double tooHardShownAt = double.MinValue;
 
-    /// <summary>For play tests: the wolf level the last too-hard target asked for (0 = none yet).</summary>
-    public static int LastNeededLevel { get; set; }
+    /// <summary>For play tests: how many times the claws met something too hard.</summary>
+    public static int TooHardCount { get; private set; }
 
     public static void Init(IModHelper modHelper) => helper = modHelper;
 
-    /// <summary>The claws' tool strength now (0 basic to 4 iridium).</summary>
-    public static int ToolLevel(int wolfLevel) => WolfLevel.ClawToolLevel(wolfLevel);
-
-    /// <summary>
-    /// Starts one hit (a swipe hit or a pounce landing). A big stump or rock under several tiles of the same hit is hit
-    /// once, as with a tool swing (the game keys that on the tool's swing ticker).
-    /// </summary>
-    public static void NewHit(Farmer who, int wolfLevel)
+    /// <summary>Starts one hit (a swipe hit or a pounce landing).</summary>
+    public static void NewHit(Farmer who)
     {
         claws ??= new MeleeWeapon("0");
         axe ??= new ClawAxe();
         pickaxe ??= new ClawPickaxe();
-        int tool = ToolLevel(wolfLevel);
-        axe.upgradeLevel.Value = tool;
-        pickaxe.upgradeLevel.Value = tool;
         foreach (Tool t in new Tool[] { claws, axe, pickaxe })
         {
             t.lastUser = who;
@@ -52,11 +44,10 @@ internal static class WolfClaws
     }
 
     /// <summary>Breaks what a claw can on a tile. True if it touched something (the hit costs energy).</summary>
-    public static bool BreakAt(GameLocation location, Vector2 tile, Farmer who, int wolfLevel)
+    public static bool BreakAt(GameLocation location, Vector2 tile, Farmer who)
     {
         if (claws == null || axe == null || pickaxe == null)
-            NewHit(who, wolfLevel);
-        int tool = ToolLevel(wolfLevel);
+            NewHit(who);
         bool any = false;
         int x = (int)tile.X, y = (int)tile.Y;
 
@@ -99,72 +90,61 @@ internal static class WolfClaws
             else if (obj is BreakableContainer)
             {
                 any = true;
-                obj.performToolAction(claws); // removes itself and drops its loot when broken
+                obj.performToolAction(claws); // a sword breaks the Mines' barrels and crates too; removes itself and drops its loot
             }
             else if (obj.IsBreakableStone())
             {
-                any = true;
-                pickaxe!.DoFunction(location, x * 64 + 32, y * 64 + 32, 0, who);
-            }
-            else if (obj.Name.Contains("Boulder"))
-            {
-                if (tool < ClawTargets.MineBoulderLevel)
-                    TooWeak(location, tile, ClawTargets.MineBoulderLevel);
-                else
+                if (ClawTargets.BreaksStone(obj.ItemId))
                 {
                     any = true;
                     pickaxe!.DoFunction(location, x * 64 + 32, y * 64 + 32, 0, who);
                 }
+                else
+                    TooHard(location, tile);
             }
+            else if (obj.Name.Contains("Boulder"))
+                TooHard(location, tile);
         }
 
-        for (int i = location.resourceClumps.Count - 1; i >= 0; i--)
-        {
-            var clump = location.resourceClumps[i];
-            if (clump == null || clump is GiantCrop || !clump.getBoundingBox().Contains(x * 64, y * 64))
-                continue;
-            var need = clump.IsGreenRainBush() ? (ClawTool.Axe, 0) : ClawTargets.Clump(clump.parentSheetIndex.Value);
-            if (need is not { } n)
-                continue;
-            var (kind, level) = n;
-            if (tool < level)
-            {
-                TooWeak(location, tile, level);
-                continue;
-            }
-            any = true;
-            if (clump.performToolAction(kind == ClawTool.Axe ? axe : pickaxe, 1, clump.Tile))
-                location.resourceClumps.RemoveAt(i);
-        }
+        foreach (var clump in location.resourceClumps)
+            if (clump != null && clump is not GiantCrop && clump.getBoundingBox().Contains(x * 64, y * 64))
+                TooHard(location, tile);
 
         if (any)
             Rumble.rumble(0.1f, 60);
         return any;
     }
 
-    /// <summary>A stump, log or rock the claws can't break yet: a clank and, now and then, the wolf level it needs.</summary>
-    private static void TooWeak(GameLocation location, Vector2 tile, int toolLevel)
+    /// <summary>Something the claws can't break: a clank and, now and then, a word that it needs a real tool.</summary>
+    private static void TooHard(GameLocation location, Vector2 tile)
     {
-        int needed = WolfLevel.LevelForClawTool(toolLevel);
-        LastNeededLevel = needed;
+        TooHardCount++;
         location.playSound("clank", tile);
         double now = WolfActor.Now;
-        if (now - tooWeakShownAt < ClawTargets.TooWeakMessageMs)
+        if (now - tooHardShownAt < ClawTargets.TooHardMessageMs)
             return;
-        tooWeakShownAt = now;
-        Game1.addHUDMessage(HUDMessage.ForCornerTextbox(helper.Translation.Get("wolf.claws-too-weak", new { level = needed })));
+        tooHardShownAt = now;
+        Game1.addHUDMessage(HUDMessage.ForCornerTextbox(helper.Translation.Get("wolf.claws-too-hard")));
     }
 
-    /// <summary>The claws' axe: never costs energy itself (the swipe pays).</summary>
+    /// <summary>The claws' axe: copper strength, never costs energy itself (the swipe pays).</summary>
     private sealed class ClawAxe : Axe
     {
-        public ClawAxe() => isEfficient.Value = true;
+        public ClawAxe()
+        {
+            isEfficient.Value = true;
+            upgradeLevel.Value = ClawTargets.ToolLevel;
+        }
     }
 
-    /// <summary>The claws' pickaxe: never costs energy itself, and doesn't hit monsters (the swipe already did).</summary>
+    /// <summary>The claws' pickaxe: copper strength, no energy of its own, and it doesn't hit monsters (the swipe already did).</summary>
     private sealed class ClawPickaxe : Pickaxe
     {
-        public ClawPickaxe() => isEfficient.Value = true;
+        public ClawPickaxe()
+        {
+            isEfficient.Value = true;
+            upgradeLevel.Value = ClawTargets.ToolLevel;
+        }
 
         public override bool isHeavyHitter() => false;
     }

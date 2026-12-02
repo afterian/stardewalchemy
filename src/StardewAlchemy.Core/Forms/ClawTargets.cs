@@ -1,39 +1,42 @@
 namespace StardewAlchemy.Core.Forms;
 
-/// <summary>Which of the game's tools the werewolf's claws stand in for on a target.</summary>
-public enum ClawTool
-{
-    Axe,
-    Pickaxe,
-}
-
 /// <summary>
-/// What the werewolf's claws can break besides monsters (docs/wolf-levels.md, "Claws as tools"), and the tool upgrade
-/// level the game asks for. The claws act as that tool, so the game's own code drops the wood, stone, ore and gems and
-/// gives the Foraging and Mining XP. The wolf level sets how strong the claws are (<see cref="WolfLevel.ClawToolLevel"/>).
+/// What the werewolf's claws can break besides monsters (docs/wolf-levels.md, "Claws as tools"): basic things only
+/// (user, 2026-12-02: "Just basic stuff and copper nodes. T1"). Plain stones, copper nodes, grown trees and their
+/// stumps, twigs, weeds and grass, at copper-tool strength whatever the wolf level. No ore past copper, no gem, geode,
+/// mystic or coal nodes, no boulders, large stumps or hardwood logs: those still need the real tools.
 /// </summary>
 public static class ClawTargets
 {
-    /// <summary>
-    /// A resource clump by its sprite index (the game's <c>ResourceClump.parentSheetIndex</c>): the tool and the upgrade
-    /// level the game needs. Null for anything else (giant crops are left alone, so a fight on the farm can't fell one).
-    /// </summary>
-    public static (ClawTool Tool, int Level)? Clump(int index) => index switch
+    /// <summary>The claws chop and mine like a copper axe and pickaxe (tool upgrade level 1), at every wolf level.</summary>
+    public const int ToolLevel = 1;
+
+    /// <summary>Copper nodes (the Mines' and the Volcano's).</summary>
+    public static readonly string[] CopperNodes = { "751", "849" };
+
+    /// <summary>Breakable stones the claws leave alone: every ore past copper, gem, geode, mystic, coal and other special nodes.</summary>
+    public static readonly HashSet<string> TooHardStones = new()
     {
-        600 => (ClawTool.Axe, 1),       // large stump: copper axe
-        602 => (ClawTool.Axe, 2),       // large log: steel axe
-        672 => (ClawTool.Pickaxe, 2),   // boulder: steel pickaxe
-        148 or 622 => (ClawTool.Pickaxe, 3), // meteorite: gold pickaxe
-        752 or 754 or 756 or 758 => (ClawTool.Pickaxe, 0), // the Mines' big rocks
-        _ => null,
+        "290", "850",                    // iron
+        "764", "VolcanoGoldNode",        // gold
+        "765",                           // iridium
+        "95",                            // radioactive
+        "843", "844",                    // cinder shard
+        "46",                            // mystic stone
+        "2", "4", "6", "8", "10", "12", "14", "44", // gem nodes
+        "75", "76", "77",                // geode nodes
+        "816", "817", "818", "819",      // fossil, bone and clay nodes
+        "25",                            // mussel stone
+        "BasicCoalNode0", "BasicCoalNode1", "VolcanoCoalNode0", "VolcanoCoalNode1",
+        "CalicoEggStone_0", "CalicoEggStone_1", "CalicoEggStone_2",
     };
 
-    /// <summary>A "Boulder" object in the Mines needs a steel pickaxe.</summary>
-    public const int MineBoulderLevel = 2;
+    /// <summary>Whether the claws break a breakable stone (the game's "Stone" objects) with this item id.</summary>
+    public static bool BreaksStone(string itemId) => !TooHardStones.Contains(itemId);
 
     /// <summary>A tree is chopped once it's grown (stage 5); saplings and seeds are left alone, as a sword would.</summary>
     public const int TreeGrownStage = 5;
 
-    /// <summary>How long between two "your claws aren't strong enough" messages.</summary>
-    public const int TooWeakMessageMs = 3000;
+    /// <summary>How long between two "your claws can't break that" messages.</summary>
+    public const int TooHardMessageMs = 3000;
 }

@@ -62,25 +62,26 @@ Damage is per hit. A swipe is two hits in 480 ms; the pounce hits for 1.5x a swi
 
 ## Claws as tools
 
-The swipe and pounce work the farm and the Mines too (user, 2026-12-02: the wolf couldn't mine rocks or chop trees).
-Phase 1 had "no tools" on purpose, with claws that only cut weeds, grass and twigs and cracked small stones; now the
-claws stand in for the axe and pickaxe. Code: `src/StardewAlchemy/Forms/WolfClaws.cs`, `Core/Forms/ClawTargets.cs`.
+The swipe and pounce do basic farm and mine work too (user, 2026-12-02: the wolf couldn't mine rocks or chop trees;
+then "Not boulders or the hard wood. Just basic stuff and copper nodes. T1"). Phase 1 had "no tools" on purpose, with
+claws that only cut weeds, grass and twigs and cracked small stones. Code: `src/StardewAlchemy/Forms/WolfClaws.cs`,
+`Core/Forms/ClawTargets.cs`.
 
-- **What breaks:** weeds and grass (as a sword), trees, tree stumps, twigs, large stumps and logs (as an axe), stones,
-  ore and gem nodes, the Mines' big rocks, boulders and meteorites (as a pickaxe), and Mines barrels and crates.
-- **Same as the tools:** each target goes through the game's own tool code with a hidden axe or pickaxe, so the wood,
-  stone, ore, gems, hardwood, geodes, Mining and Foraging XP, professions, stats and secret notes all come as usual.
-- **Stronger with the wolf level:** the claws are as strong as a plain tool at levels 0-1, copper at 2-3 (large stumps),
-  steel at 4-6 (large logs, boulders), gold at 7-9 (meteorites) and iridium at 10. A swipe is two hits, so the claws
-  work about twice as fast as one swing of that tool. Something too hard clanks and says which wolf level can break it
-  (at most every 3 s). The Grimoire's Wolf level page shows the tool strength.
+- **What breaks:** weeds and grass (as a sword), grown trees, their stumps and twigs (as an axe), plain stones and copper
+  nodes (as a pickaxe), and the Mines' barrels and crates (as a sword).
+- **Copper strength at every wolf level:** the claws work like a copper axe and pickaxe and don't grow with the wolf
+  level. A swipe is two hits, so they're about twice as quick as one swing of that tool.
+- **Too hard, real tools only:** ore past copper (iron, gold, iridium, radioactive, cinder shards), gem, geode, mystic,
+  coal, fossil and other special nodes, boulders, large stumps, hardwood logs and the Mines' big rocks. They clank and,
+  at most every 3 s, say they need a real tool.
+- **Same as the tools:** each target goes through the game's own tool code with a hidden copper axe or pickaxe, so the
+  wood, stone, copper, geodes from stones, Mining and Foraging XP, professions and stats come as usual.
 - **Energy:** 2 a hit on things (4 a swipe), about what the tools cost; monsters stay free.
 - **Kept safe from a swipe in a fight:** saplings, fruit trees, tapped trees, Town trees (the game's own rule), bushes,
   giant crops and anything the player placed (chests, fences, machines).
 - **Aiming:** on a controller the claws hit the tile the wolf faces, as the tools do. With a mouse, a click on a tile
   next to the wolf turns it to face that tile first.
-- **The pounce** breaks things on every tile it hits too (9 tiles from Savage Pounce, 25 with Moonfang); a big stump or
-  rock under several of those tiles takes one hit.
+- **The pounce** breaks things on every tile it hits too (9 tiles from Savage Pounce, 25 with Moonfang).
 - Play test `alchemy:wolf-claws-tools`.
 
 ## Wolf fur

@@ -258,7 +258,7 @@ internal sealed class WerewolfAbilities
 
     /// <summary>
     /// One hit on a tile (or the square <paramref name="radius"/> tiles around it): monsters (free), then what the claws
-    /// break as tools (energy; <see cref="WolfClaws"/>): weeds, grass, trees, stumps, twigs, stones, ore, boulders, barrels. Rings and buffs boost the claws the way they boost a sword (attack, crit chance and
+    /// break as tools (energy; <see cref="WolfClaws"/>): weeds, grass, trees, stumps, twigs, stones and copper nodes. Rings and buffs boost the claws the way they boost a sword (attack, crit chance and
     /// power); the crit itself comes from the wolf's level. Blood Frenzy heals for each kill. A swipe's two hits don't
     /// make the monster invincible (both land, 240 ms apart); the pounce's overlapping tiles do (one hit a pounce).
     /// </summary>
@@ -282,10 +282,10 @@ internal sealed class WerewolfAbilities
             location.debris.Add(new Debris(healed, who.getStandingPosition(), Color.Lime, 1f, who));
         }
         bool thing = false;
-        WolfClaws.NewHit(who, Level);
+        WolfClaws.NewHit(who);
         for (int dx = -radius; dx <= radius; dx++)
             for (int dy = -radius; dy <= radius; dy++)
-                thing |= WolfClaws.BreakAt(location, tile + new Vector2(dx, dy), who, Level);
+                thing |= WolfClaws.BreakAt(location, tile + new Vector2(dx, dy), who);
         if (thing && !monster)
             who.Stamina -= WerewolfRules.SwipeEnergyOnObjects;
         SwipeHits++;

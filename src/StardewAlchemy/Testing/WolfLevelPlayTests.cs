@@ -21,7 +21,7 @@ internal static class WolfLevelPlayTests
         tests.AddScenario("wolf-level-claws", "The claws hit harder with the wolf's level, in the Mines too; Moon Blood heals over time and Blood Frenzy on a kill", Claws);
         tests.AddScenario("wolf-level-moonfang", "At wolf level 10 a held pounce lands Moonfang: a shockwave that hits a monster two tiles away", Moonfang);
         tests.AddScenario("wolf-level-grimoire", "The Grimoire's Wolf level page shows the level, XP, claws and perks, and fits the page", Page);
-        tests.AddScenario("wolf-claws-tools", "The claws mine stones and ore, chop a tree to a stump and away, and break a large stump once the wolf is strong enough, with the tools' drops and XP; a controller swipes the faced tile, a click turns the wolf", ClawTools);
+        tests.AddScenario("wolf-claws-tools", "The claws mine stones and copper, chop a tree to a stump and away, with the tools' drops and XP, but leave iron and large stumps even at wolf level 10; a controller swipes the faced tile, a click turns the wolf", ClawTools);
         tests.AddScenario("wolf-sheds-fur", "A werewolf sheds wolf fur now and then (for brewing); a human doesn't", Fur);
         tests.AddCoverage("wolf-levels", "Wolf levels: XP, damage scaling and perks (docs/wolf-levels.md)",
             new[] { "wolf-level-xp", "wolf-level-claws", "wolf-level-moonfang", "wolf-level-grimoire", "wolf-claws-tools", "wolf-sheds-fur" });
@@ -394,25 +394,26 @@ internal static class WolfLevelPlayTests
                 yield return s;
             t.Check("the stump is gone", !location.terrainFeatures.ContainsKey(front), $"{swipes[^1]} swipes");
 
-            t.Step("a large stump is too much at wolf level 0");
+            t.Step("even at wolf level 10, an iron node and a large stump need real tools");
+            WolfLevels.SetLevel(who, WolfLevel.Max);
+            location.terrainFeatures.Remove(front);
+            location.objects.Add(front, ItemRegistry.Create<SObject>("(O)290"));
+            int tooHard = WolfClaws.TooHardCount;
+            for (int i = 0; i < 4; i++)
+            {
+                who.Stamina = who.MaxStamina;
+                Abilities.Swipe();
+                yield return t.WaitTicks(36);
+            }
+            t.Check("the iron node stays", location.objects.ContainsKey(front));
+            t.Check("it clanks", WolfClaws.TooHardCount > tooHard, $"{tooHard} -> {WolfClaws.TooHardCount}");
+            location.objects.Remove(front);
             var clump = new StardewValley.TerrainFeatures.ResourceClump(600, 2, 2, front);
             location.resourceClumps.Add(clump);
-            WolfClaws.LastNeededLevel = 0;
-            t.Require("swipe", Abilities.Swipe());
-            yield return t.WaitTicks(40);
-            t.Check("still there", location.resourceClumps.Contains(clump));
-            t.Check("it asks for wolf level 2", WolfClaws.LastNeededLevel == 2, $"{WolfClaws.LastNeededLevel}");
-
-            t.Step("at wolf level 2 the claws chop it");
-            WolfLevels.SetLevel(who, 2);
-            int hardwood = Dropped(t, "(O)709");
-            foraging = who.experiencePoints[2];
-            foreach (var s in SwipeUntil(t, () => !location.resourceClumps.Contains(clump), 10, swipes))
+            who.Stamina = who.MaxStamina;
+            foreach (var s in SwipeUntil(t, () => !location.resourceClumps.Contains(clump), 3, swipes))
                 yield return s;
-            t.Check("the large stump is gone", !location.resourceClumps.Contains(clump), $"{swipes[^1]} swipes");
-            yield return t.WaitTicks(30);
-            t.Check("it dropped hardwood", Dropped(t, "(O)709") > hardwood, $"{hardwood} -> {Dropped(t, "(O)709")}");
-            t.Check("Foraging XP", who.experiencePoints[2] > foraging, $"{foraging} -> {who.experiencePoints[2]}");
+            t.Check("the large stump stays", location.resourceClumps.Contains(clump));
         }
         finally
         {

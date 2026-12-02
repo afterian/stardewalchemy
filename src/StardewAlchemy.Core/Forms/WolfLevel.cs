@@ -149,26 +149,6 @@ public static class WolfLevel
 
     public static int LopeSpeedBonus(int level) => Has(level, AlphaLope) ? 3 : WerewolfRules.LopeSpeedBonus;
 
-    // ---- Claws as tools ----
-
-    /// <summary>
-    /// The claws chop and mine like an axe and pickaxe of this upgrade level (0 basic, 1 copper, 2 steel, 3 gold,
-    /// 4 iridium), by wolf level: large stumps from level 2, large logs and boulders from 4, meteorites from 7, and
-    /// iridium strength at 10. Each swipe is two hits, so the claws work about twice as fast as one swing of that tool.
-    /// </summary>
-    public static readonly int[] ClawTool = { 0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 4 };
-
-    public static int ClawToolLevel(int level) => ClawTool[Math.Clamp(level, 0, Max)];
-
-    /// <summary>The first wolf level whose claws are as strong as a tool of this upgrade level.</summary>
-    public static int LevelForClawTool(int toolLevel)
-    {
-        for (int l = 0; l <= Max; l++)
-            if (ClawTool[l] >= toolLevel)
-                return l;
-        return Max + 1;
-    }
-
     // ---- Saved state ----
 
     /// <summary>Kept on the player (shared in co-op): wolf XP, the XP last seen, today's farming wolf XP and its day.</summary>

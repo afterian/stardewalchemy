@@ -355,9 +355,6 @@ internal sealed class GrimoireMenu : IClickableMenu
         var (umin, umax) = WolfLevel.SwipeDamage(level, true);
         Utility.drawTextWithShadow(b, T("wolflevel.page.claws", new { min, max, umin, umax }), Game1.smallFont, new Vector2(RightX, y), Game1.textColor);
         y += 40;
-        string tool = T($"wolflevel.tool.{WolfLevel.ClawToolLevel(level)}");
-        Utility.drawTextWithShadow(b, T("wolflevel.page.tools", new { tool }), Game1.smallFont, new Vector2(RightX, y), Game1.textColor);
-        y += 40;
         if (WolfLevel.PerkAt(level + 1) is { } next)
         {
             string text = Game1.parseText(T("wolflevel.page.next", new { level = next.Level, name = T($"wolflevel.perk.{next.Id}.name"), what = T($"wolflevel.perk.{next.Id}.text") }), Game1.smallFont, PageW);
