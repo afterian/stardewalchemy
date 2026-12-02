@@ -4,6 +4,8 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
 
 ## Confirmed
 
+- Claws as tools (user, 2026-12-02, after a Deck play test: "in wolf form I can't mine rocks or chop trees"): the swipe and pounce now chop and mine like an axe and pickaxe through the game's own tool code (drops, XP, professions as with the tools). Strength follows the wolf level: plain at 0-1, copper 2-3, steel 4-6, gold 7-9, iridium 10. Phase 1's "no tools" was a deliberate cut to keep the first werewolf small; the claws only cut weeds, grass and twigs and cracked small stones. Saplings, fruit trees, tapped trees, bushes, giant crops and placed things are left alone so a fight can't wreck the farm. Details in docs/wolf-levels.md.
+
 - One werewolf look everywhere (user, 2026-12-02, after a Steam Deck report that the wolf changed in the caves): the Wolfman art (rows 54-55) is switched off (`WerewolfRenderer.ShowWolfmanArt`), so the werewolf draws from the same sheets in the Mines and the Volcano. The double swipe damage underground stays. `wolfman.png`, `wolfman-attack.png` and the drawing code stay in the repo, maybe for a rage form later. Damage that scales with late-game content is still to be designed.
 
 - Grimoire and Abigail's notebook fit the screen (user report from the Steam Deck, 2026-12-02): the book is laid out from the screen size in UI pixels (window and UI zoom), leaving room above it for the chapter tabs and the close button; the left page shows as many page rows as fit (the rest scroll), and the What to do next page shrinks its writing to fit. Play test `alchemy:witch-grimoire-deck` checks it at 1280x800 at UI zoom 100% and 125%; screenshots in `artwork/review/deck-fit/`.

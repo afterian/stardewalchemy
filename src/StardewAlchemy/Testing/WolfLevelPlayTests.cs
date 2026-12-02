@@ -7,6 +7,8 @@ using StardewAlchemy.Witchcraft;
 using StardewValley;
 using StardewValley.Locations;
 using StardewValley.Monsters;
+using StardewModdingAPI;
+using SObject = StardewValley.Object;
 
 namespace StardewAlchemy.Testing;
 
@@ -19,9 +21,10 @@ internal static class WolfLevelPlayTests
         tests.AddScenario("wolf-level-claws", "The claws hit harder with the wolf's level, in the Mines too; Moon Blood heals over time and Blood Frenzy on a kill", Claws);
         tests.AddScenario("wolf-level-moonfang", "At wolf level 10 a held pounce lands Moonfang: a shockwave that hits a monster two tiles away", Moonfang);
         tests.AddScenario("wolf-level-grimoire", "The Grimoire's Wolf level page shows the level, XP, claws and perks, and fits the page", Page);
+        tests.AddScenario("wolf-claws-tools", "The claws mine stones and ore, chop a tree to a stump and away, and break a large stump once the wolf is strong enough, with the tools' drops and XP; a controller swipes the faced tile, a click turns the wolf", ClawTools);
         tests.AddScenario("wolf-sheds-fur", "A werewolf sheds wolf fur now and then (for brewing); a human doesn't", Fur);
         tests.AddCoverage("wolf-levels", "Wolf levels: XP, damage scaling and perks (docs/wolf-levels.md)",
-            new[] { "wolf-level-xp", "wolf-level-claws", "wolf-level-moonfang", "wolf-level-grimoire", "wolf-sheds-fur" });
+            new[] { "wolf-level-xp", "wolf-level-claws", "wolf-level-moonfang", "wolf-level-grimoire", "wolf-claws-tools", "wolf-sheds-fur" });
     }
 
     private static Farmer Who => Game1.player;
@@ -296,6 +299,127 @@ internal static class WolfLevelPlayTests
         {
             if (Game1.activeClickableMenu is GrimoireMenu)
                 Game1.exitActiveMenu();
+            PutBack();
+        }
+    }
+
+    // ---- Claws as tools ----
+
+    /// <summary>How many of an item the player has picked up or is lying on the ground.</summary>
+    private static int Dropped(IPlayTest t, string qualifiedId) =>
+        t.Carried(qualifiedId) + t.Location.debris.Where(d => (d.item?.QualifiedItemId ?? ItemRegistry.QualifyItemId(d.itemId.Value)) == qualifiedId)
+            .Sum(d => d.item?.Stack ?? Math.Max(1, d.Chunks.Count));
+
+    /// <summary>Swipes until <paramref name="gone"/> holds (at most <paramref name="max"/> swipes); the number of swipes.</summary>
+    private static IEnumerable<object?> SwipeUntil(IPlayTest t, Func<bool> gone, int max, List<int> swipes, Func<bool>? swipe = null)
+    {
+        int n = 0;
+        while (!gone() && n < max)
+        {
+            Who.Stamina = Who.MaxStamina;
+            bool started = swipe?.Invoke() ?? Abilities.Swipe();
+            if (started)
+                n++;
+            yield return t.WaitTicks(36);
+        }
+        swipes.Add(n);
+    }
+
+    private static IEnumerable<object?> ClawTools(IPlayTest t)
+    {
+        t.Reset();
+        Keep();
+        var who = Who;
+        var location = t.Location;
+        var front = t.Tile(4, 3);
+        int mining = who.experiencePoints[3], foraging = who.experiencePoints[2];
+        try
+        {
+            Werewolf.Revert(who, quiet: true);
+            t.StandAt(t.Tile(3, 3), 1);
+            t.HoldNothing();
+            t.ClearBackpack();
+            WolfLevels.SetLevel(who, 0);
+            Werewolf.Transform(who, quiet: true);
+            yield return t.WaitTicks(10);
+            var swipes = new List<int>();
+
+            t.Step("a controller swipe mines a stone in front (the cursor elsewhere)");
+            location.objects.Remove(front);
+            location.objects.Add(front, ItemRegistry.Create<SObject>("(O)343"));
+            // (A plain stone drops stone and Mining XP only outdoors, by the game's rules; the scratch room is indoors, so the ore checks them.)
+            float stamina = who.Stamina;
+            t.Check("the controller's tool button swipes", t.Press(SButton.ControllerX, t.Tile(3, 5), mouse: false));
+            yield return t.WaitTicks(2);
+            t.Check("still facing the stone", who.FacingDirection == 1, $"{who.FacingDirection}");
+            yield return t.WaitTicks(36);
+            foreach (var s in SwipeUntil(t, () => !location.objects.ContainsKey(front), 6, swipes))
+                yield return s;
+            t.Check("the stone is mined", !location.objects.ContainsKey(front), $"{swipes[^1]} more swipes");
+            t.Check("it cost energy", who.Stamina < who.MaxStamina || who.Stamina < stamina);
+
+            t.Step("copper ore");
+            location.objects.Add(front, ItemRegistry.Create<SObject>("(O)751"));
+            int copper = Dropped(t, "(O)378");
+            foreach (var s in SwipeUntil(t, () => !location.objects.ContainsKey(front), 8, swipes))
+                yield return s;
+            t.Check("the node is mined", !location.objects.ContainsKey(front), $"{swipes[^1]} swipes");
+            t.Check("it dropped copper ore", Dropped(t, "(O)378") > copper, $"{copper} -> {Dropped(t, "(O)378")}");
+            t.Check("Mining XP", who.experiencePoints[3] > mining, $"{mining} -> {who.experiencePoints[3]}");
+
+            t.Step("a click on the tile below turns the wolf and cuts the weed there");
+            var below = t.Tile(3, 4);
+            location.objects.Remove(below);
+            location.objects.Add(below, ItemRegistry.Create<SObject>("(O)784"));
+            t.Check("the click swipes", t.Press(SButton.MouseLeft, below));
+            yield return t.WaitTicks(40);
+            t.Check("faces down", who.FacingDirection == 2, $"{who.FacingDirection}");
+            t.Check("the weed is cut", !location.objects.ContainsKey(below));
+            who.faceDirection(1);
+
+            t.Step("chop a tree, then its stump");
+            location.terrainFeatures.Remove(front);
+            var tree = new StardewValley.TerrainFeatures.Tree("1", 5);
+            location.terrainFeatures.Add(front, tree);
+            int wood = Dropped(t, "(O)388");
+            foreach (var s in SwipeUntil(t, () => tree.stump.Value || tree.health.Value <= 0, 10, swipes))
+                yield return s;
+            yield return t.Screenshot("the tree falls");
+            yield return t.WaitUntil(() => tree.stump.Value && !tree.falling.Value, "the tree to fall", 300);
+            t.Check("the tree falls to a stump", tree.stump.Value, $"{swipes[^1]} swipes");
+            yield return t.WaitTicks(30);
+            t.Check("it dropped wood", Dropped(t, "(O)388") > wood, $"{wood} -> {Dropped(t, "(O)388")}");
+            t.Check("Foraging XP", who.experiencePoints[2] > foraging, $"{foraging} -> {who.experiencePoints[2]}");
+            foreach (var s in SwipeUntil(t, () => !location.terrainFeatures.ContainsKey(front), 8, swipes))
+                yield return s;
+            t.Check("the stump is gone", !location.terrainFeatures.ContainsKey(front), $"{swipes[^1]} swipes");
+
+            t.Step("a large stump is too much at wolf level 0");
+            var clump = new StardewValley.TerrainFeatures.ResourceClump(600, 2, 2, front);
+            location.resourceClumps.Add(clump);
+            WolfClaws.LastNeededLevel = 0;
+            t.Require("swipe", Abilities.Swipe());
+            yield return t.WaitTicks(40);
+            t.Check("still there", location.resourceClumps.Contains(clump));
+            t.Check("it asks for wolf level 2", WolfClaws.LastNeededLevel == 2, $"{WolfClaws.LastNeededLevel}");
+
+            t.Step("at wolf level 2 the claws chop it");
+            WolfLevels.SetLevel(who, 2);
+            int hardwood = Dropped(t, "(O)709");
+            foraging = who.experiencePoints[2];
+            foreach (var s in SwipeUntil(t, () => !location.resourceClumps.Contains(clump), 10, swipes))
+                yield return s;
+            t.Check("the large stump is gone", !location.resourceClumps.Contains(clump), $"{swipes[^1]} swipes");
+            yield return t.WaitTicks(30);
+            t.Check("it dropped hardwood", Dropped(t, "(O)709") > hardwood, $"{hardwood} -> {Dropped(t, "(O)709")}");
+            t.Check("Foraging XP", who.experiencePoints[2] > foraging, $"{foraging} -> {who.experiencePoints[2]}");
+        }
+        finally
+        {
+            location.resourceClumps.RemoveWhere(c => c.getBoundingBox().Intersects(new Rectangle((int)front.X * 64, (int)front.Y * 64, 128, 128)));
+            location.terrainFeatures.Remove(front);
+            location.objects.Remove(front);
+            Werewolf.Revert(who, quiet: true);
             PutBack();
         }
     }

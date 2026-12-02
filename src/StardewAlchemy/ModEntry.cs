@@ -37,6 +37,7 @@ public sealed class ModEntry : Mod
             return;
 
         Werewolf.Init(helper, Monitor);
+        WolfClaws.Init(helper);
         WolfLevels.Init(helper, Monitor);
         WerewolfArt.Init(helper, Monitor);
         _ = new WerewolfAbilities(helper, Monitor, config);

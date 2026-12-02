@@ -13,7 +13,7 @@ Mines is separate (art list batch 7).
 | --- | --- | --- | --- | --- |
 | Walk | P1 (built) | Faster than the farmer (+2 speed buff) | Normal movement | None |
 | Lope | P1 | After a few steps (1.5 s) in one direction, switches to the lope animation and gets +2 more speed | Automatic (owner's choice); ends when you stop, turn or bump something | None |
-| Claw swipe | P1 | Replaces tools and weapons: two quick hits on the tile in front. Breaks weeds, twigs, grass and small stones; damages monsters | Use tool button / X | 5-15 damage by Combat level. 2 energy per hit on objects, free on monsters |
+| Claw swipe | P1 | Replaces tools and weapons: two quick hits on the tile in front. Damages monsters; chops and mines like an axe and pickaxe whose strength grows with the wolf level (docs/wolf-levels.md, "Claws as tools") | Use tool button / X | 5-15 damage by Combat level. 2 energy per hit on objects, free on monsters |
 | Pounce | P1 | Hold to charge, release to leap up to 3 tiles forward, hitting what you land on | Hold, then release, the use tool button / X | 6 energy, 3 s cooldown. Stops at water, walls and cliffs |
 | Sniff | P1 | Marks buried and hidden things within 8 tiles for 10 s: artifact spots, forage, story clues | Hold the action button / A for 0.5 s with nothing to talk to or open | Free |
 | Dig | P1 | Digs up an artifact spot or a story clue without a hoe | Action button / A on the spot | 3 energy |
@@ -26,7 +26,7 @@ Mines is separate (art list batch 7).
 | Idle fidgets | P2 | After 8 s standing still, plays a random fidget | Automatic | None |
 | Tracking | P2, story | Sniff also shows a trail to the next story clue | Sniff | Story only |
 
-**Can't:** use tools or weapons, fish, ride the horse, change clothes, wear a hat (hats stay off, owner's choice), or talk to villagers. Cutscenes and festivals show the human for now.
+**Can't:** use tools or weapons (the claws do their work), fish, ride the horse, change clothes, wear a hat (hats stay off, owner's choice), or talk to villagers. Cutscenes and festivals show the human for now.
 
 ## How the code runs it
 

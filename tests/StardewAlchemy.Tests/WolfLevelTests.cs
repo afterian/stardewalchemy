@@ -230,8 +230,41 @@ public class WolfLevelTests
             foreach (string part in new[] { "name", "text" })
                 Assert.True(json.TryGetProperty($"wolflevel.perk.{p.Id}.{part}", out _), $"{p.Id}.{part}");
         foreach (string key in new[] { "wolflevel.up", "wolflevel.start", "wolflevel.buff", "wolflevel.page.level", "wolflevel.page.xp", "wolflevel.page.max",
-                     "wolflevel.page.claws", "wolflevel.page.next", "wolflevel.page.have", "grimoire.wolf.level.title", "grimoire.wolf.level.text" })
+                     "wolflevel.page.claws", "wolflevel.page.tools", "wolf.claws-too-weak", "wolflevel.page.next", "wolflevel.page.have", "grimoire.wolf.level.title", "grimoire.wolf.level.text" })
             Assert.True(json.TryGetProperty(key, out _), key);
+        foreach (int tool in WolfLevel.ClawTool.Distinct())
+            Assert.True(json.TryGetProperty($"wolflevel.tool.{tool}", out _), $"wolflevel.tool.{tool}");
+    }
+
+    [Fact]
+    public void ClawsGrowFromPlainToIridiumTools()
+    {
+        Assert.Equal(WolfLevel.Max + 1, WolfLevel.ClawTool.Length);
+        Assert.Equal(0, WolfLevel.ClawToolLevel(0));
+        Assert.Equal(4, WolfLevel.ClawToolLevel(WolfLevel.Max));
+        for (int l = 1; l <= WolfLevel.Max; l++)
+            Assert.True(WolfLevel.ClawTool[l] >= WolfLevel.ClawTool[l - 1], $"level {l}");
+        Assert.Equal(0, WolfLevel.LevelForClawTool(0));
+        Assert.Equal(2, WolfLevel.LevelForClawTool(1));  // large stumps
+        Assert.Equal(4, WolfLevel.LevelForClawTool(2));  // large logs, boulders
+        Assert.Equal(7, WolfLevel.LevelForClawTool(3));  // meteorites
+        Assert.Equal(10, WolfLevel.LevelForClawTool(4));
+        Assert.Equal(0, WolfLevel.ClawToolLevel(-3));
+        Assert.Equal(4, WolfLevel.ClawToolLevel(99));
+    }
+
+    [Fact]
+    public void ClawTargetsAskForTheGamesToolLevels()
+    {
+        Assert.Equal((ClawTool.Axe, 1), ClawTargets.Clump(600));
+        Assert.Equal((ClawTool.Axe, 2), ClawTargets.Clump(602));
+        Assert.Equal((ClawTool.Pickaxe, 2), ClawTargets.Clump(672));
+        Assert.Equal((ClawTool.Pickaxe, 3), ClawTargets.Clump(622));
+        Assert.Equal((ClawTool.Pickaxe, 0), ClawTargets.Clump(756));
+        Assert.Null(ClawTargets.Clump(190)); // a giant cauliflower stays
+        // Every clump the claws can break is breakable by some wolf level.
+        foreach (int index in new[] { 600, 602, 672, 148, 622, 752, 754, 756, 758 })
+            Assert.True(WolfLevel.LevelForClawTool(ClawTargets.Clump(index)!.Value.Level) <= WolfLevel.Max, index.ToString());
     }
 
     private static double Avg((int Min, int Max) d) => (d.Min + d.Max) / 2.0;

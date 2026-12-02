@@ -96,6 +96,7 @@ internal sealed class WerewolfAbilities
             {
                 toolButton = e.Button;
                 toolDownAt = Now;
+                FaceClickedTile(e);
             }
             return;
         }
@@ -132,6 +133,22 @@ internal sealed class WerewolfAbilities
             actionButton = null;
             actionDownAt = -1;
         }
+    }
+
+    /// <summary>
+    /// With a mouse, the claws go where you click when it's next to you, as a tool would (the werewolf turns to face it).
+    /// On a controller the claws hit the tile you face, as the tools do there.
+    /// </summary>
+    private static void FaceClickedTile(ButtonPressedEventArgs e)
+    {
+        if (!e.Button.ToString().StartsWith("Mouse"))
+            return;
+        var who = Player;
+        var tile = e.Cursor.GrabTile;
+        var d = tile - who.Tile;
+        if (d == Vector2.Zero || Math.Abs(d.X) > 1 || Math.Abs(d.Y) > 1)
+            return;
+        who.faceGeneralDirection(tile * 64f + new Vector2(32, 32), 0, false, false);
     }
 
     private static bool OverOnScreenMenu(ButtonPressedEventArgs e)
@@ -240,8 +257,8 @@ internal sealed class WerewolfAbilities
     private static Vector2 Front(Farmer who) => Utility.getTranslatedVector2(who.Tile, who.FacingDirection, 1);
 
     /// <summary>
-    /// One hit on a tile (or the square <paramref name="radius"/> tiles around it): monsters (free), then weeds, grass,
-    /// twigs and small stones (energy). Rings and buffs boost the claws the way they boost a sword (attack, crit chance and
+    /// One hit on a tile (or the square <paramref name="radius"/> tiles around it): monsters (free), then what the claws
+    /// break as tools (energy; <see cref="WolfClaws"/>): weeds, grass, trees, stumps, twigs, stones, ore, boulders, barrels. Rings and buffs boost the claws the way they boost a sword (attack, crit chance and
     /// power); the crit itself comes from the wolf's level. Blood Frenzy heals for each kill. A swipe's two hits don't
     /// make the monster invincible (both land, 240 ms apart); the pounce's overlapping tiles do (one hit a pounce).
     /// </summary>
@@ -265,9 +282,10 @@ internal sealed class WerewolfAbilities
             location.debris.Add(new Debris(healed, who.getStandingPosition(), Color.Lime, 1f, who));
         }
         bool thing = false;
+        WolfClaws.NewHit(who, Level);
         for (int dx = -radius; dx <= radius; dx++)
             for (int dy = -radius; dy <= radius; dy++)
-                thing |= BreakAt(location, tile + new Vector2(dx, dy), who);
+                thing |= WolfClaws.BreakAt(location, tile + new Vector2(dx, dy), who, Level);
         if (thing && !monster)
             who.Stamina -= WerewolfRules.SwipeEnergyOnObjects;
         SwipeHits++;
@@ -280,63 +298,6 @@ internal sealed class WerewolfAbilities
             Game1.Multiplayer.broadcastSprites(location, new TemporaryAnimatedSprite(fx.Asset, new Rectangle(0, row * fx.CellHeight, fx.CellWidth, fx.CellHeight),
                 fx.FrameMs, fx.Frames, 0, at, false, false, WerewolfRenderer.Layer(who) + 0.002f, 0f, Color.White, 4f, 0f, 0f, 0f));
         }
-    }
-
-    private static MeleeWeapon? claws;
-    private static Axe? axe;
-
-    /// <summary>Breaks what a claw can on a tile, the way a sword (weeds, grass) or axe (twigs) would; stones crack a little each hit.</summary>
-    internal static bool BreakAt(GameLocation location, Vector2 tile, Farmer who)
-    {
-        claws ??= new MeleeWeapon("0");
-        claws.lastUser = who;
-        axe ??= new Axe();
-        axe.lastUser = who;
-        bool any = false;
-        if (location.terrainFeatures.TryGetValue(tile, out var feature) && feature is Grass)
-        {
-            any = true;
-            if (feature.performToolAction(claws, 0, tile))
-                location.terrainFeatures.Remove(tile);
-        }
-        if (location.objects.TryGetValue(tile, out var obj))
-        {
-            if (obj.IsWeeds())
-            {
-                any = true;
-                if (obj.performToolAction(claws))
-                {
-                    obj.performRemoveAction();
-                    location.objects.Remove(tile);
-                }
-            }
-            else if (obj.IsTwig())
-            {
-                any = true;
-                if (obj.performToolAction(axe))
-                {
-                    obj.performRemoveAction();
-                    location.objects.Remove(tile);
-                }
-            }
-            else if (obj.IsBreakableStone())
-            {
-                any = true;
-                obj.MinutesUntilReady -= 1;
-                obj.shakeTimer = 200;
-                location.playSound("hammer", tile);
-                if (obj.MinutesUntilReady <= 0)
-                {
-                    Game1.createRadialDebris(location, 14, (int)tile.X, (int)tile.Y, Game1.random.Next(2, 5), resource: false);
-                    location.OnStoneDestroyed(obj.ItemId, (int)tile.X, (int)tile.Y, who);
-                    obj.performRemoveAction();
-                    location.objects.Remove(tile);
-                    location.playSound("stoneCrack", tile);
-                    Game1.stats.RocksCrushed++;
-                }
-            }
-        }
-        return any;
     }
 
     // ---- Pounce ----
