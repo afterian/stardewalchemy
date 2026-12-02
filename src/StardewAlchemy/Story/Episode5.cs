@@ -115,7 +115,7 @@ internal static class Episode5
         if (!e.IsLocalPlayer || e.NewLocation?.Name != W.DenLocation)
             return;
         var who = e.Player;
-        if (S.Has(who, Ids.Victory))
+        if (DenPractice.Handles(e.NewLocation) || S.Has(who, Ids.Victory))
             return;
         if (!S.Has(who, Ids.Confront))
             DelayedAction.functionAfterDelay(() => S.Start(new S.Scene(Ids.Confront, W.DenLocation, _ => true, () => Sc.Confront(Line), w =>

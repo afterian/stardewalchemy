@@ -25,6 +25,8 @@ public sealed class ModEntry : Mod
     public override void Entry(IModHelper helper)
     {
         config = helper.ReadConfig<ModConfig>();
+        if (config.Upgrade())
+            helper.WriteConfig(config);
         Config = config;
         // Mod Master's play tests cover the whole story: the release gate is open while they run (never saved).
         if (Environment.GetEnvironmentVariable("SMM_SELFTEST") == "1")
@@ -51,6 +53,7 @@ public sealed class ModEntry : Mod
         Bitten.Init(helper);
         HollowDen.Init(helper);
         HollowWolfFight.Init(helper, Monitor, config, harmony);
+        DenPractice.Init(helper, Monitor);
         Cinematics.CinematicPlayer.Register(helper, Monitor);
         SmallForms.Init(helper, Monitor);
 

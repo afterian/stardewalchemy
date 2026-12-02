@@ -21,6 +21,29 @@ public sealed class ModConfig
     public Core.Story.BossDifficulty BossDifficulty { get; set; } = Core.Story.BossDifficulty.Relaxed;
 
     /// <summary>The release gate: how far The Hollow Moon goes (1-6). Later episodes wait, with a "to be continued" note.</summary>
-    // Testing builds stop after Episode 1 (the Wizard sends the cauldron and Grimoire there, so brewing and planting open).
-    public int StoryEpisodes { get; set; } = 1;
+    // Testing builds stop after Episode 2 (user, 2026-12-02; the end of Episode 1 still sends the cauldron and Grimoire).
+    public int StoryEpisodes { get; set; } = ReleasedEpisodes;
+
+    /// <summary>How far the story goes in this build: a config file that stops earlier is moved on to it.</summary>
+    public const int ReleasedEpisodes = 2;
+
+    /// <summary>Which config layout this file was written with, so old defaults can be moved on (don't edit).</summary>
+    public int ConfigVersion { get; set; }
+
+    /// <summary>The current config layout.</summary>
+    public const int CurrentVersion = 2;
+
+    /// <summary>
+    /// Moves an older config file on (config.json is kept across Deck updates, so a new default alone never reaches a
+    /// player). Version 2: the story opens to Episode 2; the 0.7.0 file said 1.
+    /// </summary>
+    public bool Upgrade()
+    {
+        if (ConfigVersion >= CurrentVersion)
+            return false;
+        if (StoryEpisodes < ReleasedEpisodes)
+            StoryEpisodes = ReleasedEpisodes;
+        ConfigVersion = CurrentVersion;
+        return true;
+    }
 }

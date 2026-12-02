@@ -109,13 +109,16 @@ internal static class HollowStory
     public static bool StoryAllowed(Farmer who) => !Game1.eventUp && Game1.CurrentEvent == null && !Game1.isFestival() && !Utility.isFestivalDay()
         && !Forms.Werewolf.IsWerewolf(who) && Game1.activeClickableMenu == null && !who.isRidingHorse();
 
+    /// <summary>The last episode this build plays (config StoryEpisodes).</summary>
+    public static int LastEpisode => Math.Clamp(ModEntry.Config?.StoryEpisodes ?? 6, 1, 6);
+
     /// <summary>
     /// The release gate (config StoryEpisodes): false for a scene, letter, quest or clue from a later episode. The first
     /// time the story reaches the gate, a note says the next episode comes in a later update.
     /// </summary>
     public static bool Released(Farmer who, string id)
     {
-        int last = Math.Clamp(ModEntry.Config?.StoryEpisodes ?? 6, 1, 6);
+        int last = LastEpisode;
         if (Ids.Released(id, last))
             return true;
         string noted = Ids.P + "F_Gate" + last;

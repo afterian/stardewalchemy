@@ -31,6 +31,7 @@ internal static class StoryPlayTests
         tests.AddScenario("story-den-fight", "5.4-5.5: entering the den plays the confrontation and the Hollow Wolf fight; the Dodger bot wins without a telegraphed hit", DenFight, launchedOnly: true);
         tests.AddScenario("story-den-statue", "5.5: the Statue bot takes every attack; each hit's damage matches the attack table", DenStatue, launchedOnly: true);
         tests.AddScenario("story-gate", "The release gate: with StoryEpisodes 1, Episode 2's quest, letter and scene wait, and a note says so once", Gate);
+        tests.AddScenario("den-practice", "The den practice button: straight into the Hollow Wolf fight from a fresh story; win, lose or walk out puts you back, and the story never changes", DenPracticeTest, launchedOnly: true);
         tests.AddCoverage("story-episodes-4-6", "The Hollow Moon: episodes 4-6",
             new[] { "story-clint", "scene-wizard-brews", "scene-promise", "scene-abigail-gone", "story-trail", "story-den-fight", "story-den-statue",
                 "scene-linus-free", "scene-wizard-lesson", "scene-saloon", "scene-notebook" });
@@ -560,10 +561,58 @@ internal static class StoryPlayTests
             yield return s;
     }
 
+
+
+    /// <summary>The den practice fight: from a fresh story, straight into the fight; the story never changes.</summary>
+    private static IEnumerable<object?> DenPracticeTest(IPlayTest t)
+    {
+        if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
+        t.KeepProgress();
+        t.MarkProgress();
+        string from = Who.currentLocation.NameOrUniqueName;
+        var tile = Who.TilePoint;
+        Who.health = 5;
+
+        t.Step("win: into the den, the boss at 0, back where you were");
+        t.Check("the practice starts", DenPractice.Launch() == null);
+        yield return t.WaitUntil(() => HollowWolfFight.Active && Who.currentLocation?.Name == HollowWolf.DenLocation, "the practice fight starts in the den", 600);
+        t.Check("no story scene plays", !Game1.eventUp && Game1.CurrentEvent == null);
+        t.Check("you're healed", Who.health == Who.maxHealth, $"{Who.health}/{Who.maxHealth}");
+        yield return t.WaitTicks(30);
+        yield return t.Screenshot("the den practice fight");
+        HollowWolfFight.Health = 1;
+        HollowWolfFight.Damage(9999, fromPlayer: true);
+        yield return t.WaitUntil(() => DenPractice.LastResult == "won" && Who.currentLocation?.NameOrUniqueName == from && !Game1.isWarping && Game1.fadeToBlackAlpha < 0.1f, "back where you were", 900);
+        t.Check("back on the same tile", Who.TilePoint == tile, $"{Who.TilePoint} vs {tile}");
+        t.Check("the fight is over", !HollowWolfFight.Active && !DenPractice.Active);
+        t.Check("no victory scene", !HollowStory.Has(Who, Ids.Victory));
+
+        t.Step("lose: going down puts you back too");
+        t.Check("a second practice starts", DenPractice.Launch() == null);
+        yield return t.WaitUntil(() => HollowWolfFight.Active && Who.currentLocation?.Name == HollowWolf.DenLocation, "the second fight starts", 600);
+        HollowWolfFight.OnDefeat?.Invoke();
+        yield return t.WaitUntil(() => DenPractice.LastResult == "lost" && Who.currentLocation?.NameOrUniqueName == from && !Game1.isWarping && Game1.fadeToBlackAlpha < 0.1f, "back after losing", 900);
+        t.Check("healed after losing", Who.health == Who.maxHealth);
+
+        t.Step("walk out: leaving the den stops it");
+        t.Check("a third practice starts", DenPractice.Launch() == null);
+        yield return t.WaitUntil(() => HollowWolfFight.Active && Who.currentLocation?.Name == HollowWolf.DenLocation, "the third fight starts", 600);
+        Game1.warpFarmer("Forest", HollowDen.EnterX, HollowDen.EnterY, 2);
+        yield return t.WaitUntil(() => DenPractice.LastResult == "left" && Who.currentLocation?.Name == "Forest", "stopped on the way out", 600);
+        t.Check("the fight stopped", !HollowWolfFight.Active && HollowWolfFight.Boss == null);
+        t.Check("the story's endings are back", HollowWolfFight.OnVictory != null && HollowWolfFight.OnDefeat != null);
+
+        t.ExpectProgress("+item (O){mod}_AbigailsLure", "{mod}");
+        foreach (var s in t.GoHome())
+            yield return s;
+    }
     private static IEnumerable<object?> Gate(IPlayTest t)
     {
         if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
         t.KeepProgress();
+        var old = new ModConfig { StoryEpisodes = 1 };
+        t.Check("a 0.7.0 config (Episode 1) moves on to Episode 2", old.Upgrade() && old.StoryEpisodes == 2 && !old.Upgrade());
+        t.Check("a new config plays to Episode 2", new ModConfig().StoryEpisodes == ModConfig.ReleasedEpisodes && ModConfig.ReleasedEpisodes == 2);
         int was = ModEntry.Config.StoryEpisodes;
         try
         {

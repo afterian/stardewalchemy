@@ -21,6 +21,7 @@ internal static class PlayTests
 
     public static void Register(IModHelper helper, IMonitor monitor)
     {
+        AddButtons(helper, monitor);
         var tests = helper.ModRegistry.GetApi<IModMasterTestApi>("afterian.StardewModMaster");
         if (tests == null)
             return;
@@ -49,6 +50,27 @@ internal static class PlayTests
             if (why != "")
                 monitor.Log("Couldn't start: " + why, LogLevel.Warn);
         });
+    }
+
+    /// <summary>The den practice fight as a button in Mod Master's settings (Combat lab, Debug tools on), for Deck testers.</summary>
+    private static void AddButtons(IModHelper helper, IMonitor monitor)
+    {
+        if (!helper.ModRegistry.IsLoaded("afterian.StardewModMaster"))
+            return;
+        try
+        {
+            var tools = helper.ModRegistry.GetApi<IModMasterToolsApi>("afterian.StardewModMaster");
+            if (tools == null || tools.ApiVersion < 5)
+            {
+                monitor.Log("Mod Master is too old for test buttons; the den practice fight is the console command alchemy_den.", LogLevel.Trace);
+                return;
+            }
+            tools.AddTool(DenPractice.ButtonLabel, DenPractice.ButtonTooltip, () => DenPractice.Launch());
+        }
+        catch (Exception e)
+        {
+            monitor.Log("Couldn't add the den practice button to Mod Master's settings: " + e.Message, LogLevel.Trace);
+        }
     }
 
     private static IEnumerable<object?> Transform(IPlayTest t)

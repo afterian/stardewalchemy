@@ -30,6 +30,9 @@ internal static class Episode2
                 S.AddQuest(who, Ids.QuestWizard);
             if (S.Has(who, Ids.SuspectLetter) && !S.Has(who, Ids.Lake) && !who.hasQuest(Ids.QuestSuspect))
                 S.AddQuest(who, Ids.QuestSuspect);
+            // 2.6's quest is Episode 3's: a save that met the release gate at the empty tent gets it once the gate opens.
+            if (S.Has(who, Ids.EmptyTent) && !S.Has(who, Ids.LinusReturns) && !who.hasQuest(Ids.QuestLinus) && Ids.Released(Ids.QuestLinus, S.LastEpisode))
+                S.AddQuest(who, Ids.QuestLinus);
         });
 
         // 2.2 The Wizard's lore: in his tower 6 AM-11 PM after the letter.
