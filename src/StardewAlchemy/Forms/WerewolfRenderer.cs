@@ -41,8 +41,15 @@ internal static class WerewolfRenderer
         return (clip, new Rectangle(x, y, w, h), row, col);
     }
 
-    /// <summary>The Wolfman (art list rows 54-55): underground the werewolf stands up on two legs.</summary>
-    public static bool IsWolfman(Farmer who) => who.currentLocation is MineShaft or VolcanoDungeon;
+    /// <summary>Underground (the Mines and the Volcano), where the werewolf's claws hit twice as hard.</summary>
+    public static bool IsUnderground(Farmer who) => who.currentLocation is MineShaft or VolcanoDungeon;
+
+    /// <summary>The Wolfman art (rows 54-55) is switched off: the werewolf looks the same everywhere (user, 2026-12-02).
+    /// The sheets and drawing code stay for a possible rage form later.</summary>
+    public const bool ShowWolfmanArt = false;
+
+    /// <summary>True when the Wolfman body draws instead of the werewolf (never while <see cref="ShowWolfmanArt"/> is off).</summary>
+    public static bool IsWolfman(Farmer who) => ShowWolfmanArt && IsUnderground(who);
 
     private static void DrawWolfman(SpriteBatch b, Farmer who, WerewolfClip clip, double ms)
     {

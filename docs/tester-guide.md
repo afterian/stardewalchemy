@@ -1,6 +1,6 @@
 # Stardew Alchemy: tester guide (0.7.0)
 
-Thanks for testing. This first slice has the Hollow Moon prologue and Episode 1, the werewolf, the Wolfman, the cat,
+Thanks for testing. This first slice has the Hollow Moon prologue and Episode 1, the werewolf (twice as strong underground), the cat,
 crow and toad forms, the Witch's Cauldron, brews, pranks and the Grimoire. Sounds are the game's own for now. The later
 episodes are in the build but switched off. They open in later updates as each one is polished.
 
@@ -30,7 +30,7 @@ Scenes don't start during festivals, while you're a werewolf, or while riding yo
 - **Werewolf:** drink a Werewolf Draught (the story gives you one later, or use `alchemy_potion`). You're faster and
   can't use tools. Tool button: claw swipe (hold for a pounce). Action button: dig or sniff. H or the left stick: howl.
   You change back the next morning, or with a Wolfsbane Draught.
-- **Wolfman:** go into the Mines or the Volcano as a werewolf. You stand up as the Wolfman and your claws hit twice as hard.
+- **Underground:** go into the Mines or the Volcano as a werewolf. You look the same, and your claws hit twice as hard.
 - **Small forms:** brew Cat's Whisker Tonic (milk and a sardine), Crow's Wing Tonic (water and corn) or Toad's Tonic
   (water and seaweed). Each lasts a few hours. Tool button: meow at villagers, caw (sometimes a shiny thing turns up),
   or a big toad hop. Faster in the rain as a toad.

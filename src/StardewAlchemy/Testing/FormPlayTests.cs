@@ -18,7 +18,7 @@ internal static class FormPlayTests
     {
         api = tests;
         tests.AddScenario("forms-small", "Each tonic turns you into its small form (drawn from its sheet, no tools), its trick works, villagers react, Wolfsbane and the clock turn you back", Small);
-        tests.AddScenario("forms-wolfman", "A werewolf stands up as the Wolfman in the Mines: the Wolfman sheets draw, and the claw swipe hits twice as hard", WolfmanTest);
+        tests.AddScenario("forms-wolfman", "A werewolf in the Mines keeps the same werewolf art (the Wolfman art is switched off), and the claw swipe hits twice as hard", WolfmanTest);
         tests.AddCoverage("forms", "More forms: the Wolfman and the small forms", new[] { "forms-small", "forms-wolfman" });
     }
 
@@ -139,11 +139,14 @@ internal static class FormPlayTests
         who.Stamina = who.MaxStamina;
         yield return t.WaitTicks(10);
         t.Require("is a werewolf", Werewolf.IsWerewolf(who));
-        t.Check("stands up as the Wolfman", WerewolfRenderer.IsWolfman(who));
+        t.Check("counts as underground (double damage)", WerewolfRenderer.IsUnderground(who));
+        t.Check("keeps the werewolf art (no Wolfman)", !WerewolfRenderer.IsWolfman(who));
         if (api.ApiVersion >= 3)
         {
             var drawn = t.RenderWorld(AreaAround(who), b => who.draw(b));
-            t.Check("the Wolfman is tall (about three tiles)", drawn.Bounds().Height is >= 140 and <= 200, drawn.Bounds().ToString());
+            int cell = WerewolfRenderer.Frame(who).Source.Height * 4;
+            t.Check("draws the werewolf sheet, not the taller Wolfman", drawn.Bounds().Height is > 0 && drawn.Bounds().Height <= cell + 8,
+                $"{drawn.Bounds()}, werewolf cell {cell}px");
         }
         for (int facing = 0; facing < 4; facing++)
         {
@@ -151,7 +154,7 @@ internal static class FormPlayTests
             yield return t.WaitTicks(2);
         }
         who.FacingDirection = 2;
-        yield return t.Screenshot("the Wolfman in the Mines");
+        yield return t.Screenshot("the werewolf in the Mines");
 
         t.Step("claw swipe");
         var front = Utility.getTranslatedVector2(who.Tile, 2, 1);
@@ -163,11 +166,11 @@ internal static class FormPlayTests
         int health = slime.Health;
         t.Check("swipe starts", WerewolfAbilities.Instance.Swipe());
         yield return t.WaitTicks(12);
-        yield return t.Screenshot("the Wolfman's claw swipe");
+        yield return t.Screenshot("the werewolf's claw swipe in the Mines");
         yield return t.WaitTicks(30);
         int lost = health - slime.Health;
         var (min, _) = Wolfman.SwipeDamage(who.CombatLevel);
-        t.Check("the swipe hits twice as hard", lost >= min, $"lost {lost}, Wolfman minimum {min} per hit");
+        t.Check("the swipe hits twice as hard", lost >= min, $"lost {lost}, underground minimum {min} per hit");
         t.Check("the Grimoire's Wolfman goal", who.mailReceived.Contains(Grimoire.Used("Wolfman")));
         mine.characters.Remove(slime);
         Werewolf.Revert(who, quiet: true);

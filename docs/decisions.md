@@ -4,6 +4,8 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
 
 ## Confirmed
 
+- One werewolf look everywhere (user, 2026-12-02, after a Steam Deck report that the wolf changed in the caves): the Wolfman art (rows 54-55) is switched off (`WerewolfRenderer.ShowWolfmanArt`), so the werewolf draws from the same sheets in the Mines and the Volcano. The double swipe damage underground stays. `wolfman.png`, `wolfman-attack.png` and the drawing code stay in the repo, maybe for a rage form later. Damage that scales with late-game content is still to be designed.
+
 - Grimoire and Abigail's notebook fit the screen (user report from the Steam Deck, 2026-12-02): the book is laid out from the screen size in UI pixels (window and UI zoom), leaving room above it for the chapter tabs and the close button; the left page shows as many page rows as fit (the rest scroll), and the What to do next page shrinks its writing to fit. Play test `alchemy:witch-grimoire-deck` checks it at 1280x800 at UI zoom 100% and 125%; screenshots in `artwork/review/deck-fit/`.
 
 - Episode 2 open, and a den practice fight (user, 2026-12-02): play-test builds now play to the end of Episode 2 (`ModConfig.ReleasedEpisodes` 2; a config.json still saying 1 is moved on once, `ConfigVersion` 2). A save that met the gate at the empty tent gets the Episode 3 Linus quest when the gate opens later. The den launcher is modelled on Mod Master's Combat lab "Fight the chosen boss": a "Fight the Hollow Wolf (practice)" button in Mod Master's settings (Debug tools on, Combat lab; Mod Master test API 5 `AddTool`) and the console command `alchemy_den`. It heals you and starts the fight at any point in the story with no scene, flag or reward; win, lose or walk out and you are back where you were. Host or single player only.
@@ -46,7 +48,7 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
   clues from a later episode wait (the episode comes from the id's tag, `E4_`, `Q2_` and so on). The first time the
   story reaches the gate, a note says the next episode comes later, and the Wizard sends the cauldron, the Grimoire and
   five of each witch seed, so testers can brew and plant. Mod Master's play tests run with the gate open.
-- **Wolfman:** not a separate form. The werewolf stands up as the Wolfman in the Mines and the Volcano (rows 54-55),
+- **Wolfman:** (art switched off 2026-12-02, see above) not a separate form. The werewolf stands up as the Wolfman in the Mines and the Volcano (rows 54-55),
   and its swipe does twice the damage there.
 - **Small forms:** cat, crow and toad (row 56), one tonic each, a few hours long. The tool button is the form's trick:
   the cat's meow (villagers melt, a little friendship once a day), the crow's caw (up to three shiny things a day) and
