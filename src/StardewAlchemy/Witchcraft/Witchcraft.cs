@@ -387,12 +387,17 @@ internal static class Witchcraft
 
     // ---- Wolf fur ----
 
-    /// <summary>A werewolf sheds a tuft of fur now and then (about once every few game hours).</summary>
-    private static void ShedFur()
+    /// <summary>Chance each 10 game minutes as a wolf to shed a tuft: about 4-5 a full wolf day, enough to keep brewing.</summary>
+    public const double ShedChance = 0.04;
+
+    /// <summary>A werewolf sheds a tuft of fur now and then (about once every few game hours), with a little shake.</summary>
+    internal static bool ShedFur(bool force = false)
     {
         var who = Game1.player;
-        if (!Context.IsWorldReady || !Werewolf.IsWerewolf(who) || who.currentLocation == null || Game1.random.NextDouble() > 0.04)
-            return;
+        if (!Context.IsWorldReady || !Werewolf.IsWerewolf(who) || who.currentLocation == null || Game1.eventUp || (!force && Game1.random.NextDouble() > ShedChance))
+            return false;
         Game1.createItemDebris(ItemRegistry.Create(WitchItems.WolfFur.QualifiedId), who.getStandingPosition(), who.FacingDirection, who.currentLocation);
+        who.currentLocation.playSound("leafrustle");
+        return true;
     }
 }

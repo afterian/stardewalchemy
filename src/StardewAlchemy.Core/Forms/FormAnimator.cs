@@ -25,6 +25,9 @@ public readonly record struct WolfPose
     /// <summary>How long the player has moved without stopping, turning or bumping into something.</summary>
     public double MovingOneWayMs { get; init; }
 
+    /// <summary>When the lope starts for this wolf (its level's Alpha Lope halves it); null = the usual.</summary>
+    public int? LopeAfterMs { get; init; }
+
     /// <summary>Time for looping sets (walk, idle, swim...): any steady clock.</summary>
     public double ClockMs { get; init; }
 }
@@ -115,8 +118,9 @@ public static class FormAnimator
             return (WerewolfSets.Sleep, p.ClockMs);
         if (p.Swimming)
             return (WerewolfSets.Swim, p.ClockMs);
-        if (p.Moving && p.MovingOneWayMs >= WerewolfRules.LopeAfterMs)
-            return (WerewolfSets.Lope, p.MovingOneWayMs - WerewolfRules.LopeAfterMs);
+        int lopeAfter = p.LopeAfterMs ?? WerewolfRules.LopeAfterMs;
+        if (p.Moving && p.MovingOneWayMs >= lopeAfter)
+            return (WerewolfSets.Lope, p.MovingOneWayMs - lopeAfter);
         if (p.Moving)
             return (WerewolfSets.Walk, p.ClockMs);
         return (WerewolfSets.Idle, p.ClockMs);

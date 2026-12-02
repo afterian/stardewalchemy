@@ -16,6 +16,9 @@ public sealed record GrimoireEntry(string Id, int Chapter, string? Icon, string[
     /// <summary>For a witch's room entry: the decoration it shows (tier, power, crafting materials).</summary>
     public WitchFurniture? Decoration { get; init; }
 
+    /// <summary>The wolf level page: shows the player's wolf level, XP, claw damage and perks live.</summary>
+    public bool WolfLevelPage { get; init; }
+
     public bool IsOpen(Func<string, bool> has) => OpensWhen.Length == 0 || OpensWhen.Any(has);
 }
 
@@ -60,6 +63,7 @@ public static class Grimoire
 
         // 2. The Werewolf: opens on the first change; a goal for each ability tried.
         yield return E("wolf.change", Werewolf, WitchItems.WerewolfDraught.QualifiedId, Opens(FirstChange));
+        yield return E("wolf.level", Werewolf, null, Opens(FirstChange)) with { WolfLevelPage = true };
         foreach (var ability in new[] { "Lope", "Swipe", "Pounce", "Sniff", "Dig", "Howl" })
             yield return E("wolf." + ability.ToLowerInvariant(), Werewolf, null, Opens(FirstChange), new GrimoireGoal("try", Used(ability)));
         yield return E("wolf.nighteyes", Werewolf, null, Opens(FirstChange));

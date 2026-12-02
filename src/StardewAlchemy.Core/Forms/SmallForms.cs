@@ -91,14 +91,7 @@ public static class Wolfman
     public const int OriginX = 16, OriginY = 48, AttackOriginX = 24, AttackOriginY = 48;
     public const int WalkFrameMs = 130, AttackFrames = 5;
 
-    /// <summary>Swipe damage underground: twice the werewolf's.</summary>
-    public const int DamageMultiplier = 2;
-
-    public static (int Min, int Max) SwipeDamage(int combatLevel)
-    {
-        var (min, max) = WerewolfRules.SwipeDamage(combatLevel);
-        return (min * DamageMultiplier, max * DamageMultiplier);
-    }
+    // The underground damage bonus lives in WolfLevel.SwipeUnderground (x2 at wolf level 0, fading to x1.25 at 10).
 
     /// <summary>The walk sheet's cell (rows down, right, up, left like the small forms).</summary>
     public static (int X, int Y) Source(int facing, bool moving, double ms)

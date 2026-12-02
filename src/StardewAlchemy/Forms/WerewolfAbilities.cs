@@ -37,7 +37,8 @@ internal sealed class WerewolfAbilities
     private double digStart = -1;
     private Vector2 digTile;
 
-    private double pounceReadyAt, howlReadyAt;
+    private double pounceReadyAt, howlReadyAt, regenAt;
+    private bool moonfang;
     private readonly Dictionary<string, double> villagerReactedAt = new();
     private int ticks;
 
@@ -67,6 +68,11 @@ internal sealed class WerewolfAbilities
     private static Farmer Player => Game1.player;
     private static double Now => WolfActor.Now;
     private static WolfActor Actor => WolfActors.For(Player);
+    private static int Level => WolfLevels.Of(Player);
+
+    /// <summary>For play tests: whether the last pounce was a Moonfang, and the health the last kills healed.</summary>
+    public bool LastPounceMoonfang { get; private set; }
+    public int KillHealed { get; private set; }
 
     /// <summary>The player can act: a werewolf, free to move, not mid-change or mid-ability.</summary>
     private static bool CanAct => Context.IsWorldReady && Werewolf.IsWerewolf(Player) && Context.IsPlayerFree && !Werewolf.Changing && !Player.isRidingHorse();
@@ -117,7 +123,7 @@ internal sealed class WerewolfAbilities
         {
             toolButton = null;
             if (Actor.Action == WerewolfActions.PounceCharge)
-                Leap();
+                Leap(moonfang: WolfLevel.Has(Level, WolfLevel.Moonfang) && Now - toolDownAt >= WolfLevel.MoonfangHoldMs);
             else if (CanAct && !Actor.Busy)
                 Swipe();
         }
@@ -179,6 +185,7 @@ internal sealed class WerewolfAbilities
             FinishDig();
 
         Werewolf.SetLoping(who, FormAnimator.IsLoping(Actor.Pose(who)));
+        Regen(who, now);
         NightEyesLight(who);
         if (ticks % 10 == 0)
             VillagersNotice(who);
@@ -220,11 +227,11 @@ internal sealed class WerewolfAbilities
         while (swipeHitsDone < times.Length && now - swipeStart >= times[swipeHitsDone])
         {
             swipeHitsDone++;
-            // Underground (the Mines and the Volcano) the claws hit twice as hard.
-            bool wolfman = WerewolfRenderer.IsUnderground(Player);
-            if (wolfman)
+            // Underground (the Mines and the Volcano) the claws hit harder: twice at wolf level 0, 1.25x at level 10.
+            bool underground = WerewolfRenderer.IsUnderground(Player);
+            if (underground)
                 Player.mailReceived.Add(Core.Witchcraft.Grimoire.Used("Wolfman"));
-            Hit(Front(Player), wolfman ? Wolfman.SwipeDamage(Player.CombatLevel) : WerewolfRules.SwipeDamage(Player.CombatLevel), slash: true);
+            Hit(Front(Player), WolfLevel.SwipeDamage(Level, underground), slash: true);
         }
         if (swipeHitsDone >= times.Length)
             swipeStart = -1;
@@ -232,14 +239,35 @@ internal sealed class WerewolfAbilities
 
     private static Vector2 Front(Farmer who) => Utility.getTranslatedVector2(who.Tile, who.FacingDirection, 1);
 
-    /// <summary>One hit on a tile: monsters (free), then weeds, grass, twigs and small stones (energy).</summary>
-    private void Hit(Vector2 tile, (int Min, int Max) damage, bool slash)
+    /// <summary>
+    /// One hit on a tile (or the square <paramref name="radius"/> tiles around it): monsters (free), then weeds, grass,
+    /// twigs and small stones (energy). Rings and buffs boost the claws the way they boost a sword (attack, crit chance and
+    /// power); the crit itself comes from the wolf's level. Blood Frenzy heals for each kill. A swipe's two hits don't
+    /// make the monster invincible (both land, 240 ms apart); the pounce's overlapping tiles do (one hit a pounce).
+    /// </summary>
+    private void Hit(Vector2 tile, (int Min, int Max) damage, bool slash, int radius = 0)
     {
         var who = Player;
         var location = who.currentLocation;
-        var area = new Rectangle((int)tile.X * 64 - 16, (int)tile.Y * 64 - 16, 96, 96);
-        bool monster = location.damageMonster(area, damage.Min, damage.Max, false, 1f, 0, 0.02f, 2f, true, who);
-        bool thing = BreakAt(location, tile, who);
+        int size = 96 + radius * 128;
+        var area = new Rectangle(((int)tile.X - radius) * 64 - 16, ((int)tile.Y - radius) * 64 - 16, size, size);
+        var (critChance, critPower) = WolfLevel.Crit(Level);
+        float attack = 1f + who.buffs.AttackMultiplier;
+        uint killsBefore = Game1.stats.MonstersKilled;
+        bool monster = location.damageMonster(area, (int)(damage.Min * attack), (int)(damage.Max * attack), false, 1f, 0,
+            critChance * (1f + who.buffs.CriticalChanceMultiplier), critPower * (1f + who.buffs.CriticalPowerMultiplier), triggerMonsterInvincibleTimer: !slash, who);
+        int kills = (int)(Game1.stats.MonstersKilled - killsBefore);
+        if (kills > 0 && WolfLevel.KillHeal(Level) is > 0 and int heal && who.health < who.maxHealth)
+        {
+            int healed = Math.Min(who.maxHealth - who.health, heal * kills);
+            who.health += healed;
+            KillHealed += healed;
+            location.debris.Add(new Debris(healed, who.getStandingPosition(), Color.Lime, 1f, who));
+        }
+        bool thing = false;
+        for (int dx = -radius; dx <= radius; dx++)
+            for (int dy = -radius; dy <= radius; dy++)
+                thing |= BreakAt(location, tile + new Vector2(dx, dy), who);
         if (thing && !monster)
             who.Stamina -= WerewolfRules.SwipeEnergyOnObjects;
         SwipeHits++;
@@ -320,17 +348,19 @@ internal sealed class WerewolfAbilities
     }
 
     /// <summary>For play tests: charge and leap in one go (as if the button were held, then let go).</summary>
-    public bool Pounce()
+    public bool Pounce(bool moonfang = false)
     {
         if (!CanAct || Actor.Busy || Now < pounceReadyAt || Player.Stamina < WerewolfRules.PounceEnergy)
             return false;
         StartCharge();
-        Leap();
+        Leap(moonfang && WolfLevel.Has(Level, WolfLevel.Moonfang));
         return true;
     }
 
-    private void Leap()
+    private void Leap(bool moonfang)
     {
+        this.moonfang = moonfang;
+        LastPounceMoonfang = moonfang;
         var who = Player;
         Actor.Start(who, WerewolfActions.PounceLeap);
         who.mailReceived.Add(Core.Witchcraft.Grimoire.Used("Pounce"));
@@ -343,7 +373,7 @@ internal sealed class WerewolfAbilities
         leapMoved = 0;
         leapLanded = false;
         LastLeapFrom = who.Tile;
-        pounceReadyAt = Now + WerewolfSets.PounceLeap.DurationMs + WerewolfRules.PounceCooldownMs;
+        pounceReadyAt = Now + WerewolfSets.PounceLeap.DurationMs + WolfLevel.PounceCooldownMs(Level);
     }
 
     private void TickLeap(double now)
@@ -381,9 +411,32 @@ internal sealed class WerewolfAbilities
         var location = who.currentLocation;
         LastLeapTo = who.Tile;
         location.playSound("thudStep");
-        Hit(who.Tile, WerewolfRules.PounceDamage(who.CombatLevel), slash: false);
-        Hit(Front(who), WerewolfRules.PounceDamage(who.CombatLevel), slash: false);
+        bool underground = WerewolfRenderer.IsUnderground(who);
         var fx = WerewolfEffect.PounceLand;
+        if (moonfang)
+        {
+            // Moonfang (wolf level 10): a shockwave over the 5x5 tiles around the landing, and what's left is stunned.
+            who.mailReceived.Add(Core.Witchcraft.Grimoire.Used("Moonfang"));
+            Hit(who.Tile, WolfLevel.MoonfangDamage(Level, underground), slash: false, radius: WolfLevel.MoonfangRadiusTiles);
+            foreach (var m in location.characters.OfType<Monster>())
+                if (Vector2.Distance(m.Tile, who.Tile) <= WolfLevel.MoonfangRadiusTiles + 0.5f)
+                    m.stunTime.Value = Math.Max(m.stunTime.Value, WolfLevel.MoonfangStunMs);
+            location.playSound("thunder_small");
+            Game1.screenGlowOnce(new Color(120, 160, 255), false, 0.005f, 0.3f);
+            var ring = WerewolfEffect.HowlRing;
+            float scale = (WolfLevel.MoonfangRadiusTiles * 2 + 1) * 64f / ring.CellWidth;
+            var feet = WerewolfRenderer.FeetInWorld(who);
+            Game1.Multiplayer.broadcastSprites(location, new TemporaryAnimatedSprite(ring.Asset, new Rectangle(0, 0, ring.CellWidth, ring.CellHeight), ring.FrameMs, ring.Frames, 0,
+                feet - new Vector2(ring.CellWidth, ring.CellHeight) * scale / 2f, false, false, 0.0001f, 0f, new Color(190, 210, 255), scale, 0f, 0f, 0f));
+        }
+        else if (WolfLevel.PounceRadiusTiles(Level) is > 0 and int radius)
+            Hit(who.Tile, WolfLevel.PounceDamage(Level, underground), slash: false, radius: radius);
+        else
+        {
+            Hit(who.Tile, WolfLevel.PounceDamage(Level, underground), slash: false);
+            Hit(Front(who), WolfLevel.PounceDamage(Level, underground), slash: false);
+        }
+        moonfang = false;
         var at = WerewolfRenderer.FeetInWorld(who) - new Vector2(fx.CellWidth * 2f, fx.CellHeight * 4f - 8);
         Game1.Multiplayer.broadcastSprites(location, new TemporaryAnimatedSprite(fx.Asset, new Rectangle(0, 0, fx.CellWidth, fx.CellHeight),
             fx.FrameMs, fx.Frames, 0, at, false, false, WerewolfRenderer.Layer(who) - 0.0005f, 0f, Color.White, 4f, 0f, 0f, 0f));
@@ -455,7 +508,7 @@ internal sealed class WerewolfAbilities
         var fx = WerewolfEffect.SniffMarker;
         foreach (var (tile, obj) in location.objects.Pairs)
         {
-            if (Vector2.Distance(tile, who.Tile) > WerewolfRules.SniffRadiusTiles)
+            if (Vector2.Distance(tile, who.Tile) > WolfLevel.SniffRadiusTiles(Level))
                 continue;
             if (!(IsDigSpot(location, tile) || obj.IsSpawnedObject))
                 continue;
@@ -480,14 +533,15 @@ internal sealed class WerewolfAbilities
             Game1.addHUDMessage(HUDMessage.ForCornerTextbox(helper.Translation.Get("wolf.howl-wait")));
             return false;
         }
-        howlReadyAt = Now + WerewolfRules.HowlCooldownMs;
+        var howl = WolfLevel.Howl(Level);
+        howlReadyAt = Now + howl.CooldownMs;
         LastHowlAt = Now;
         Actor.Start(who, WerewolfActions.Howl);
         who.mailReceived.Add(Core.Witchcraft.Grimoire.Used("Howl"));
         who.freezePause = WerewolfSets.Howl.DurationMs;
         var location = who.currentLocation;
         DelayedAction.playSoundAfterDelay("dog_bark", 360, location);
-        float radius = WerewolfRules.HowlRadiusTiles * 64f;
+        float radius = howl.RadiusTiles * 64f;
         var feet = WerewolfRenderer.FeetInWorld(who);
         foreach (var c in location.characters.ToList())
         {
@@ -495,7 +549,7 @@ internal sealed class WerewolfAbilities
                 continue;
             if (c is Monster m)
             {
-                m.stunTime.Value = WerewolfRules.HowlStunMs;
+                m.stunTime.Value = howl.StunMs;
                 m.Halt();
             }
             else if (c is NPC npc && npc.IsVillager)
@@ -506,6 +560,23 @@ internal sealed class WerewolfAbilities
         Game1.Multiplayer.broadcastSprites(location, new TemporaryAnimatedSprite(fx.Asset, new Rectangle(0, 0, fx.CellWidth, fx.CellHeight), fx.FrameMs, fx.Frames, 0,
             feet - new Vector2(fx.CellWidth, fx.CellHeight) * scale / 2f, false, false, 0.0001f, 0f, Color.White, scale, 0f, 0f, 0f));
         return true;
+    }
+
+    // ---- Moon Blood ----
+
+    /// <summary>Moon Blood (wolf level 5): one health back every two seconds while a wolf.</summary>
+    private void Regen(Farmer who, double now)
+    {
+        int every = WolfLevel.RegenEveryMs(Level);
+        if (every <= 0 || who.health >= who.maxHealth || who.health <= 0)
+        {
+            regenAt = now + every;
+            return;
+        }
+        if (now < regenAt)
+            return;
+        regenAt = now + every;
+        who.health = Math.Min(who.maxHealth, who.health + 1);
     }
 
     // ---- Night eyes ----

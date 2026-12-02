@@ -169,8 +169,8 @@ internal static class FormPlayTests
         yield return t.Screenshot("the werewolf's claw swipe in the Mines");
         yield return t.WaitTicks(30);
         int lost = health - slime.Health;
-        var (min, _) = Wolfman.SwipeDamage(who.CombatLevel);
-        t.Check("the swipe hits twice as hard", lost >= min, $"lost {lost}, underground minimum {min} per hit");
+        var (min, _) = WolfLevel.SwipeDamage(WolfLevels.Of(who), underground: true);
+        t.Check("the swipe hits harder underground", lost >= min, $"lost {lost}, underground minimum {min} per hit");
         t.Check("the Grimoire's Wolfman goal", who.mailReceived.Contains(Grimoire.Used("Wolfman")));
         mine.characters.Remove(slime);
         Werewolf.Revert(who, quiet: true);

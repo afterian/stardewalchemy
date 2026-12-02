@@ -285,6 +285,18 @@ Drinking the Werewolf Draught before the story ends bites the farmer; Abigail ne
 | 177 | `bite-mark.png` | 16x16 | 1 | A small bite mark for the inventory/Grimoire "secret" line (optional) |
 | 178 | `wolfsbane-draught-cure.png` | 32x32 | 6 | A short purple shimmer when the bite is cured (optional; now: the change-back puff) |
 
+### Batch 9: Wolf levels (docs/wolf-levels.md, 2026-12-02)
+
+The wolf levels work with stand-ins (text on the Grimoire page, the howl ring tinted blue for Moonfang, the game's
+damage numbers for healing) until these exist. All optional; the code names each file once it's drawn.
+
+| # | File | Size | Frames | What it is |
+| --- | --- | --- | --- | --- |
+| 179 | `wolf-level-badge.png` | 16x16 | 11 (levels 0-10) | A wolf head badge for the Grimoire's Wolf level page and the level-up message, getting fiercer each level |
+| 180 | `wolf-perks.png` | 16x16 | 10 across | One icon per perk (Thick Fur, Keen Nose, Fleet Paws, Savage Pounce, Moon Blood, Dread Howl, Rending Claws, Blood Frenzy, Alpha Lope, Moonfang) for the page's perk list |
+| 181 | `moonfang-shockwave.png` | 64x64 | 6 | Moonfang's landing: a pale blue crescent shockwave spreading 2 tiles each way (drawn at 4x over 5x5 tiles; now: the howl ring tinted blue) |
+| 182 | `wolf-levelup.png` | 32x32 | 6 | A short moonlight flare over the wolf on a level up (now: none) |
+
 ### Batch 7: More forms (Phase 7, later, may change)
 
 | # | File | Size | Frames | What it is |

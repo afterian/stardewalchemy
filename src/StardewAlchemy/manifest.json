@@ -1,7 +1,7 @@
 {
   "Name": "Stardew Alchemy",
   "Author": "afterian",
-  "Version": "0.7.1",
+  "Version": "0.7.2",
   "Description": "Brew potions, play pranks and transform, starting with a werewolf for a day. Inspired by Witchery.",
   "UniqueID": "afterian.StardewAlchemy",
   "EntryDll": "StardewAlchemy.dll",

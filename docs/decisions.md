@@ -95,3 +95,17 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
   under "What to do next".
 - **The cure is the Wolfsbane Draught,** learned by watching the Wizard brew it in Episode 4 (no longer handed out
   with the early cauldron). Drinking one cures the bite. New art rows 175-178 (stand-ins until then).
+
+## 2026-12-02: wolf levels (user)
+
+- **The werewolf levels up** (user chose a wolf XP and level system, approved the table: "Yah"): levels 0-10 from
+  combat XP (full as a wolf, half as a human) and farming XP (a quarter, at most 75 wolf XP a day). Each level raises
+  claw damage and unlocks one perk; level 10 hits like the Galaxy Sword above ground and the Infinity Blade underground.
+  Full table and balance notes: `docs/wolf-levels.md`.
+- **Existing saves** start from the farmer's XP (half combat, a quarter farming), at most level 5.
+- **The underground bonus fades** from x2 at level 0 to x1.25 at level 10 (a flat x2 would pass every weapon). Rings
+  and buffs now boost the claws like a sword. The farming cap was 150 in the first table shared, cut to 75 after the
+  pacing test showed farming alone maxing the wolf in about two months.
+- **Wolf form sheds fur** (user: "occasionally drop a fur so you can keep making the" potions): already 4% each 10 game
+  minutes (about 4-5 a full wolf day); now with a rustle so it's noticed, and a play test.
+- The Wolfman rage form stays off; it may become a high-level unlock later (ask first).

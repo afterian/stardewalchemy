@@ -21,12 +21,7 @@ public static class WerewolfRules
     public const int LopeAfterMs = 1500;
     public const int LopeSpeedBonus = 2;
 
-    /// <summary>Claw swipe damage by Combat level (0-10): 5-5 at level 0 up to 10-15 at level 10.</summary>
-    public static (int Min, int Max) SwipeDamage(int combatLevel)
-    {
-        int level = Math.Clamp(combatLevel, 0, 10);
-        return (5 + level / 2, 5 + level);
-    }
+    // Claw damage, and how the abilities grow, come from the wolf's own level: see WolfLevel.
 
     /// <summary>Energy each swipe hit costs when it hits something that isn't a monster (monsters are free).</summary>
     public const int SwipeEnergyOnObjects = 2;
@@ -36,13 +31,6 @@ public static class WerewolfRules
     public const int PounceEnergy = 6;
     public const int PounceCooldownMs = 3000;
     public const int PounceTiles = 3;
-
-    /// <summary>Pounce damage: half again the swipe's.</summary>
-    public static (int Min, int Max) PounceDamage(int combatLevel)
-    {
-        var (min, max) = SwipeDamage(combatLevel);
-        return (min * 3 / 2, max * 3 / 2);
-    }
 
     /// <summary>Sniff: hold the action button this long with nothing to talk to or open.</summary>
     public const int SniffHoldMs = 500;

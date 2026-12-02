@@ -143,7 +143,7 @@ public class SmallFormTests
         Assert.Equal(SmallForm.All, StardewAlchemy.Core.Witchcraft.Brewing.FormTonics.Select(t => t.Form));
 
     [Fact]
-    public void WolfmanHitsTwiceAsHard() => Assert.Equal((10, 10), Wolfman.SwipeDamage(0));
+    public void UndergroundHitsTwiceAsHardAtFirst() => Assert.Equal((10, 16), WolfLevel.SwipeDamage(0, underground: true));
 
     [Fact]
     public void WolfmanSwipeRunsItsFiveFrames()

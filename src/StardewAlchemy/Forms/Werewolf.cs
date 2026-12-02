@@ -163,15 +163,27 @@ internal static class Werewolf
         }
         who.mailReceived.Add(Core.Witchcraft.Grimoire.Used("Lope"));
         var effects = new BuffEffects();
-        effects.Speed.Value = WerewolfRules.LopeSpeedBonus;
+        effects.Speed.Value = WolfLevel.LopeSpeedBonus(WolfLevels.Of(who));
         who.applyBuff(new Buff(LopeBuffId, BuildInfo.ModName, duration: Buff.ENDLESS, effects: effects) { visible = false });
+    }
+
+    /// <summary>Puts the werewolf buff on again (after a level up changes its speed or defense).</summary>
+    public static void RefreshBuff(Farmer who)
+    {
+        if (!IsWerewolf(who) || !who.IsLocalPlayer)
+            return;
+        who.buffs.Remove(BuildInfo.WerewolfBuffId);
+        who.buffs.Remove(LopeBuffId);
+        ApplyBuff(who);
     }
 
     private static void ApplyBuff(Farmer who)
     {
         var rules = FormRules.Werewolf;
+        int level = WolfLevels.Of(who);
         var effects = new BuffEffects();
-        effects.Speed.Value = rules.SpeedBonus;
+        effects.Speed.Value = rules.SpeedBonus + WolfLevel.SpeedBonus(level);
+        effects.Defense.Value = WolfLevel.Defense(level);
         Texture2D? icon = null;
         try
         {
@@ -190,6 +202,6 @@ internal static class Werewolf
             iconSheetIndex: icon == null ? -1 : 0,
             effects: effects,
             displayName: helper.Translation.Get("wolf.buff"),
-            description: helper.Translation.Get("wolf.buff.description")));
+            description: helper.Translation.Get("wolf.buff.description") + " " + helper.Translation.Get("wolflevel.buff", new { level })));
     }
 }

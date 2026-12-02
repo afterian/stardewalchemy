@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using StardewAlchemy.Core.Forms;
 using StardewAlchemy.Core.Witchcraft;
 using StardewModdingAPI;
 using StardewValley;
@@ -321,6 +322,8 @@ internal sealed class GrimoireMenu : IClickableMenu
             Utility.drawTextWithShadow(b, Game1.parseText(T("grimoire.decor", new { tier = d.Tier, mats }), Game1.smallFont, PageW), Game1.smallFont, new Vector2(RightX, y), Game1.textColor);
             y += 84;
         }
+        if (e.WolfLevelPage)
+            y = DrawWolfLevel(b, y);
         foreach (var g in e.Goals)
         {
             DrawBox(b, new Vector2(RightX, y + 6), has(g.Flag));
@@ -328,6 +331,44 @@ internal sealed class GrimoireMenu : IClickableMenu
             y += 40;
         }
         PageBottom = (int)y;
+    }
+
+    /// <summary>The wolf level page's live part: level and XP bar, claw damage, the next unlock and those already had.</summary>
+    private float DrawWolfLevel(SpriteBatch b, float y)
+    {
+        var who = Game1.player;
+        var state = StardewAlchemy.Forms.WolfLevels.State(who);
+        int xp = state?.Xp ?? 0, level = WolfLevel.LevelFor(xp);
+        string head = T("wolflevel.page.level", new { level, max = WolfLevel.Max });
+        Utility.drawTextWithShadow(b, head, Game1.smallFont, new Vector2(RightX, y), Game1.textColor);
+        // The XP bar, after the level.
+        int barX = RightX + (int)Game1.smallFont.MeasureString(head).X + 16, barW = Math.Max(80, RightX + PageW - barX), barY = (int)y + 8;
+        var (into, span) = WolfLevel.Progress(xp);
+        float fill = span == 0 ? 1f : into / (float)span;
+        b.Draw(Game1.staminaRect, new Rectangle(barX, barY, barW, 20), new Color(60, 40, 30) * 0.6f);
+        b.Draw(Game1.staminaRect, new Rectangle(barX + 2, barY + 2, (int)((barW - 4) * fill), 16), new Color(120, 150, 230));
+        y += 36;
+        string xpLine = level >= WolfLevel.Max ? T("wolflevel.page.max", new { xp }) : T("wolflevel.page.xp", new { into, span });
+        Utility.drawTextWithShadow(b, xpLine, Game1.smallFont, new Vector2(RightX, y), Game1.textColor * 0.8f);
+        y += 36;
+        var (min, max) = WolfLevel.SwipeDamage(level, false);
+        var (umin, umax) = WolfLevel.SwipeDamage(level, true);
+        Utility.drawTextWithShadow(b, T("wolflevel.page.claws", new { min, max, umin, umax }), Game1.smallFont, new Vector2(RightX, y), Game1.textColor);
+        y += 40;
+        if (WolfLevel.PerkAt(level + 1) is { } next)
+        {
+            string text = Game1.parseText(T("wolflevel.page.next", new { level = next.Level, name = T($"wolflevel.perk.{next.Id}.name"), what = T($"wolflevel.perk.{next.Id}.text") }), Game1.smallFont, PageW);
+            Utility.drawTextWithShadow(b, text, Game1.smallFont, new Vector2(RightX, y), Game1.textColor * 0.7f);
+            y += Game1.smallFont.MeasureString(text).Y + 12;
+        }
+        var have = WolfLevel.Perks.Where(p => WolfLevel.Has(level, p)).Select(p => T($"wolflevel.perk.{p.Id}.name")).ToList();
+        if (have.Count > 0)
+        {
+            string text = Game1.parseText(T("wolflevel.page.have", new { names = string.Join(", ", have) }), Game1.smallFont, PageW);
+            Utility.drawTextWithShadow(b, text, Game1.smallFont, new Vector2(RightX, y), Game1.textColor);
+            y += Game1.smallFont.MeasureString(text).Y + 12;
+        }
+        return y;
     }
 
     private static void DrawBox(SpriteBatch b, Vector2 at, bool ticked) =>

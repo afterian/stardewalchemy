@@ -229,15 +229,6 @@ public class FormAnimatorTests
 public class WerewolfRulesTests
 {
     [Fact]
-    public void SwipeDamageGrowsWithCombat()
-    {
-        Assert.Equal((5, 5), WerewolfRules.SwipeDamage(0));
-        Assert.Equal((10, 15), WerewolfRules.SwipeDamage(10));
-        Assert.Equal((10, 15), WerewolfRules.SwipeDamage(14));
-        Assert.Equal((15, 22), WerewolfRules.PounceDamage(10));
-    }
-
-    [Fact]
     public void AbilityNumbersFromTheDesign()
     {
         Assert.Equal(1500, WerewolfRules.LopeAfterMs);

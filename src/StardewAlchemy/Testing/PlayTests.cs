@@ -31,6 +31,7 @@ internal static class PlayTests
         WerewolfPlayTests.Register(tests);
         WitchPlayTests.Register(tests);
         FormPlayTests.Register(tests);
+        WolfLevelPlayTests.Register(tests);
         StoryPlayTests.Register(tests);
         StoryTestKit.Register(tests, helper, monitor);
         tests.AddInputHandler(WerewolfAbilities.Instance);

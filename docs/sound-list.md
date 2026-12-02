@@ -72,3 +72,6 @@ audio team's call. Until a file exists, the code uses the vanilla fallback liste
 | `sfx_plop` | 0.3 s | A pebble in the lake (2.5) | `dropItemInWater` |
 | `sfx_sparkle_soft` | 1 s | The pinky swear (4.5) | `yoba` |
 | `sfx_crowd_cheers` | 2 s | "Cheers!" in the Saloon (6.4) | `reward` |
+| `sfx_wolf_levelup` | 1-2 s | The wolf reaches a new level (docs/wolf-levels.md); a bark follows in wolf form | `achievement`, then `dog_bark` |
+| `sfx_wolf_moonfang` | 1 s | Moonfang's shockwave landing (wolf level 10) | `thunder_small` |
+| `sfx_fur_shed` | 0.3 s | A werewolf sheds a tuft of wolf fur | `leafrustle` |

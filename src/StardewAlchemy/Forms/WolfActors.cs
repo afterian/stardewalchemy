@@ -114,6 +114,7 @@ internal sealed class WolfActor
             Swimming = who.swimming.Value,
             Moving = IsMoving(who) || MovedRecently(now),
             MovingOneWayMs = movingSince < 0 ? 0 : now - movingSince,
+            LopeAfterMs = WolfLevel.LopeAfterMs(WolfLevels.Of(who)),
             ClockMs = now,
         };
     }
