@@ -27,6 +27,7 @@ internal static class WitchPlayTests
         tests.AddScenario("witch-bite", "The early Werewolf Draught (water and the fur tuft, no power) and the secret bite: drinking it before the story ends bites, the Wolfsbane Draught cures it; the cauldron comes the morning after the stakeout", BiteTest);
         tests.AddScenario("witch-notebook", "Abigail's notebook (Episode 1) opens the book at the mystery from its item", NotebookTest);
         tests.AddScenario("witch-grimoire", "The Grimoire opens from its item, its chapters open as you go, and every open chapter draws", GrimoireTest);
+        tests.AddScenario("witch-grimoire-deck", "On a Steam Deck screen (1280x800), at UI zoom 100% and 125%, the Grimoire and Abigail's notebook fit: tabs, close button and every page inside the screen", DeckFitTest);
         tests.AddCoverage("pranks", "Pranks (phase 5)", new[] { "witch-pranks" });
         tests.AddCoverage("grimoire", "The Grimoire guide book", new[] { "witch-grimoire" });
     }
@@ -406,6 +407,75 @@ internal static class WitchPlayTests
         finally
         {
             Game1.options.snappyMenus = snappy;
+            if (Game1.activeClickableMenu is GrimoireMenu)
+                Game1.exitActiveMenu();
+        }
+    }
+
+    private static IEnumerable<object?> DeckFitTest(IPlayTest t)
+    {
+        Clear(t);
+        WC.Unlock(Who, giveCauldron: false);
+        foreach (string f in new[] { Core.Story.HollowIds.FoundFur, Core.Story.HollowIds.AbigailLetter, Core.Story.HollowIds.AbigailRoom, Grimoire.FirstChange, Grimoire.Used("Swipe"), Grimoire.Brewed(Brewing.OwlsEye), Grimoire.Brewed(Brewing.ToadJar) })
+            Who.mailReceived.Add(f);
+        Who.eventsSeen.Add(Core.Story.Stories.IntroEventId);
+        var window = new Point(Game1.graphics.PreferredBackBufferWidth, Game1.graphics.PreferredBackBufferHeight);
+        float scale = Game1.options.desiredUIScale;
+        try
+        {
+            // Opened on the big window first, then the window shrinks: the open book must re-fit itself.
+            GrimoireBook.Open(Grimoire.Mystery);
+            yield return t.WaitTicks(5);
+            Game1.game1.SetWindowSize(1280, 800);
+            yield return t.WaitTicks(30);
+            foreach (float ui in new[] { 1f, 1.25f })
+            {
+                Game1.options.desiredUIScale = ui;
+                yield return t.WaitTicks(15); // after a screenshot, Mod Master puts the window back first
+                Game1.game1.SetWindowSize(1280, 800);
+                yield return t.WaitTicks(30);
+                if (Game1.activeClickableMenu is not GrimoireMenu menu)
+                {
+                    t.Check($"the book is open at UI {ui:0.##}", false);
+                    yield break;
+                }
+                menu.gameWindowSizeChanged(Rectangle.Empty, Rectangle.Empty);
+                var screen = new Rectangle(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height);
+                string at = $"UI {ui:0.##} ({screen.Width}x{screen.Height} UI px, window {Game1.viewport.Width}x{Game1.viewport.Height})";
+                t.Check($"UI {ui:0.##}: the screen is a Steam Deck's", Math.Abs(screen.Width * ui - 1280) < 4 && Math.Abs(screen.Height * ui - 800) < 4, at);
+                t.Check($"{at}: the book, its tabs and close button are on screen", screen.Contains(menu.Footprint), $"book {menu.Footprint}");
+                t.Check($"{at}: the close button is on screen", screen.Contains(menu.upperRightCloseButton.bounds), $"{menu.upperRightCloseButton.bounds}");
+                yield return t.WaitTicks(2);
+                t.Check($"{at}: what to do next fits on the page", menu.PageBottom <= menu.yPositionOnScreen + menu.height - 16, $"ends {menu.PageBottom}, book ends {menu.yPositionOnScreen + menu.height}");
+                yield return t.Screenshot($"Abigail's notebook at UI {ui:0.##}", 1280, 800);
+                var has = GrimoireBook.Has(Who);
+                foreach (int c in Enumerable.Range(1, Grimoire.Chapters).Where(c => Grimoire.ChapterOpen(c, has)))
+                {
+                    menu.ShowChapter(c);
+                    string worst = "";
+                    int worstBottom = 0;
+                    foreach (var e in Grimoire.InChapter(c).Where(e => e.IsOpen(has)))
+                    {
+                        menu.Choose(e.Id);
+                        yield return t.WaitTicks(2);
+                        if (menu.PageBottom > worstBottom)
+                            (worst, worstBottom) = (e.Id, menu.PageBottom);
+                    }
+                    t.Check($"{at}: chapter {c}: every page fits", worstBottom <= menu.yPositionOnScreen + menu.height - 16, $"longest {worst} ends {worstBottom}, book ends {menu.yPositionOnScreen + menu.height}");
+                    if (worst != "")
+                    {
+                        menu.Choose(worst);
+                        yield return t.WaitTicks(2);
+                        yield return t.Screenshot($"grimoire chapter {c} at UI {ui:0.##}, longest page", 1280, 800);
+                    }
+                }
+                menu.ShowChapter(Grimoire.Mystery);
+            }
+        }
+        finally
+        {
+            Game1.options.desiredUIScale = scale;
+            Game1.game1.SetWindowSize(window.X, window.Y);
             if (Game1.activeClickableMenu is GrimoireMenu)
                 Game1.exitActiveMenu();
         }

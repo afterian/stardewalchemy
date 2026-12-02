@@ -16,19 +16,23 @@ namespace StardewAlchemy.Witchcraft;
 /// </summary>
 internal sealed class GrimoireMenu : IClickableMenu
 {
-    private const int Rows = 8;
+    /// <summary>Page rows on the left page at most; fewer on a short screen (Steam Deck, a big UI zoom).</summary>
+    private const int MaxRows = 8;
+    /// <summary>How far the chapter tabs stand above the book, and the gap kept to the screen's edges.</summary>
+    private const int TabRise = 80, Edge = 16;
     public static IModHelper Helper = null!;
     private static string T(string key, object? tokens = null) => Helper.Translation.Get(key, tokens);
 
     private readonly List<ClickableComponent> tabs = new(), rows = new();
     private readonly Func<string, bool> has;
     private int scroll;
+    private int Rows = MaxRows;
 
     public int Chapter { get; private set; }
     public string? Selected { get; private set; }
 
     public GrimoireMenu(int chapter = 0)
-        : base(0, 0, Math.Min(1200, Game1.uiViewport.Width - 64), Math.Min(760, Game1.uiViewport.Height - 64), true)
+        : base(0, 0, 1200, 760, true)
     {
         has = GrimoireBook.Has(Game1.player);
         Chapter = chapter > 0 ? chapter : Enumerable.Range(1, Grimoire.Chapters).FirstOrDefault(c => Grimoire.ChapterOpen(c, has), 1);
@@ -41,13 +45,23 @@ internal sealed class GrimoireMenu : IClickableMenu
     private int PageW => width / 2 - 104;
     private List<GrimoireEntry> Entries => Grimoire.InChapter(Chapter).ToList();
 
+    /// <summary>
+    /// Fits the book to the screen in UI pixels (the window size and the UI zoom): the tabs above the book and the
+    /// close button stay on screen, and the left page shows as many page rows as fit (the rest scroll).
+    /// </summary>
     private void Layout()
     {
-        xPositionOnScreen = (Game1.uiViewport.Width - width) / 2;
-        yPositionOnScreen = (Game1.uiViewport.Height - height) / 2;
+        var (x, y, w, h) = Fit(Game1.uiViewport.Width, Game1.uiViewport.Height);
+        xPositionOnScreen = x;
+        yPositionOnScreen = y;
+        width = w;
+        height = h;
+        Rows = Math.Clamp((height - 248) / 60, 3, MaxRows);
+        scroll = Math.Clamp(scroll, 0, Math.Max(0, Entries.Count - Rows));
+        int tabStep = Math.Min(104, (width - 64 - 72) / Grimoire.Chapters);
         tabs.Clear();
         for (int c = 1; c <= Grimoire.Chapters; c++)
-            tabs.Add(new ClickableComponent(new Rectangle(xPositionOnScreen + 64 + (c - 1) * 104, yPositionOnScreen - 80, 96, 96), c.ToString()) { myID = 100 + c });
+            tabs.Add(new ClickableComponent(new Rectangle(xPositionOnScreen + 64 + (c - 1) * tabStep, yPositionOnScreen - TabRise, 96, 96), c.ToString()) { myID = 100 + c });
         rows.Clear();
         for (int i = 0; i < Rows; i++)
             rows.Add(new ClickableComponent(new Rectangle(LeftX, yPositionOnScreen + 200 + i * 60, PageW, 56), i.ToString()) { myID = i });
@@ -74,6 +88,17 @@ internal sealed class GrimoireMenu : IClickableMenu
     }
 
     private const int CloseId = 200;
+
+    /// <summary>The book's place and size on a screen this big (UI pixels), tabs above it included.</summary>
+    public static (int X, int Y, int Width, int Height) Fit(int screenW, int screenH)
+    {
+        int w = Math.Min(1200, screenW - 2 * Edge);
+        int h = Math.Min(760, screenH - TabRise - 2 * Edge);
+        return ((screenW - w) / 2, TabRise + Edge + (screenH - TabRise - 2 * Edge - h) / 2, w, h);
+    }
+
+    /// <summary>The whole book on screen: frame, tabs and close button (for the play test).</summary>
+    public Rectangle Footprint => new(xPositionOnScreen, yPositionOnScreen - TabRise, width + 12, height + TabRise);
 
     public override void snapToDefaultClickableComponent()
     {
@@ -125,12 +150,7 @@ internal sealed class GrimoireMenu : IClickableMenu
             exitThisMenu();
     }
 
-    public override void gameWindowSizeChanged(Rectangle oldBounds, Rectangle newBounds)
-    {
-        width = Math.Min(1200, Game1.uiViewport.Width - 64);
-        height = Math.Min(760, Game1.uiViewport.Height - 64);
-        Layout();
-    }
+    public override void gameWindowSizeChanged(Rectangle oldBounds, Rectangle newBounds) => Layout();
 
     public void ShowChapter(int chapter)
     {
@@ -174,16 +194,33 @@ internal sealed class GrimoireMenu : IClickableMenu
 
     private void DrawNext(SpriteBatch b)
     {
-        int y = yPositionOnScreen + 80;
+        int y = yPositionOnScreen + 64;
         Utility.drawTextWithShadow(b, T("story.next.title"), Game1.dialogueFont, new Vector2(RightX, y), Game1.textColor);
-        y += 72;
-        foreach (string line in NextLines(Game1.player))
+        y += 64;
+        // A short screen (Steam Deck at a big UI zoom): shrink the writing until it fits on the page.
+        var lines = NextLines(Game1.player);
+        int bottom = yPositionOnScreen + height - 40;
+        float scale = 1f;
+        List<string> parsed;
+        int Height(List<string> ps, float sc) => ps.Sum(p => (int)(Game1.smallFont.MeasureString(p).Y * sc) + (int)(14 * sc));
+        do
         {
-            string parsed = Game1.parseText(line, Game1.smallFont, PageW);
-            Utility.drawTextWithShadow(b, parsed, Game1.smallFont, new Vector2(RightX, y), Game1.textColor);
-            y += (int)Game1.smallFont.MeasureString(parsed).Y + 16;
+            float sc = scale;
+            parsed = lines.Select(l => Game1.parseText(l, Game1.smallFont, (int)(PageW / sc))).ToList();
+            if (y + Height(parsed, sc) <= bottom || scale <= 0.7f)
+                break;
+            scale -= 0.05f;
+        } while (true);
+        foreach (string text in parsed)
+        {
+            Utility.drawTextWithShadow(b, text, Game1.smallFont, new Vector2(RightX, y), Game1.textColor, scale);
+            y += (int)(Game1.smallFont.MeasureString(text).Y * scale) + (int)(14 * scale);
         }
+        PageBottom = y;
     }
+
+    /// <summary>Where the right page's writing ended at the last draw (for the play test: it must stay inside the book).</summary>
+    public int PageBottom { get; private set; }
 
     public override void receiveScrollWheelAction(int direction) =>
         scroll = Math.Clamp(scroll + (direction > 0 ? -1 : 1), 0, Math.Max(0, Entries.Count - Rows));
@@ -211,9 +248,14 @@ internal sealed class GrimoireMenu : IClickableMenu
         b.Draw(headers, new Vector2(LeftX + (PageW - 384) / 2, yPositionOnScreen + 48), new Rectangle((Chapter - 1) * 128, 0, 128, 32), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, 0.87f);
         string chapterName = T($"grimoire.chapter.{Chapter}");
         var (done, total) = Grimoire.Goals(Chapter, has);
-        Utility.drawTextWithShadow(b, chapterName, Game1.dialogueFont, new Vector2(LeftX, yPositionOnScreen + 150), Game1.textColor);
+        // On a narrow page (Steam Deck) the chapter name shrinks so it doesn't run under the goals count.
+        string goals = total > 0 ? T("grimoire.goals", new { done, total }) : "";
+        int goalsW = total > 0 ? (int)Game1.smallFont.MeasureString(goals).X : 0;
+        float nameW = Game1.dialogueFont.MeasureString(chapterName).X;
+        float nameScale = Math.Clamp((PageW - goalsW - 16) / nameW, 0.6f, 1f);
+        Utility.drawTextWithShadow(b, chapterName, Game1.dialogueFont, new Vector2(LeftX, yPositionOnScreen + 150 + (1 - nameScale) * 24), Game1.textColor, nameScale);
         if (total > 0)
-            Utility.drawTextWithShadow(b, T("grimoire.goals", new { done, total }), Game1.smallFont, new Vector2(LeftX + PageW - 120, yPositionOnScreen + 162), Game1.textColor);
+            Utility.drawTextWithShadow(b, goals, Game1.smallFont, new Vector2(LeftX + PageW - goalsW, yPositionOnScreen + 162), Game1.textColor);
 
         var entries = Entries;
         var locked = Game1.content.Load<Texture2D>(Ids.Texture("grimoire-locked"));
@@ -285,6 +327,7 @@ internal sealed class GrimoireMenu : IClickableMenu
             Utility.drawTextWithShadow(b, T($"grimoire.goal.{(e.Id.StartsWith("recipe.") ? "brew" : e.Id + "." + g.Key)}"), Game1.smallFont, new Vector2(RightX + 52, y), Game1.textColor);
             y += 40;
         }
+        PageBottom = (int)y;
     }
 
     private static void DrawBox(SpriteBatch b, Vector2 at, bool ticked) =>
