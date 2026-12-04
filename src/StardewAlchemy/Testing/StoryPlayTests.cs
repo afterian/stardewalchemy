@@ -611,8 +611,10 @@ internal static class StoryPlayTests
         if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
         t.KeepProgress();
         var old = new ModConfig { StoryEpisodes = 1 };
-        t.Check("a 0.7.0 config (Episode 1) moves on to Episode 2", old.Upgrade() && old.StoryEpisodes == 2 && !old.Upgrade());
-        t.Check("a new config plays to Episode 2", new ModConfig().StoryEpisodes == ModConfig.ReleasedEpisodes && ModConfig.ReleasedEpisodes == 2);
+        t.Check("a 0.7.0 config (Episode 1) moves on to every episode", old.Upgrade() && old.StoryEpisodes == 6 && !old.Upgrade());
+        var mid = new ModConfig { StoryEpisodes = 2, ConfigVersion = 2 };
+        t.Check("a 0.7.1 config (Episode 2) moves on to every episode", mid.Upgrade() && mid.StoryEpisodes == 6 && !mid.Upgrade());
+        t.Check("a new config plays every episode", new ModConfig().StoryEpisodes == ModConfig.ReleasedEpisodes && ModConfig.ReleasedEpisodes == 6);
         int was = ModEntry.Config.StoryEpisodes;
         try
         {

@@ -1,14 +1,13 @@
-# Stardew Alchemy: tester guide (0.7.0)
+# Stardew Alchemy: tester guide (0.8.0)
 
-Thanks for testing. This first slice has the Hollow Moon prologue and Episode 1, the werewolf (twice as strong underground), the cat,
-crow and toad forms, the Witch's Cauldron, brews, pranks and the Grimoire. Sounds are the game's own for now. The later
-episodes are in the build but switched off. They open in later updates as each one is polished.
+Thanks for testing. This build has the whole Hollow Moon story (the prologue and Episodes 1 to 6, plus the optional Witch scene), the werewolf (twice as strong underground), the cat,
+crow and toad forms, the Witch's Cauldron, brews, pranks and the Grimoire. Sounds are the game's own for now.
 
 ## Getting it
 
 - **Steam Deck:** press Play in Steam as usual. The mod pack updates itself on launch.
 - **Windows:** if you ran the mod pack's setup file once, press Play in Steam. Otherwise ask afterian for the setup file.
-- Check you have it: open the SMAPI console and type `alchemy`. It should say version 0.7.0.
+- Check you have it: open the SMAPI console and type `alchemy`. It should say version 0.8.0.
 
 Use a save you don't mind changing, or a new farm. The story writes to your save as you play.
 
@@ -19,9 +18,8 @@ Use a save you don't mind changing, or a new farm. The story writes to your save
 2. Go back to your farm, then walk out to the bus stop. The prologue plays there.
 3. From then on, letters arrive in your mailbox and your quest log tells you where to go next. Most story scenes start
    when you walk into the right place at the right time of day (the quest says when).
-4. Episode 1 ends with a night stakeout at Marnie's. When you read the Wizard's letter the next day, a note says the
-   story continues in a later update, and the Wizard sends you his old cauldron and the Grimoire. From there you can
-   craft decorations, plant the five of each witch seed he sends (Krobus sells more, once you can reach him) and brew.
+4. Episode 1 ends with a night stakeout at Marnie's. After it the Wizard sends you his old cauldron and the Grimoire,
+   so you can brew, and his letter leads on into Episode 2. The story carries on through Episode 6.
 
 Scenes don't start during festivals, while you're a werewolf, or while riding your horse.
 
@@ -36,7 +34,7 @@ Scenes don't start during festivals, while you're a werewolf, or while riding yo
   or a big toad hop. Faster in the rain as a toad.
 - **Cauldron and brews:** the cauldron arrives at the end of Episode 1. To try it sooner, use `alchemy_unlock`.
 - **The Grimoire:** your guide book. It fills in as you go. `alchemy_grimoire` gives you one.
-- **The boss (later update):** the Hollow Wolf fight in Episode 5. Stand in the moonlight to hit it harder, and step out of the red
+- **The boss:** the Hollow Wolf fight in Episode 5. Stand in the moonlight to hit it harder, and step out of the red
   zones before they strike. If you lose, you wake outside with Abigail, and the den stays open so you can go back in.
 
 ## Settings
@@ -44,8 +42,8 @@ Scenes don't start during festivals, while you're a werewolf, or while riding yo
 These are in `Mods/StardewAlchemy/config.json`. Start the game once to create the file.
 
 - `BossDifficulty`: `Relaxed` (the default), `Normal` or `Souls`.
-- `StoryEpisodes`: how far the story goes, from 1 to 6. It's 1 for this slice: please leave it there unless afterian
-  asks you to test further.
+- `StoryEpisodes`: how far the story goes, from 1 to 6. It's 6 now, so the whole story is open: please leave it there
+  unless afterian asks you to stop earlier.
 - `PranksOnMe`: set it to `false` and other players can't prank you.
 
 ## Debug commands (type them in the SMAPI console)
