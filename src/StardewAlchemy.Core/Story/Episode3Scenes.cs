@@ -12,37 +12,46 @@ public static class Episode3Scenes
     public const string MuseumLocation = "ArchaeologyHouse";
     public const int GuntherX = 3, GuntherY = 8;
 
+    /// <summary>The Saloon, and Gus's place behind the bar (seen in the play test at 1 PM).</summary>
+    public const string SaloonLocation = "Saloon";
+    public const int GusX = 17, GusY = 6;
+
     private static string Q(string text) => text.Replace("\"", "'");
     private static string Say(string who, string line) => $"speak {who} \"{Q(line)}\"";
 
     /// <summary>
-    /// Scene 3.1b: Gunther calls you over as you walk into the museum and gives you page III. He stands behind his
-    /// counter, out of the player's reach, so the page comes in this scene and not from a talk (play test, 2026-12-08).
-    /// <paramref name="gx"/>, <paramref name="gy"/> are his tile; the farmer walks up to the front of the counter.
+    /// Scenes 3.1b and 3.1c: Gunther (museum) and Gus (Saloon) call you over as you walk in and hand you a page. Both
+    /// stand behind a counter, out of the player's reach, so the pages come in these scenes and not from a talk (play
+    /// test, 2026-12-08). <paramref name="x"/>, <paramref name="y"/> are the villager's tile; the farmer walks up to the
+    /// front of the counter.
     /// </summary>
-    public static string GuntherPage(Func<string, string> t, int gx, int gy)
+    public static string CounterPage(Func<string, string> t, string npc, string key, int x, int y)
     {
         var c = new List<string>
         {
             "none",
-            $"{gx} {gy + 2}",
-            $"farmer {gx} {gy + 4} 0 Gunther {gx} {gy} 2",
+            $"{x} {y + 2}",
+            $"farmer {x} {y + 4} 0 {npc} {x} {y} 2",
             "skippable",
             "pause 500",
-            "emote Gunther 16",
-            Say("Gunther", t("story.e3-gunther.call")),
+            $"emote {npc} 16",
+            Say(npc, t(key + ".call")),
             "move farmer 0 -2 0",
             "pause 300",
-            "faceDirection Gunther 3",
+            $"faceDirection {npc} 3",
             "pause 700",
             "playSound shwip",
-            "faceDirection Gunther 2",
+            $"faceDirection {npc} 2",
             "pause 300",
-            Say("Gunther", t("story.e3-gunther")),
+            Say(npc, t(key)),
             "end",
         };
         return string.Join("/", c);
     }
+
+    public static string GuntherPage(Func<string, string> t, int x, int y) => CounterPage(t, "Gunther", "story.e3-gunther", x, y);
+
+    public static string GusPage(Func<string, string> t, int x, int y) => CounterPage(t, "Gus", "story.e3-gus", x, y);
 
     public static string WizardWarden(Func<string, string> t)
     {

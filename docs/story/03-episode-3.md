@@ -24,20 +24,21 @@ and adds it to the Grimoire's Mystery chapter.
 | Page | Where | How |
 | --- | --- | --- |
 | `SA_HunterPage1` | By Linus's empty tent (Mountain) | Clue sparkle, appears in scene 2.6 |
-| `SA_HunterPage2` | The Saloon | Talk to Gus while `SA_Q3_Linus` is active |
+| `SA_HunterPage2` | The Saloon | Walk in while `SA_Q3_Linus` is active: Gus calls you over to the bar (scene 3.1c below) |
 | `SA_HunterPage3` | The Museum | Walk in while `SA_Q3_Linus` is active: Gunther calls you over (scene 3.1b below) |
 
 - **Gus** (gives page II): "@, hold on. Abigail said you're looking into all this. I found this stuffed behind the old cellar shelf when I was clearing it out last year. Looks like a page from somebody's journal. Real old. I almost threw it out."
 - **Gunther** (gives page III): "Ah, @. I believe I have something for your... investigation. This page came in a box of donated papers decades ago. I never knew what to make of it. It speaks of wolves. And of a 'tower by the forest.' Perhaps it means something to you."
 
-#### Scene 3.1b: Gunther calls you over
+#### Scenes 3.1b and 3.1c: Gunther and Gus call you over
 
-- **Id:** `SA_E3_GuntherPage`
-- **Trigger:** enter the museum (open 8 AM to 6 PM) after scene 2.6, before page III, with Gunther in the room. Gunther
-  stands behind his counter and can't be reached to talk to (play tester, 2026-12-08), so this replaces the talk. Saves
-  that were already stuck at this step get the scene on their next visit.
-- **Beats:** Gunther looks up ("!") and calls: "@! Over here, if you have a moment." The farmer walks up to the counter.
-  He turns to the shelf behind him, a paper rustle, turns back and gives his line above, then page III.
+- **Ids:** `SA_E3_GuntherPage` (museum, page III), `SA_E3_GusPage` (Saloon, page II)
+- **Trigger:** enter the museum (open 8 AM to 6 PM) or the Saloon (Gus behind the bar from noon) after scene 2.6, before
+  that page, with the villager in the room. Both stand behind a counter and can't be reached to talk to (play tester and
+  play test, 2026-12-08), so these replace the talks. Saves already stuck at this step get the scene on their next visit.
+- **Beats:** the villager looks up ("!") and calls you over (Gunther: "@! Over here, if you have a moment."; Gus: "@! Got
+  a second? Come on over to the bar."). The farmer walks up to the counter. He turns to the shelf behind him, a paper
+  rustle, turns back and gives his line above, then the page.
 - **Art:** none new (base-game Gunther, the page item's existing art).
 
 **Page I:**

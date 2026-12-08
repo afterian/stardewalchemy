@@ -58,7 +58,7 @@ public static class HollowIds
     public static string PageRead(int n) => P + "F3_Page" + n;
     public static string PageItem(int n) => "(O)" + P + "HunterPage" + n;
     public const string Pages = P + "F3_Pages";
-    public const string GuntherPage = P + "E3_GuntherPage";
+    public const string GuntherPage = P + "E3_GuntherPage", GusPage = P + "E3_GusPage";
     public const string WizardWarden = P + "E3_WizardWarden";
     public const string LinusReturns = P + "E3_LinusReturns";
     public static string TownTalk3(string npc) => P + "F3_Town" + npc;
@@ -107,7 +107,7 @@ public static class HollowIds
         PlanMade, Stakeout, StakeoutRainLetter, MarnieAfterStakeout, WizardLetter,
         WizardLore, Tracks, Print(1), Print(2), Print(3), Print(4), Print(5), SuspectLetter, Lake, LinusMissing, EmptyTent,
         TownTalk("Lewis"), TownTalk("Marnie"), TownTalk("Gus"), TownTalk("Pam"), LinusReturns,
-        GotPage(1), GotPage(2), GotPage(3), PageRead(1), PageRead(2), PageRead(3), Pages, GuntherPage, WizardWarden,
+        GotPage(1), GotPage(2), GotPage(3), PageRead(1), PageRead(2), PageRead(3), Pages, GuntherPage, GusPage, WizardWarden,
         TownTalk3("Lewis"), TownTalk3("Marnie"), TownTalk3("Robin"), LinusDraught,
         ClintAsked, SilverOrdered, SilverShotFlag, WizardWolfsbaneLetter, CharmLetter, WizardBrews, DraughtScene, DraughtGiven, Promise,
         AbigailGone, CarolineLetter, TrailMark(1), TrailMark(2), TrailMark(3), TrailMark(4), TrailMark(5), TrailMark(6), TrailMark(7), TrailMark(8),

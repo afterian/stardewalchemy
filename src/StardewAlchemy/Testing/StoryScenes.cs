@@ -120,6 +120,23 @@ internal static class StoryScenes
             After: t => t.Check("Gunther's page is in the backpack", Game1.player.Items.ContainsId(HollowIds.PageItem(3)), t.State()),
             LaunchedOnly: true),
 
+        // Scene 3.1c: Gus calls you over in the Saloon and gives page II. Prepared like a save that got stuck here
+        // before the scene existed (page I read, the quest on, page II never given), so it checks the fix works on old saves.
+        new SceneTest("gus-page", "3.1 Gus's page", HollowIds.GusPage,
+            Prepare: t =>
+            {
+                if (Utility.isFestivalDay())
+                    t.Skip("story scenes never start on a festival day");
+                Before(HollowIds.FoundFur, HollowIds.AbigailLetter, HollowIds.AbigailRoom, HollowIds.TalkedMarnie, HollowIds.TalkedLinus, HollowIds.TalkedShane, HollowIds.Witnesses, HollowIds.FurTuft, HollowIds.PlanMade, HollowIds.Stakeout, HollowIds.WizardLetter, HollowIds.WizardLore, HollowIds.Tracks, HollowIds.SuspectLetter, HollowIds.Lake, HollowIds.LinusMissing, HollowIds.EmptyTent, HollowIds.GotPage(1), HollowIds.PageRead(1));
+                foreach (string e in new[] { HollowIds.AbigailRoom, HollowIds.Stakeout, HollowIds.WizardLore, HollowIds.Lake, HollowIds.EmptyTent })
+                    Game1.player.eventsSeen.Add(e);
+                StardewAlchemy.Story.HollowStory.AddQuest(Game1.player, HollowIds.QuestLinus);
+            },
+            Trigger: t => Saloon(t),
+            Expect: "+event {mod}_E3_GusPage, +mail {mod}_E3_GusPage_Done, +mail {mod}_F3_GotPage2, +item (O){mod}_HunterPage2",
+            After: t => t.Check("Gus's page is in the backpack", Game1.player.Items.ContainsId(HollowIds.PageItem(2)), t.State()),
+            LaunchedOnly: true),
+
         // Scene 3.2: the Wizard and the warden, with the three pages read.
         new SceneTest("wizard-warden", "3.2 The Wizard and the warden", HollowIds.WizardWarden,
             Prepare: t =>
@@ -391,15 +408,20 @@ internal static class StoryScenes
             yield return s;
     }
 
-    /// <summary>Walks in through the museum's front door from Town during opening hours.</summary>
-    private static IEnumerable<object?> Museum(IPlayTest t)
+    /// <summary>Walks in through the museum's front door during opening hours.</summary>
+    private static IEnumerable<object?> Museum(IPlayTest t) => WalkIn(t, Episode3Scenes.MuseumLocation, 1000);
+
+    /// <summary>Walks in through the Saloon's front door while Gus is behind the bar.</summary>
+    private static IEnumerable<object?> Saloon(IPlayTest t) => WalkIn(t, Episode3Scenes.SaloonLocation, 1300);
+
+    /// <summary>Arrives just inside a building's door to Town (its own warp back out), as a player walking in does.</summary>
+    private static IEnumerable<object?> WalkIn(IPlayTest t, string location, int time)
     {
-        foreach (var s in t.SetClock(1000))
+        foreach (var s in t.SetClock(time))
             yield return s;
-        var door = Game1.getLocationFromName("Town").warps.First(w => w.TargetName == Episode3Scenes.MuseumLocation);
-        var gunther = Game1.getCharacterFromName("Gunther");
-        t.Log($"museum door arrives at {door.TargetX},{door.TargetY}; Gunther at {gunther?.currentLocation?.Name} {gunther?.TilePoint}");
-        foreach (var s in WarpTo(t, Episode3Scenes.MuseumLocation, door.TargetX, door.TargetY, 0))
+        var door = Game1.getLocationFromName(location).warps.First(w => w.TargetName == "Town");
+        t.Log($"{location} door at {door.X},{door.Y}");
+        foreach (var s in WarpTo(t, location, door.X, door.Y - 1, 0))
             yield return s;
     }
 

@@ -26,7 +26,7 @@ internal static class Episode3
             : S.Has(who, Ids.Pages) ? S.T("story.quest.linus.pages") : S.T("story.quest.linus.objective");
         S.QuestObjectives[Ids.QuestCountdown] = who => S.T("story.quest.countdown.objective", new { nights = who == null ? 7 : Episode2.Nights(who) });
 
-        // 3.1 Page I by the empty tent; II from Gus; III from Gunther (a talk if he's in reach, else the museum scene below).
+        // 3.1 Page I by the empty tent; II from Gus; III from Gunther (talks if they're in reach, else the walk-in scenes below).
         S.Clues.Add(new S.Clue(Ids.GotPage(1), Episode2Scenes.MountainLocation, Sc.Page1X, Sc.Page1Y,
             who => S.Has(who, Ids.EmptyTent) && !S.Has(who, Ids.GotPage(1)), who =>
             {
@@ -46,22 +46,27 @@ internal static class Episode3
                 S.Set(who, Ids.GotPage(3));
                 S.GiveItem(who, Ids.PageItem(3));
             }).Run()));
-        // 3.1b Gunther stands behind his counter, out of reach, so he calls you over as you walk into the museum.
-        // It checks only the page, so saves that got stuck here before (quest on, no page III) get it on their next visit.
-        S.Scenes.Add(new S.Scene(Ids.GuntherPage, Sc.MuseumLocation,
-            who => S.Has(who, Ids.EmptyTent) && !S.Has(who, Ids.Pages) && !S.Has(who, Ids.GotPage(3))
-                && Game1.currentLocation?.getCharacterFromName("Gunther") != null,
-            () =>
-            {
-                var at = Game1.currentLocation?.getCharacterFromName("Gunther")?.TilePoint ?? new Point(Sc.GuntherX, Sc.GuntherY);
-                return Sc.GuntherPage(Line, at.X, at.Y);
-            },
-            who =>
-            {
-                S.Set(who, Ids.GotPage(3));
-                S.GiveItem(who, Ids.PageItem(3));
-                S.RefreshQuests();
-            }));
+        // 3.1b-c Gunther and Gus stand behind their counters, out of reach, so they call you over as you walk in.
+        // They check only the pages, so saves that got stuck here before (quest on, page missing) get them on their next visit.
+        foreach (var (eventId, npc, location, page, home, script) in new (string, string, string, int, Point, Func<Func<string, string>, int, int, string>)[]
+        {
+            (Ids.GuntherPage, "Gunther", Sc.MuseumLocation, 3, new Point(Sc.GuntherX, Sc.GuntherY), Sc.GuntherPage),
+            (Ids.GusPage, "Gus", Sc.SaloonLocation, 2, new Point(Sc.GusX, Sc.GusY), Sc.GusPage),
+        })
+            S.Scenes.Add(new S.Scene(eventId, location,
+                who => S.Has(who, Ids.EmptyTent) && !S.Has(who, Ids.Pages) && !S.Has(who, Ids.GotPage(page))
+                    && Game1.currentLocation?.getCharacterFromName(npc) != null,
+                () =>
+                {
+                    var at = Game1.currentLocation?.getCharacterFromName(npc)?.TilePoint ?? home;
+                    return script(Line, at.X, at.Y);
+                },
+                who =>
+                {
+                    S.Set(who, Ids.GotPage(page));
+                    S.GiveItem(who, Ids.PageItem(page));
+                    S.RefreshQuests();
+                }));
         helper.Events.Input.ButtonPressed += OnButtonPressed;
 
         // 3.2 The Wizard and the warden: in the tower 6 AM-11 PM with all three pages read.
