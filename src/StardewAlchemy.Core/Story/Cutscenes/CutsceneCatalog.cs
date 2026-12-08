@@ -26,6 +26,7 @@ public static class CutsceneCatalog
         new Cutscene("wizard-lore", "2.2 The Wizard's lore", Episode2Scenes.TowerLocation, HollowIds.WizardLore, t => Episode2Scenes.WizardLore(t, 7), Answers: "1", ExtraCommands: Ev.Commands),
         new Cutscene("lake", "2.5 The suspect at the lake", Episode2Scenes.MountainLocation, HollowIds.Lake, Episode2Scenes.Lake, Answers: "1", ExtraCommands: Ev.Commands),
         new Cutscene("empty-tent", "2.6 Linus is gone", Episode2Scenes.MountainLocation, HollowIds.EmptyTent, Episode2Scenes.EmptyTent, Answers: "1", ExtraCommands: Ev.Commands),
+        new Cutscene("gunther-page", "3.1 Gunther's page", Episode3Scenes.MuseumLocation, HollowIds.GuntherPage, t => Episode3Scenes.GuntherPage(t, Episode3Scenes.GuntherX, Episode3Scenes.GuntherY), ExtraCommands: Ev.Commands),
         new Cutscene("wizard-warden", "3.2 The Wizard and the warden", Episode2Scenes.TowerLocation, HollowIds.WizardWarden, Episode3Scenes.WizardWarden, Answers: "1", ExtraCommands: Ev.Commands),
         new Cutscene("linus-returns", "3.4 Linus comes back", Episode2Scenes.MountainLocation, HollowIds.LinusReturns, Episode3Scenes.LinusReturns, Answers: "1,1", ExtraCommands: Ev.Commands),
         new Cutscene("wizard-brews", "4.3 The Wizard brews the draught", Episode2Scenes.TowerLocation, HollowIds.WizardBrews, Episode4Scenes.WizardBrews, ExtraCommands: Ev.Commands),

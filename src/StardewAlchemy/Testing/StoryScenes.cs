@@ -103,6 +103,23 @@ internal static class StoryScenes
             Expect: "+event {mod}_E2_EmptyTent, +mail {mod}_E2_EmptyTent_Done, +quest {mod}_Q3_Linus",
             Answers: "1", LaunchedOnly: true),
 
+        // Scene 3.1b: Gunther calls you over in the museum and gives page III. Prepared like a save that got stuck here
+        // before the scene existed (pages I and II read, the quest on, page III never given), so it checks the fix works on old saves.
+        new SceneTest("gunther-page", "3.1 Gunther's page", HollowIds.GuntherPage,
+            Prepare: t =>
+            {
+                if (Utility.isFestivalDay())
+                    t.Skip("story scenes never start on a festival day");
+                Before(HollowIds.FoundFur, HollowIds.AbigailLetter, HollowIds.AbigailRoom, HollowIds.TalkedMarnie, HollowIds.TalkedLinus, HollowIds.TalkedShane, HollowIds.Witnesses, HollowIds.FurTuft, HollowIds.PlanMade, HollowIds.Stakeout, HollowIds.WizardLetter, HollowIds.WizardLore, HollowIds.Tracks, HollowIds.SuspectLetter, HollowIds.Lake, HollowIds.LinusMissing, HollowIds.EmptyTent, HollowIds.GotPage(1), HollowIds.PageRead(1), HollowIds.GotPage(2), HollowIds.PageRead(2));
+                foreach (string e in new[] { HollowIds.AbigailRoom, HollowIds.Stakeout, HollowIds.WizardLore, HollowIds.Lake, HollowIds.EmptyTent })
+                    Game1.player.eventsSeen.Add(e);
+                StardewAlchemy.Story.HollowStory.AddQuest(Game1.player, HollowIds.QuestLinus);
+            },
+            Trigger: t => Museum(t),
+            Expect: "+event {mod}_E3_GuntherPage, +mail {mod}_E3_GuntherPage_Done, +mail {mod}_F3_GotPage3, +item (O){mod}_HunterPage3",
+            After: t => t.Check("Gunther's page is in the backpack", Game1.player.Items.ContainsId(HollowIds.PageItem(3)), t.State()),
+            LaunchedOnly: true),
+
         // Scene 3.2: the Wizard and the warden, with the three pages read.
         new SceneTest("wizard-warden", "3.2 The Wizard and the warden", HollowIds.WizardWarden,
             Prepare: t =>
@@ -371,6 +388,18 @@ internal static class StoryScenes
         foreach (var s in t.SetClock(1100))
             yield return s;
         foreach (var s in WarpTo(t, Episode2Scenes.TowerLocation, Episode2Scenes.TowerFarmerX, Episode2Scenes.TowerFarmerY, 0))
+            yield return s;
+    }
+
+    /// <summary>Walks in through the museum's front door from Town during opening hours.</summary>
+    private static IEnumerable<object?> Museum(IPlayTest t)
+    {
+        foreach (var s in t.SetClock(1000))
+            yield return s;
+        var door = Game1.getLocationFromName("Town").warps.First(w => w.TargetName == Episode3Scenes.MuseumLocation);
+        var gunther = Game1.getCharacterFromName("Gunther");
+        t.Log($"museum door arrives at {door.TargetX},{door.TargetY}; Gunther at {gunther?.currentLocation?.Name} {gunther?.TilePoint}");
+        foreach (var s in WarpTo(t, Episode3Scenes.MuseumLocation, door.TargetX, door.TargetY, 0))
             yield return s;
     }
 

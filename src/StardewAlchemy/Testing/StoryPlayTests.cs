@@ -26,6 +26,7 @@ internal static class StoryPlayTests
         tests.AddScenario("story-linus-gone", "2.6: while Linus is missing he isn't drawn or talkable for this player; the town talks about it", LinusGone, launchedOnly: true);
         tests.AddCoverage("story-episode-2", "The Hollow Moon: episode 2",
             new[] { "scene-wizard-lore", "story-tracks", "scene-lake", "scene-empty-tent", "story-linus-gone" });
+        tests.AddScenario("story-counter-talk", "3.1: Gus (page II) can be talked to across the Saloon bar the way a player clicks; logs whether Gunther can across the museum counter", CounterTalk, launchedOnly: true);
         tests.AddScenario("story-clint", "4.1: Clint takes 2 iron bars and 3 quartz and has 30 silver shot (and a slingshot) the next day", Clint, launchedOnly: true);
         tests.AddScenario("story-trail", "5.2-5.3: the full-moon trail lights mark by mark, shadow wolves at mark 6, and the den opens behind the falling water", TrailTest, launchedOnly: true);
         tests.AddScenario("story-den-fight", "5.4-5.5: entering the den plays the confrontation and the Hollow Wolf fight; the Dodger bot wins without a telegraphed hit", DenFight, launchedOnly: true);
@@ -297,6 +298,54 @@ internal static class StoryPlayTests
         t.Check("Lewis has his line about Linus", HollowStory.Has(Who, Ids.TownTalk("Lewis")));
         Who.mailReceived.Add(Ids.LinusReturns);
         t.Check("he's back once he returns", !Episode2.LinusHidden(Who));
+    }
+
+    /// <summary>The game's own click path (reach check, then the tile's villager or action), as a player's action button runs it.</summary>
+    private static bool PlayerClicks(Vector2 tile)
+    {
+        var check = HarmonyLib.AccessTools.Method(typeof(Game1), "tryToCheckAt", new[] { typeof(Vector2), typeof(Farmer) });
+        return check != null && (bool)check.Invoke(null, new object[] { tile, Who })!;
+    }
+
+    private static IEnumerable<object?> CounterTalk(IPlayTest t)
+    {
+        if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
+        if (Utility.isFestivalDay()) { t.Skip("story talks never run on a festival day"); yield break; }
+        t.KeepProgress();
+        StoryService.Reset(Who);
+        foreach (string f in new[] { Ids.FoundFur, Ids.LinusMissing, Ids.EmptyTent, Ids.Lake })
+            Who.mailReceived.Add(f);
+        Who.eventsSeen.Add(Ids.EmptyTent);
+        Who.eventsSeen.Add(Ids.GuntherPage); // keep the walk-in scene out of the way: this checks the plain talk
+        HollowStory.AddQuest(Who, Ids.QuestLinus);
+        foreach (var s in t.SetClock(1300))
+            yield return s;
+        foreach (var (name, location, flag) in new[] { ("Gus", "Saloon", Ids.GotPage(2)), ("Gunther", Core.Story.Episode3Scenes.MuseumLocation, Ids.GotPage(3)) })
+        {
+            t.Step(name);
+            var npc = Game1.getCharacterFromName(name);
+            var at = npc?.TilePoint ?? Point.Zero;
+            t.Log($"{name} is in {npc?.currentLocation?.Name} at {at}");
+            if (npc?.currentLocation?.Name != location)
+            {
+                t.Log($"{name} isn't in the {location} at 1 PM: nothing to check");
+                continue;
+            }
+            foreach (var s in Visit(t, location, at.X, at.Y + 2, 0))
+                yield return s;
+            bool onNpc = PlayerClicks(npc.Tile);
+            foreach (var s in ClickThrough(t))
+                yield return s;
+            bool onCounter = !HollowStory.Has(Who, flag) && PlayerClicks(npc.Tile + new Vector2(0, 1));
+            foreach (var s in ClickThrough(t))
+                yield return s;
+            t.CloseMenu();
+            t.Log($"{name}: click on them {onNpc}, click on the counter {onCounter}, story talk ran {HollowStory.Has(Who, flag)}");
+            if (name == "Gus")
+                t.Check("Gus gives page II across the bar", HollowStory.Has(Who, flag), t.State());
+        }
+        foreach (var s in t.GoHome())
+            yield return s;
     }
 
     private static readonly string[] UpToEpisode4 =

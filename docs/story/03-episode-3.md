@@ -25,10 +25,20 @@ and adds it to the Grimoire's Mystery chapter.
 | --- | --- | --- |
 | `SA_HunterPage1` | By Linus's empty tent (Mountain) | Clue sparkle, appears in scene 2.6 |
 | `SA_HunterPage2` | The Saloon | Talk to Gus while `SA_Q3_Linus` is active |
-| `SA_HunterPage3` | The Museum | Talk to Gunther while `SA_Q3_Linus` is active |
+| `SA_HunterPage3` | The Museum | Walk in while `SA_Q3_Linus` is active: Gunther calls you over (scene 3.1b below) |
 
 - **Gus** (gives page II): "@, hold on. Abigail said you're looking into all this. I found this stuffed behind the old cellar shelf when I was clearing it out last year. Looks like a page from somebody's journal. Real old. I almost threw it out."
 - **Gunther** (gives page III): "Ah, @. I believe I have something for your... investigation. This page came in a box of donated papers decades ago. I never knew what to make of it. It speaks of wolves. And of a 'tower by the forest.' Perhaps it means something to you."
+
+#### Scene 3.1b: Gunther calls you over
+
+- **Id:** `SA_E3_GuntherPage`
+- **Trigger:** enter the museum (open 8 AM to 6 PM) after scene 2.6, before page III, with Gunther in the room. Gunther
+  stands behind his counter and can't be reached to talk to (play tester, 2026-12-08), so this replaces the talk. Saves
+  that were already stuck at this step get the scene on their next visit.
+- **Beats:** Gunther looks up ("!") and calls: "@! Over here, if you have a moment." The farmer walks up to the counter.
+  He turns to the shelf behind him, a paper rustle, turns back and gives his line above, then page III.
+- **Art:** none new (base-game Gunther, the page item's existing art).
 
 **Page I:**
 > *Third winter in the valley.*

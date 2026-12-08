@@ -1,4 +1,4 @@
-# Stardew Alchemy: tester guide (0.8.0)
+# Stardew Alchemy: tester guide (0.8.1)
 
 Thanks for testing. This build has the whole Hollow Moon story (the prologue and Episodes 1 to 6, plus the optional Witch scene), the werewolf (twice as strong underground), the cat,
 crow and toad forms, the Witch's Cauldron, brews, pranks and the Grimoire. Sounds are the game's own for now.
@@ -7,7 +7,7 @@ crow and toad forms, the Witch's Cauldron, brews, pranks and the Grimoire. Sound
 
 - **Steam Deck:** press Play in Steam as usual. The mod pack updates itself on launch.
 - **Windows:** if you ran the mod pack's setup file once, press Play in Steam. Otherwise ask afterian for the setup file.
-- Check you have it: open the SMAPI console and type `alchemy`. It should say version 0.8.0.
+- Check you have it: open the SMAPI console and type `alchemy`. It should say version 0.8.1.
 
 Use a save you don't mind changing, or a new farm. The story writes to your save as you play.
 

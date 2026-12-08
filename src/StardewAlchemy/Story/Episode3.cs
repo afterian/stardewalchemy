@@ -26,7 +26,7 @@ internal static class Episode3
             : S.Has(who, Ids.Pages) ? S.T("story.quest.linus.pages") : S.T("story.quest.linus.objective");
         S.QuestObjectives[Ids.QuestCountdown] = who => S.T("story.quest.countdown.objective", new { nights = who == null ? 7 : Episode2.Nights(who) });
 
-        // 3.1 Page I by the empty tent; II from Gus; III from Gunther.
+        // 3.1 Page I by the empty tent; II from Gus; III from Gunther (a talk if he's in reach, else the museum scene below).
         S.Clues.Add(new S.Clue(Ids.GotPage(1), Episode2Scenes.MountainLocation, Sc.Page1X, Sc.Page1Y,
             who => S.Has(who, Ids.EmptyTent) && !S.Has(who, Ids.GotPage(1)), who =>
             {
@@ -46,6 +46,22 @@ internal static class Episode3
                 S.Set(who, Ids.GotPage(3));
                 S.GiveItem(who, Ids.PageItem(3));
             }).Run()));
+        // 3.1b Gunther stands behind his counter, out of reach, so he calls you over as you walk into the museum.
+        // It checks only the page, so saves that got stuck here before (quest on, no page III) get it on their next visit.
+        S.Scenes.Add(new S.Scene(Ids.GuntherPage, Sc.MuseumLocation,
+            who => S.Has(who, Ids.EmptyTent) && !S.Has(who, Ids.Pages) && !S.Has(who, Ids.GotPage(3))
+                && Game1.currentLocation?.getCharacterFromName("Gunther") != null,
+            () =>
+            {
+                var at = Game1.currentLocation?.getCharacterFromName("Gunther")?.TilePoint ?? new Point(Sc.GuntherX, Sc.GuntherY);
+                return Sc.GuntherPage(Line, at.X, at.Y);
+            },
+            who =>
+            {
+                S.Set(who, Ids.GotPage(3));
+                S.GiveItem(who, Ids.PageItem(3));
+                S.RefreshQuests();
+            }));
         helper.Events.Input.ButtonPressed += OnButtonPressed;
 
         // 3.2 The Wizard and the warden: in the tower 6 AM-11 PM with all three pages read.
