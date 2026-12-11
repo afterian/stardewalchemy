@@ -246,6 +246,9 @@ internal static class StoryPlayTests
         {
             var (x, y) = Episode2Scenes.Prints[i];
             var tile = new Vector2(x, y);
+            // A night thought can pop up as the clock moves (and stops the warp): read it first.
+            foreach (var s in ClickThrough(t))
+                yield return s;
             // Stand just north of each print, facing it (the last one is at the pier's end, over the water).
             foreach (var s in Visit(t, "Forest", x, y - 1, 2))
                 yield return s;
