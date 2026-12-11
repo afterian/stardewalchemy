@@ -19,8 +19,14 @@ public static class Episode2Scenes
     /// <summary>Linus's camp staging while he's missing (art list rows 129-131, 97): top-left tiles.</summary>
     public const int TornTentX = 28, TornTentY = 2, ClawTreeX = 31, ClawTreeY = 3, BlanketX = 26, BlanketY = 12;
 
-    /// <summary>The five paw prints in Cindersap Forest, from the west edge to the river (scene 2.3).</summary>
-    public static readonly (int X, int Y)[] Prints = { (5, 35), (9, 37), (13, 40), (18, 40), (23, 38) };
+    /// <summary>
+    /// The five paw prints in Cindersap Forest (scene 2.3): along the pond's north bank and out onto the wooden pier
+    /// (x 33-35, y 18-25), the last one at the pier's end over the water (user, 2026-12-11: "by the bridge by the lake").
+    /// </summary>
+    public static readonly (int X, int Y)[] Prints = { (24, 15), (28, 16), (32, 17), (34, 21), (34, 25) };
+
+    /// <summary>Where the eyes show after the 5th print: the pond's east bank, across the water from the pier.</summary>
+    public const int PrintEyesX = 50, PrintEyesY = 23;
 
     private static string Q(string text) => text.Replace("\"", "'");
     private static string Say(string who, string line) => $"speak {who} \"{Q(line)}\"";

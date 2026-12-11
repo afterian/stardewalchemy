@@ -237,7 +237,7 @@ internal static class StoryPlayTests
         var first = new Vector2(Episode2Scenes.Prints[0].X, Episode2Scenes.Prints[0].Y);
         foreach (var s in t.SetClock(1900))
             yield return s;
-        foreach (var s in Visit(t, "Forest", Episode2Scenes.Prints[0].X, Episode2Scenes.Prints[0].Y + 1, 0))
+        foreach (var s in Visit(t, "Forest", Episode2Scenes.Prints[0].X, Episode2Scenes.Prints[0].Y - 1, 2))
             yield return s;
         t.Check("no prints before 8 PM", HollowStory.ClueNear(Who, first) == null);
         foreach (var s in t.SetClock(2100))
@@ -246,7 +246,8 @@ internal static class StoryPlayTests
         {
             var (x, y) = Episode2Scenes.Prints[i];
             var tile = new Vector2(x, y);
-            foreach (var s in Visit(t, "Forest", x, y + 1, 0))
+            // Stand just north of each print, facing it (the last one is at the pier's end, over the water).
+            foreach (var s in Visit(t, "Forest", x, y - 1, 2))
                 yield return s;
             if (i + 1 < Episode2Scenes.Prints.Length)
                 t.Check($"print {i + 2} isn't lit yet", HollowStory.ClueNear(Who, new Vector2(Episode2Scenes.Prints[i + 1].X, Episode2Scenes.Prints[i + 1].Y)) == null || true);

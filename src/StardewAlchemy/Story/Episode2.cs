@@ -94,14 +94,14 @@ internal static class Episode2
         var talk = Conversation.With().Think(S.T("story.e2-print." + n));
         if (n == 5)
         {
-            var (x, y) = Sc.Prints[4];
+            int x = Sc.PrintEyesX, y = Sc.PrintEyesY;
             talk.Do(() =>
             {
                 var loc = who.currentLocation;
                 loc.temporarySprites.Add(new TemporaryAnimatedSprite(Core.Witchcraft.Ids.Texture("hollow-wolf-eyes"), new Rectangle(0, 0, 32, 16), 300f, 4, 0,
-                    new Vector2(x + 5, y - 2) * 64f, false, false, 1f, 0.003f, Color.White, 4f, 0f, 0f, 0f));
+                    new Vector2(x, y) * 64f, false, false, 1f, 0.003f, Color.White, 4f, 0f, 0f, 0f));
                 loc.temporarySprites.Add(new TemporaryAnimatedSprite(Core.Witchcraft.Ids.Texture("birds-flock"), new Rectangle(0, 0, 16, 16), 120f, 6, 0,
-                    new Vector2(x + 6, y - 3) * 64f, false, false, 1f, 0f, Color.White, 4f, 0f, 0f, 0f) { motion = new Vector2(2, -2) });
+                    new Vector2(x + 1, y - 1) * 64f, false, false, 1f, 0f, Color.White, 4f, 0f, 0f, 0f) { motion = new Vector2(2, -2) });
                 DelayedAction.playSoundAfterDelay("dog_bark", 800, loc, null, -400);
                 Game1.screenGlowOnce(Color.Black, false, 0.02f, 0.3f);
                 who.doEmote(16);
