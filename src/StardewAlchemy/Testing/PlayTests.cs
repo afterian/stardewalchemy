@@ -38,6 +38,7 @@ internal static class PlayTests
         tests.AddInputHandler(new StardewAlchemy.Witchcraft.GrimoireInput());
         tests.AddScenario("wolf-new-day", "A werewolf wakes up human the next morning", NewDay, launchedOnly: true);
         tests.AddScenario("map-busstop", "Logs the bus stop's warps and walkable tiles (for writing cutscenes)", MapProbe.BusStop, onlyWhenNamed: true);
+        tests.AddScenario("map-forest", "Logs Cindersap Forest's walkable, blocked and water tiles (for placing clues)", MapProbe.Forest, onlyWhenNamed: true);
         tests.AddScenario("story-data", "The story's letter, cutscene script and werewolf actor load", StoryData);
         tests.AddScenario("story-intro", "Walking from the farm to the bus stop plays the werewolf scene once; Abigail's letter comes the next morning", StoryIntro, launchedOnly: true);
         tests.AddCoverage("story", "Story test: bus stop werewolf, Abigail's letter", new[] { "story-data", "story-intro" });
