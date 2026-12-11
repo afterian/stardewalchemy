@@ -128,3 +128,12 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
     with 6 Empty Vials, once; saves that already have the cauldron get them the next morning (`F_StarterVials`).
 - The Grimoire's Werewolf Draught page, the Brewing page, the cauldron arrival note and the menu hints spell out the
   steps. "Water" is the watering can (with water in it), never an item.
+
+## 2026-12-11: the paw prints lead to the pond's pier (user)
+
+- Episode 2's five Tracks-by-moonlight prints (scene 2.3) moved from the forest's west edge to the pond: along its north
+  bank, (26,15), (30,16), (33,17), then out onto the wooden pier, (34,21) and (34,25) at its end over the water (the
+  user asked for "the bridge by the lake"; the pond has no bridge, only this pier). The eyes and birds after the 5th
+  print show on the far bank (50,23). Lines say pond, not river.
+- Play test notes: the first print at night reads as a faint smudge, partly under a grass tuft; making it glow is for the
+  art team (row 51 glow variant). `story-tracks` now clicks through a 9 PM dialogue that blocked its warps.
