@@ -22,8 +22,9 @@ public static class Episode2Scenes
     /// <summary>
     /// The five paw prints in Cindersap Forest (scene 2.3): along the pond's north bank and out onto the wooden pier
     /// (x 33-35, y 18-25), the last one at the pier's end over the water (user, 2026-12-11: "by the bridge by the lake").
+    /// Each sits on open ground, clear of the bushes (a bush hid the first one at 24,15).
     /// </summary>
-    public static readonly (int X, int Y)[] Prints = { (24, 15), (28, 16), (32, 17), (34, 21), (34, 25) };
+    public static readonly (int X, int Y)[] Prints = { (26, 15), (30, 16), (33, 17), (34, 21), (34, 25) };
 
     /// <summary>Where the eyes show after the 5th print: the pond's east bank, across the water from the pier.</summary>
     public const int PrintEyesX = 50, PrintEyesY = 23;
