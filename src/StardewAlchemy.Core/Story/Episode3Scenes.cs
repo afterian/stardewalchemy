@@ -8,8 +8,50 @@ public static class Episode3Scenes
     /// <summary>Where the first page lies by Linus's empty tent, and where Abigail finds Linus at the tree line.</summary>
     public const int Page1X = 27, Page1Y = 8, TreeLineX = 12, TreeLineY = 12;
 
+    /// <summary>The museum, and Gunther's place behind its counter (used when he can't be found in the room).</summary>
+    public const string MuseumLocation = "ArchaeologyHouse";
+    public const int GuntherX = 3, GuntherY = 8;
+
+    /// <summary>The Saloon, and Gus's place behind the bar (seen in the play test at 1 PM).</summary>
+    public const string SaloonLocation = "Saloon";
+    public const int GusX = 17, GusY = 6;
+
     private static string Q(string text) => text.Replace("\"", "'");
     private static string Say(string who, string line) => $"speak {who} \"{Q(line)}\"";
+
+    /// <summary>
+    /// Scenes 3.1b and 3.1c: Gunther (museum) and Gus (Saloon) call you over as you walk in and hand you a page. Both
+    /// stand behind a counter, out of the player's reach, so the pages come in these scenes and not from a talk (play
+    /// test, 2026-12-08). <paramref name="x"/>, <paramref name="y"/> are the villager's tile; the farmer walks up to the
+    /// front of the counter.
+    /// </summary>
+    public static string CounterPage(Func<string, string> t, string npc, string key, int x, int y)
+    {
+        var c = new List<string>
+        {
+            "none",
+            $"{x} {y + 2}",
+            $"farmer {x} {y + 4} 0 {npc} {x} {y} 2",
+            "skippable",
+            "pause 500",
+            $"emote {npc} 16",
+            Say(npc, t(key + ".call")),
+            "move farmer 0 -2 0",
+            "pause 300",
+            $"faceDirection {npc} 3",
+            "pause 700",
+            "playSound shwip",
+            $"faceDirection {npc} 2",
+            "pause 300",
+            Say(npc, t(key)),
+            "end",
+        };
+        return string.Join("/", c);
+    }
+
+    public static string GuntherPage(Func<string, string> t, int x, int y) => CounterPage(t, "Gunther", "story.e3-gunther", x, y);
+
+    public static string GusPage(Func<string, string> t, int x, int y) => CounterPage(t, "Gus", "story.e3-gus", x, y);
 
     public static string WizardWarden(Func<string, string> t)
     {

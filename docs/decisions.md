@@ -6,11 +6,15 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
 
 - Clint's silver shot at his counter (user report, 2026-12-12: "he asks you for stuff but won't take the items from you"): in his shop Clint stands behind the counter, out of talking reach, so the counter only opened the shop and the iron and quartz could not be handed in. The counter (its `Blacksmith` tile action, cursor or facing tile, or clicking Clint across it) now runs his story talk while there is something to do there: the first ask, the hand-in when you carry 2 iron bars and 3 quartz, and the pick-up the next day. Otherwise it stays the shop. General hook `HollowStory.CounterTalks`; play test `alchemy:story-clint-counter`.
 
+- Gunther's page by walk-in scene (user, 2026-12-08, after a play tester couldn't talk to Gunther: "Make it a cut scene as you walk in. Make sure it works retro for those it failed on"): Gunther stands behind the museum counter, out of the player's reach, so the story talk never fired. Walking into the museum (open 8 AM to 6 PM) after the empty tent, without page III, plays scene 3.1b (`SA_E3_GuntherPage`): Gunther calls you over, you walk up to the counter, he hands you page III with his original line. It checks only the story flags, so saves already stuck there get it on their next visit. The plain talk stays for when he can be reached. No new art. The PC play test showed Gus behind the Saloon bar has the same problem for page II, so Gus gets the same walk-in scene (3.1c, `SA_E3_GusPage`). 0.8.1.
+
 - Claws as tools (user, 2026-12-02, after a Deck play test: "in wolf form I can't mine rocks or chop trees"; then "Not boulders or the hard wood. Just basic stuff and copper nodes. T1"): the swipe and pounce break weeds, grass, grown trees and stumps, twigs, plain stones, copper nodes and Mines barrels through the game's own tool code (drops and XP as with the tools), at copper-tool strength at every wolf level (no scaling). Ore past copper, gem and other special nodes, boulders, large stumps and hardwood logs need real tools. Phase 1's "no tools" was a deliberate cut to keep the first werewolf small. Saplings, fruit trees, tapped trees, bushes, giant crops and placed things are left alone so a fight can't wreck the farm. Details in docs/wolf-levels.md.
 
 - One werewolf look everywhere (user, 2026-12-02, after a Steam Deck report that the wolf changed in the caves): the Wolfman art (rows 54-55) is switched off (`WerewolfRenderer.ShowWolfmanArt`), so the werewolf draws from the same sheets in the Mines and the Volcano. The double swipe damage underground stays. `wolfman.png`, `wolfman-attack.png` and the drawing code stay in the repo, maybe for a rage form later. Damage that scales with late-game content is still to be designed.
 
 - Grimoire and Abigail's notebook fit the screen (user report from the Steam Deck, 2026-12-02): the book is laid out from the screen size in UI pixels (window and UI zoom), leaving room above it for the chapter tabs and the close button; the left page shows as many page rows as fit (the rest scroll), and the What to do next page shrinks its writing to fit. Play test `alchemy:witch-grimoire-deck` checks it at 1280x800 at UI zoom 100% and 125%; screenshots in `artwork/review/deck-fit/`.
+
+- Every episode open (user, 2026-12-04: "Un gate the story episodes so all are available"): `ModConfig.ReleasedEpisodes` is 6, so the whole Hollow Moon story plays. A config.json still saying 1 or 2 is moved on once (`ConfigVersion` 3). The gate code stays, so `StoryEpisodes` can still stop a test build early. A save that stopped at the empty tent gets the Episode 3 Linus quest as soon as it loads. 0.8.0.
 
 - Episode 2 open, and a den practice fight (user, 2026-12-02): play-test builds now play to the end of Episode 2 (`ModConfig.ReleasedEpisodes` 2; a config.json still saying 1 is moved on once, `ConfigVersion` 2). A save that met the gate at the empty tent gets the Episode 3 Linus quest when the gate opens later. The den launcher is modelled on Mod Master's Combat lab "Fight the chosen boss": a "Fight the Hollow Wolf (practice)" button in Mod Master's settings (Debug tools on, Combat lab; Mod Master test API 5 `AddTool`) and the console command `alchemy_den`. It heals you and starts the fight at any point in the story with no scene, flag or reward; win, lose or walk out and you are back where you were. Host or single player only.
 
@@ -126,3 +130,12 @@ Confirmed decisions log. Status and next steps are in `docs/HANDOFF.md`.
     with 6 Empty Vials, once; saves that already have the cauldron get them the next morning (`F_StarterVials`).
 - The Grimoire's Werewolf Draught page, the Brewing page, the cauldron arrival note and the menu hints spell out the
   steps. "Water" is the watering can (with water in it), never an item.
+
+## 2026-12-11: the paw prints lead to the pond's pier (user)
+
+- Episode 2's five Tracks-by-moonlight prints (scene 2.3) moved from the forest's west edge to the pond: along its north
+  bank, (26,15), (30,16), (33,17), then out onto the wooden pier, (34,21) and (34,25) at its end over the water (the
+  user asked for "the bridge by the lake"; the pond has no bridge, only this pier). The eyes and birds after the 5th
+  print show on the far bank (50,23). Lines say pond, not river.
+- Play test notes: the first print at night reads as a faint smudge, partly under a grass tuft; making it glow is for the
+  art team (row 51 glow variant). `story-tracks` now clicks through a 9 PM dialogue that blocked its warps.

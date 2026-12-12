@@ -77,24 +77,24 @@ Sebastian (a funny red herring); and Linus goes missing.
 
 - **Id:** `SA_F2_Tracks`
 - **Trigger:** be in Cindersap Forest (`Forest`) after 8 PM with `SA_Q2_Tracks` active. Five paw-print clues
-  (art: paw prints) appear in a line from the forest's west edge toward the river, about 6 tiles apart. Only the first
+  (art: paw prints) appear in a line along the pond's north bank and out onto its wooden pier (user, 2026-12-11: "by the bridge by the lake"), about 4 tiles apart. Only the first
   is lit; each one you inspect lights the next.
 - **Direction**
 
-  - **Music / ambience:** no music while tracking; ambience `amb_forest_night` with river sound growing as you near it.
+  - **Music / ambience:** no music while tracking; ambience `amb_forest_night` with water sound growing as you near it.
     Each print inspected plays `sfx_clue_found` (soft) and a footstep thud.
   - **Light:** night; the prints have a faint moonlit outline (row 51, glow variant) so they read in the dark.
   - The 5th print: the camera eases 2 tiles toward the far bank on its own for 1.5 s (code: viewport nudge), showing
-    the dark trees across the river and two eyes (row 89) that blink once and are gone. Then the howl (`sfx_howl_near`),
-    a 0.3 s screen shake, birds burst from the trees across the river (row 101).
+    the dark trees across the pond and two eyes (row 89) that blink once and are gone. Then the howl (`sfx_howl_near`),
+    a 0.3 s screen shake, birds burst from the trees across the pond (row 101).
 - **Inspecting each print** (action button) gives a one-line thought:
   1. "Paw prints. Big ones. Bigger than my hand."
   2. "They're deeper here. It was carrying something."
   3. "A feather caught on a bush. Marnie's hen..."
-  4. "The prints turn toward the river. It's not even trying to hide."
-  5. *At the river bank:* "...and they stop. Right at the water. Like it walked straight in and never came out."
+  4. "The prints turn toward the pond. It's not even trying to hide."
+  5. *At the end of the pier:* "...and they stop. Right at the water. Like it walked straight in and never came out."
 - **After the 5th print:** a distant howl (sound) and a short screen shake; the farmer shows a *!* emote.
-  - Farmer (thought): "That came from somewhere past the river. I'm not following that in the dark. Not alone."
+  - Farmer (thought): "That came from somewhere across the water. I'm not following that in the dark. Not alone."
 - **Sets:** `SA_F2_Tracks`. Quest `SA_Q2_Tracks` completes. Letter `SA_L2_Suspect` for tomorrow.
 - **Play test:** at 9 PM in the forest, walk to each print in turn; each lights the next; the 5th completes the quest. At 7 PM the prints are not there.
 
