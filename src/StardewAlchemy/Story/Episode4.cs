@@ -45,7 +45,7 @@ internal static class Episode4
                     TitleCard.Show(S.T("story.episode.4"), 4);
                     talk.Say(npc, S.T("story.e4-clint.1")).Say(npc, S.T("story.e4-clint.2")).Say(npc, S.T("story.e4-clint.3"));
                 }
-                if (who.Items.CountId("(O)335") >= 2 && who.Items.CountId("(O)80") >= 3)
+                if (HasMaterials(who))
                     talk.Do(() =>
                     {
                         who.Items.ReduceId("(O)335", 2);
@@ -74,6 +74,12 @@ internal static class Episode4
                 hand.Say(npc, S.T("story.e4-clint.slingshot")).Do(() => who.addItemByMenuIfNecessary(ItemRegistry.Create("(W)32")));
             hand.Run();
         }));
+        // Clint spends the day behind his counter, out of talking reach: the counter (its "Blacksmith" action) reaches
+        // the story talk when there is something to do there; otherwise it stays the shop.
+        S.CounterTalks.Add(new S.CounterTalk("Clint", "Blacksmith", who => who.hasQuest(Ids.QuestCountdown) && !HasSilver(who)
+            && (!S.Has(who, Ids.ClintAsked)
+                || (!S.Has(who, Ids.SilverOrdered) && HasMaterials(who))
+                || (S.Has(who, Ids.SilverOrdered) && S.Today > SilverDay(who)))));
 
         // 4.3 The Wizard brews (carrying 3 wolfsbane), then the next day the draught.
         S.Scenes.Add(new S.Scene(Ids.WizardBrews, Episode2Scenes.TowerLocation,
@@ -123,6 +129,9 @@ internal static class Episode4
                 S.RefreshQuests();
             }));
     }
+
+    /// <summary>What Clint needs for the silver shot: 2 iron bars and 3 quartz.</summary>
+    public static bool HasMaterials(Farmer who) => who.Items.CountId("(O)335") >= 2 && who.Items.CountId("(O)80") >= 3;
 
     private static string Mark(bool done) => S.T(done ? "story.done" : "story.todo");
 

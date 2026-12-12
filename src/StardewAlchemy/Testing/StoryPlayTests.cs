@@ -27,6 +27,7 @@ internal static class StoryPlayTests
         tests.AddCoverage("story-episode-2", "The Hollow Moon: episode 2",
             new[] { "scene-wizard-lore", "story-tracks", "scene-lake", "scene-empty-tent", "story-linus-gone" });
         tests.AddScenario("story-clint", "4.1: Clint takes 2 iron bars and 3 quartz and has 30 silver shot (and a slingshot) the next day", Clint, launchedOnly: true);
+        tests.AddScenario("story-clint-counter", "4.1: in his shop Clint is behind the counter; the counter reaches the silver talk (hand-in and pick-up), and is the shop while the shot is being made", ClintCounter, launchedOnly: true);
         tests.AddScenario("story-trail", "5.2-5.3: the full-moon trail lights mark by mark, shadow wolves at mark 6, and the den opens behind the falling water", TrailTest, launchedOnly: true);
         tests.AddScenario("story-den-fight", "5.4-5.5: entering the den plays the confrontation and the Hollow Wolf fight; the Dodger bot wins without a telegraphed hit", DenFight, launchedOnly: true);
         tests.AddScenario("story-den-statue", "5.5: the Statue bot takes every attack; each hit's damage matches the attack table", DenStatue, launchedOnly: true);
@@ -366,6 +367,59 @@ internal static class StoryPlayTests
         t.Check("30 silver shot", t.Carried("(O)" + Ids.SilverShot) == 30, t.Carried("(O)" + Ids.SilverShot).ToString());
         t.Check("a slingshot for a player without one", Who.Items.Any(i => i is StardewValley.Tools.Slingshot));
         t.Check("the countdown ticks silver off", Episode4.HasSilver(Who));
+    }
+
+    /// <summary>Clint behind his counter in the Blacksmith: the counter reaches the silver talk (he's out of talking reach there).</summary>
+    private static IEnumerable<object?> ClintCounter(IPlayTest t)
+    {
+        if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
+        t.KeepProgress();
+        StoryService.Reset(Who);
+        HollowStory.AddQuest(Who, Ids.QuestCountdown);
+        HollowStory.SetMoon(Who, new HollowMoon(HollowStory.Today, HollowStory.Today + 7));
+        t.ClearBackpack();
+        t.Give("(O)335", 2);
+        t.Give("(O)80", 3);
+        var shop = Game1.getLocationFromName("Blacksmith");
+        Vector2? found = null;
+        var layer = shop.map.GetLayer("Buildings");
+        for (int x = 0; x < layer.LayerWidth && found == null; x++)
+            for (int y = 0; y < layer.LayerHeight && found == null; y++)
+                if (shop.doesTileHaveProperty(x, y, "Action", "Buildings") is { } a && a.Split(' ').Contains("Blacksmith"))
+                    found = new Vector2(x, y);
+        if (!t.Check("the Blacksmith has a counter with the Blacksmith action", found != null))
+            yield break;
+        var counter = found!.Value;
+        t.Step($"counter at {counter}: '{shop.doesTileHaveProperty((int)counter.X, (int)counter.Y, "Action", "Buildings")}'");
+
+        IEnumerable<object?> AtCounter()
+        {
+            foreach (var s in Visit(t, "Blacksmith", (int)counter.X, (int)counter.Y + 1, 0))
+                yield return s;
+            var clint = Game1.getCharacterFromName("Clint");
+            t.PlaceNpc(clint, Game1.currentLocation, counter - new Vector2(0, 1), 2);
+            t.StandAt(counter + new Vector2(0, 1), 0);
+            yield return t.WaitTicks(5);
+        }
+
+        foreach (var s in AtCounter())
+            yield return s;
+        t.Check("the counter reaches Clint's story talk", t.Action(counter));
+        foreach (var s in ClickThrough(t))
+            yield return s;
+        t.Check("Clint takes the iron and quartz across the counter", HollowStory.Has(Who, Ids.SilverOrdered) && t.Carried("(O)335") == 0 && t.Carried("(O)80") == 0);
+        t.Check("while the shot is being made the counter is the shop again", HollowStory.CounterTalkAt(Who, counter) == null);
+        foreach (var s in t.NewDay())
+            yield return s;
+        foreach (var s in AtCounter())
+            yield return s;
+        t.Check("the next day the counter (controller A) hands the shot over", t.Action(counter, mouse: false));
+        foreach (var s in ClickThrough(t))
+            yield return s;
+        t.Check("30 silver shot", t.Carried("(O)" + Ids.SilverShot) == 30, t.Carried("(O)" + Ids.SilverShot).ToString());
+        t.Check("the countdown ticks silver off", Episode4.HasSilver(Who));
+        foreach (var s in t.GoHome())
+            yield return s;
     }
 
     private static IEnumerable<object?> TrailTest(IPlayTest t)

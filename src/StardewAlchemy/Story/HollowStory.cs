@@ -44,6 +44,14 @@ internal static class HollowStory
 
     public static readonly List<Talk> Talks = new();
 
+    /// <summary>
+    /// A shopkeeper's story talk reached across their counter: the tile action <paramref name="Action"/> (such as
+    /// "Blacksmith") runs the keeper's talk instead of the shop while <paramref name="Wants"/> holds and they stand there.
+    /// </summary>
+    public sealed record CounterTalk(string Npc, string Action, Func<Farmer, bool> Wants);
+
+    public static readonly List<CounterTalk> CounterTalks = new();
+
     /// <summary>Basic quests: id to the i18n key under story.quest (title, text, objective).</summary>
     public static readonly Dictionary<string, string> QuestKeys = new()
     {
@@ -271,7 +279,43 @@ internal static class HollowStory
         {
             helper.Input.Suppress(e.Button);
             clue.PickUp(who);
+            return;
         }
+        if (CounterTalkAt(who, e.Cursor.GrabTile) is var (talk, npc))
+        {
+            helper.Input.Suppress(e.Button);
+            monitor.Log($"Story: {npc.Name}'s story talk across the counter.", LogLevel.Debug);
+            npc.faceTowardFarmerForPeriod(4000, 3, false, who);
+            talk.Run(who, npc);
+        }
+    }
+
+    /// <summary>The story talk of a keeper behind the counter the player is using (cursor or facing tile), if one wants to run.</summary>
+    public static (Talk talk, NPC npc)? CounterTalkAt(Farmer who, Vector2 cursor)
+    {
+        var here = who.currentLocation;
+        if (here == null || CounterTalks.Count == 0 || !StoryAllowed(who))
+            return null;
+        foreach (var counter in CounterTalks)
+        {
+            if (!counter.Wants(who) || here.getCharacterFromName(counter.Npc) is not { } npc)
+                continue;
+            var tiles = new List<Vector2> { cursor, who.GetGrabTile() };
+            // Clicking the keeper themselves across the counter: the counter is the tile between.
+            if ((cursor == npc.Tile || cursor == npc.Tile - new Vector2(0, 1)) && Vector2.Distance(who.Tile, npc.Tile) <= 2.5f)
+                tiles.Add(who.Tile + new Vector2(Math.Sign(npc.Tile.X - who.Tile.X), Math.Sign(npc.Tile.Y - who.Tile.Y)));
+            foreach (var tile in tiles)
+            {
+                if (Vector2.Distance(who.Tile, tile) > 1.5f || Vector2.Distance(npc.Tile, tile) > 2.5f)
+                    continue;
+                string? action = here.doesTileHaveProperty((int)tile.X, (int)tile.Y, "Action", "Buildings");
+                if (action == null || !action.Split(' ').Contains(counter.Action))
+                    continue;
+                if (Talks.FirstOrDefault(t => t.Npc == counter.Npc && t.Applies(who, npc)) is { } talk)
+                    return (talk, npc);
+            }
+        }
+        return null;
     }
 
     /// <summary>The clue at a tile next to the player (or under the cursor, if it's next to the player).</summary>
