@@ -51,4 +51,7 @@ public static class BrewEffects
 
     /// <summary>The gap between two stink wisps rising off someone (ms of play). Stronger brews reek thicker.</summary>
     public static int StinkGapMs(int potency) => 700 - 150 * Math.Clamp(potency, 0, 2);
+
+    /// <summary>How many stink wisps rise in each burst: 2, or 3 from a gold bottle.</summary>
+    public static int StinkWispsPerBurst(int potency) => 2 + Math.Clamp(potency, 0, 2) / 2;
 }

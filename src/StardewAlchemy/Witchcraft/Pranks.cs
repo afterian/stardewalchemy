@@ -278,21 +278,32 @@ internal static class Pranks
         ReactNearby(r, at, now);
     }
 
-    /// <summary>The stink: green wisps rising off the target all day, and now and then a buzz of flies.</summary>
+    /// <summary>
+    /// The stink: a few green wisps rising off the target in each burst, living about three seconds so a thick haze hangs
+    /// around them all day, and now and then a buzz of flies.
+    /// </summary>
     private static void Stink(Running r, GameLocation at, double now)
     {
         r.Next = now + BrewEffects.StinkGapMs(r.Potency) + Game1.random.Next(300);
         var target = r.Target;
         bool art = HasArt("stink-lines");
-        // Stand-in until row 184 exists: the sneeze puff tinted green.
-        string sheet = art ? "stink-lines" : "sneeze-puff";
-        var tint = art ? Color.White : new Color(140, 200, 70) * 0.85f;
-        var at0 = target.getStandingPosition() + new Vector2(Game1.random.Next(-40, 9), -40 - Game1.random.Next(80));
-        at.temporarySprites.Add(new TemporaryAnimatedSprite(Ids.Texture(sheet), new Rectangle(0, 0, 16, 16), 180f, 4, 1, at0, false,
-            Game1.random.NextDouble() < 0.5, (target.StandingPixel.Y + 8) / 10000f, 0.011f, tint, 4f, 0f, 0f, 0f)
+        int count = BrewEffects.StinkWispsPerBurst(r.Potency);
+        for (int i = 0; i < count; i++)
         {
-            motion = new Vector2((float)(Game1.random.NextDouble() - 0.5) * 0.6f, -0.9f),
-        });
+            // Stand-in until row 184 exists: green sneeze puffs mixed with small green smoke clouds.
+            bool smoke = !art && i % 2 == 1;
+            string sheet = art ? "stink-lines" : smoke ? "smoke-puff" : "sneeze-puff";
+            int size = smoke ? 32 : 16, frames = smoke ? 8 : 4;
+            float scale = smoke ? 2.5f : 5f;
+            var tint = art ? Color.White : smoke ? new Color(120, 170, 50) : new Color(150, 220, 60);
+            var at0 = target.getStandingPosition() + new Vector2(Game1.random.Next(-56, 25) - (scale * size - 40) / 2, -30 - Game1.random.Next(90));
+            at.temporarySprites.Add(new TemporaryAnimatedSprite(Ids.Texture(sheet), new Rectangle(0, 0, size, size), 3000f / (frames * 2), frames, 1, at0, false,
+                Game1.random.NextDouble() < 0.5, (target.StandingPixel.Y + 8) / 10000f, 0.0055f, tint, scale, 0f, 0f, 0f)
+            {
+                delayBeforeAnimationStart = i * 120,
+                motion = new Vector2((float)(Game1.random.NextDouble() - 0.5) * 0.7f, -0.7f),
+            });
+        }
         if (Game1.random.NextDouble() < 0.04)
             Play(at, "flybuzzing", null);
         ReactNearby(r, at, now);

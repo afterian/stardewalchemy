@@ -246,6 +246,8 @@ public class BrewingTests
         Assert.True(BrewEffects.FartCloudScale(0) >= 4f);
         Assert.True(BrewEffects.StinkGapMs(2) < BrewEffects.StinkGapMs(0));
         Assert.True(BrewEffects.StinkGapMs(2) > 0);
+        Assert.Equal(2, BrewEffects.StinkWispsPerBurst(0));
+        Assert.Equal(3, BrewEffects.StinkWispsPerBurst(2));
     }
 
     [Fact]
