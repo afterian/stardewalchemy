@@ -296,12 +296,15 @@ internal static class Pranks
             int size = smoke ? 32 : 16, frames = smoke ? 8 : 4;
             float scale = smoke ? 2.5f : 5f;
             var tint = art ? Color.White : smoke ? new Color(120, 170, 50) : new Color(150, 220, 60);
-            var at0 = target.getStandingPosition() + new Vector2(Game1.random.Next(-56, 25) - (scale * size - 40) / 2, -30 - Game1.random.Next(90));
+            // Anywhere around the body, feet to head, either side, so it hangs around them like a haze.
+            var centre = target.getStandingPosition() + new Vector2(Game1.random.Next(-48, 49), -8 - Game1.random.Next(112));
+            var at0 = centre - new Vector2(scale * size / 2f, scale * size / 2f);
             at.temporarySprites.Add(new TemporaryAnimatedSprite(Ids.Texture(sheet), new Rectangle(0, 0, size, size), 3000f / (frames * 2), frames, 1, at0, false,
-                Game1.random.NextDouble() < 0.5, (target.StandingPixel.Y + 8) / 10000f, 0.0055f, tint, scale, 0f, 0f, 0f)
+                Game1.random.NextDouble() < 0.5, (target.StandingPixel.Y + 8) / 10000f, 0.003f, tint, scale, 0f, 0f, 0f)
             {
+                alpha = art ? 1f : 0.55f,
                 delayBeforeAnimationStart = i * 120,
-                motion = new Vector2((float)(Game1.random.NextDouble() - 0.5) * 0.7f, -0.7f),
+                motion = new Vector2((float)(Game1.random.NextDouble() - 0.5) * 0.5f, -0.45f),
             });
         }
         if (Game1.random.NextDouble() < 0.04)
