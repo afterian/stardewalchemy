@@ -60,8 +60,8 @@ internal sealed class WitchContent
                 Category = 0,
                 Price = item.Price,
                 Edibility = -300,
-                Texture = Ids.Texture(item.Sheet),
-                SpriteIndex = item.Frame,
+                Texture = ShowsStandIn(item) ? null : Ids.Texture(item.Sheet),
+                SpriteIndex = ShowsStandIn(item) ? item.StandIn : item.Frame,
                 ExcludeFromShippingCollection = true,
             };
             switch (item.Kind)
@@ -94,6 +94,10 @@ internal sealed class WitchContent
             data[item.Id] = o;
         }
     }
+
+    /// <summary>An item whose sheet the art team hasn't delivered yet shows its base-game stand-in (no texture = Maps/springobjects).</summary>
+    private bool ShowsStandIn(WitchItem item) =>
+        item.StandIn >= 0 && !File.Exists(Path.Combine(helper.DirectoryPath, "assets", "sprites", item.Sheet + ".png"));
 
     private void AddFurniture(IDictionary<string, string> data)
     {

@@ -36,6 +36,9 @@ public class WitchArtTests
     {
         foreach (var item in WitchItems.Objects)
         {
+            // Items with a base-game stand-in wait for the art team's sheet.
+            if (item.StandIn >= 0 && !File.Exists(Path.Combine(RepoPaths.Root, "artwork", "exports", item.Sheet + ".png")))
+                continue;
             var (w, h) = Size(item.Sheet);
             Assert.True(h >= 16 && h % 16 == 0, item.Name); // a form sheet (the tonics) is several rows of 16
             Assert.True(w >= (item.Frame + 1) * 16, item.Name);
@@ -216,6 +219,33 @@ public class BrewingTests
         Assert.Null(BrewEffects.For("ToadJar", 0));
         Assert.True(BrewEffects.DurationMs(2) > BrewEffects.DurationMs(0));
         Assert.Equal(240 * 700, BrewEffects.DurationMs(0));
+    }
+
+    [Fact]
+    public void StinkAndFartPranksLastAllDay()
+    {
+        Assert.True(BrewEffects.PrankLastsAllDay("UltraSmelling"));
+        Assert.True(BrewEffects.PrankLastsAllDay("SuperFartBomb"));
+        Assert.False(BrewEffects.PrankLastsAllDay("SneezingSnuff"));
+        Assert.Equal(BrewKind.Prank, Brewing.UltraSmelling.Kind);
+        Assert.Equal(BrewKind.Prank, Brewing.SuperFartBomb.Kind);
+        Assert.Same(Brewing.UltraSmelling, Brewing.ForMain("(O)168"));
+        Assert.Same(Brewing.SuperFartBomb, Brewing.ForMain("(O)188"));
+    }
+
+    [Fact]
+    public void StrongerFartBombsFartMoreAndBigger()
+    {
+        for (int p = 0; p <= 2; p++)
+        {
+            var (min, max) = BrewEffects.FartGapMs(p);
+            Assert.True(min >= 1500 && min < max, $"potency {p}: {min}-{max}");
+        }
+        Assert.True(BrewEffects.FartGapMs(2).Max < BrewEffects.FartGapMs(0).Min + 3000);
+        Assert.True(BrewEffects.FartCloudScale(2) > BrewEffects.FartCloudScale(0));
+        Assert.True(BrewEffects.FartCloudScale(0) >= 4f);
+        Assert.True(BrewEffects.StinkGapMs(2) < BrewEffects.StinkGapMs(0));
+        Assert.True(BrewEffects.StinkGapMs(2) > 0);
     }
 
     [Fact]

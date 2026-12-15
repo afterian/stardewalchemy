@@ -297,6 +297,18 @@ damage numbers for healing) until these exist. All optional; the code names each
 | 181 | `moonfang-shockwave.png` | 64x64 | 6 | Moonfang's landing: a pale blue crescent shockwave spreading 2 tiles each way (drawn at 4x over 5x5 tiles; now: the howl ring tinted blue) |
 | 182 | `wolf-levelup.png` | 32x32 | 6 | A short moonlight flare over the wolf on a level up (now: none) |
 
+### Batch 10: Stink and fart pranks (user, 2026-12-15)
+
+Two prank brews that last all day (until the pranked villager or player goes to bed). They work with stand-ins until these
+exist: the game's Trash and Cherry Bomb icons for the bottles, the sneeze puff tinted green for the stink, and the
+cauldron smoke (row 120) tinted murky green-brown for the farts. Drop a file in and the code uses it.
+
+| # | File | Size | Frames | What it is |
+| --- | --- | --- | --- | --- |
+| 183 | `prank-items-2.png` | 16x16 | 2 | Ultra Smelling (a stink brew), Super Fart Bomb (a fart bomb) |
+| 184 | `stink-lines.png` | 16x16 | 4 (one rise, played twice) | Gross stink wisps that rise off a pranked villager or player all day, drawn at 4x, fading as they rise; flies welcome |
+| 185 | `fart-cloud.png` | 32x32 | 6 (puff out, billow, thin) | A big fart cloud that comes out from behind a villager or player every few seconds, drawn at 4x to 6x and growing as it drifts away; also used small for the two trailing puffs. One look works for every facing (the code places it behind them and flips it at random) |
+
 ### Batch 7: More forms (Phase 7, later, may change)
 
 | # | File | Size | Frames | What it is |

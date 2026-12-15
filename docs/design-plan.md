@@ -10,7 +10,7 @@ Stardew Alchemy is a small, Stardew-sized take on the Minecraft mod Witchery: tr
 2. **Storyline and quest framework.** A story = steps, each with a clue (letter, diary page, cutscene, villager line), a condition (bring/ship an item, be at a place at a time, talk to a villager, answer a riddle, find a buried item) and a reward (next clue, item, recipe, unlock). Uses mail, events, the quest log and mail flags. Rules in Core. Test story (user's choice, built 0.2.0): bus stop werewolf cutscene the first time you walk from the farm to the bus stop, then Abigail's letter next morning. Play tests `alchemy:story-data`, `alchemy:story-intro`; `alchemy_story status|play|reset`.
 3. **Witch's Cauldron and first potions** (Werewolf Draught, Wolfsbane). Must feel different from Stardew Thaumaturge's cauldron. **Cauldron power:** crafted witchy pieces placed around it (candles, herb racks, skulls, crystal balls, cobwebs) raise its power; stronger brews need more, so the player builds a decorated witch's room.
 4. **Buffs and debuffs** (about six, using the game's buff system).
-5. **Pranks** on villagers and other players (toad shower, squeaky voice, sneezing fit, hat swap); players can opt out.
+5. **Pranks** on villagers and other players (toad shower, squeaky voice, sneezing fit, hat swap, and the all-day Ultra Smelling and Super Fart Bomb); players can opt out.
 6. **The lycanthrope storyline** (outline draft 2026-11-30: "The Hollow Moon", https://claude.ai/artifact/NWV6Hra7hcvAHkSCRpq2KG; prologue built, 6 episodes, Hollow Wolf boss, fur unlocks the Werewolf Draught) on the Phase 2 framework; unlocks the cauldron, the Draught, stronger forms.
 7. **More forms:** Wolfman combat form for the Mines, maybe small fun forms.
 

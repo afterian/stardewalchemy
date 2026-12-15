@@ -2,9 +2,10 @@ namespace StardewAlchemy.Core.Witchcraft;
 
 /// <summary>
 /// Every item the witchcraft adds, with the art list row and the sheet frame its picture comes from. Ids are
-/// <c>afterian.StardewAlchemy_&lt;Name&gt;</c>; qualified with "(O)" or "(F)".
+/// <c>afterian.StardewAlchemy_&lt;Name&gt;</c>; qualified with "(O)" or "(F)". <paramref name="StandIn"/>, when 0 or more, is the
+/// base game's object sprite (Maps/springobjects) shown until the art team's sheet exists.
 /// </summary>
-public sealed record WitchItem(string Name, string Sheet, int Frame, int Price, string Kind, int Row)
+public sealed record WitchItem(string Name, string Sheet, int Frame, int Price, string Kind, int Row, int StandIn = -1)
 {
     public string Id => Ids.Of(Name);
     public string QualifiedId => (Kind == WitchItems.Furniture ? "(F)" : "(O)") + Id;
@@ -53,6 +54,10 @@ public static class WitchItems
     public static readonly WitchItem SneezingSnuff = new("SneezingSnuff", "prank-items", 2, 100, Brew, 45);
     public static readonly WitchItem HatSwapCharm = new("HatSwapCharm", "prank-items", 3, 150, Brew, 45);
 
+    /// <summary>The all-day pranks (user, 2026-12-15; art row 183). Until the sheet exists they show the game's Trash and Cherry Bomb.</summary>
+    public static readonly WitchItem UltraSmelling = new("UltraSmelling", "prank-items-2", 0, 120, Brew, 183, StandIn: 168);
+    public static readonly WitchItem SuperFartBomb = new("SuperFartBomb", "prank-items-2", 1, 150, Brew, 183, StandIn: 286);
+
     /// <summary>The small-form tonics (row 56). No bottle art yet: each shows its animal (the form sheet's first frame).</summary>
     public static readonly WitchItem CatTonic = new("CatTonic", "form-cat", 0, 200, Brew, 56);
     public static readonly WitchItem CrowTonic = new("CrowTonic", "form-crow", 0, 200, Brew, 56);
@@ -65,6 +70,7 @@ public static class WitchItems
         EmptyVial, Wolfsbane, MandrakeRoot, Moonpetal, WolfFur, WolfsbaneSeeds, MandrakeSeeds, MoonpetalSeeds,
         WerewolfDraught, WolfsbaneDraught, OwlsEye, LuckyClover, FeatherStep, IronSkin, MagnetTonic, SleepySyrup,
         ToadJar, SqueakyPowder, SneezingSnuff, HatSwapCharm, Grimoire, CatTonic, CrowTonic, ToadTonic,
+        UltraSmelling, SuperFartBomb,
     };
 
     public static WitchItem? ByName(string name) => Objects.FirstOrDefault(i => i.Name == name);

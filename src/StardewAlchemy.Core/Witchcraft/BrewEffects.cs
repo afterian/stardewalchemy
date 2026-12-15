@@ -35,4 +35,20 @@ public static class BrewEffects
 
     /// <summary>How long a prank lasts on a villager or player (game minutes), by potency.</summary>
     public static int PrankMinutes(int potency) => 60 * (1 + Math.Clamp(potency, 0, 2));
+
+    /// <summary>Pranks that last until the target goes to bed, whatever the potency.</summary>
+    public static bool PrankLastsAllDay(string kind) => kind is "UltraSmelling" or "SuperFartBomb";
+
+    /// <summary>The gap between two farts (ms of play): shortest and longest. Stronger bombs fart more often.</summary>
+    public static (int Min, int Max) FartGapMs(int potency)
+    {
+        int p = Math.Clamp(potency, 0, 2);
+        return (4000 - 1000 * p, 7000 - 1500 * p);
+    }
+
+    /// <summary>A fart cloud's draw scale (the game draws at 4): every fart is big, gold ones are huge.</summary>
+    public static float FartCloudScale(int potency) => 4f + Math.Clamp(potency, 0, 2);
+
+    /// <summary>The gap between two stink wisps rising off someone (ms of play). Stronger brews reek thicker.</summary>
+    public static int StinkGapMs(int potency) => 700 - 150 * Math.Clamp(potency, 0, 2);
 }

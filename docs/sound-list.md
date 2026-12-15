@@ -75,3 +75,6 @@ audio team's call. Until a file exists, the code uses the vanilla fallback liste
 | `sfx_wolf_levelup` | 1-2 s | The wolf reaches a new level (docs/wolf-levels.md); a bark follows in wolf form | `achievement`, then `dog_bark` |
 | `sfx_wolf_moonfang` | 1 s | Moonfang's shockwave landing (wolf level 10) | `thunder_small` |
 | `sfx_fur_shed` | 0.3 s | A werewolf sheds a tuft of wolf fur | `leafrustle` |
+| `sfx_fart` | 0.4-0.8 s | Every Super Fart Bomb fart, all day; a few takes would be nice (the code varies the pitch) | `slimeHit`, pitched down at random |
+| `sfx_stink_flies` | 1-2 s | Now and then over someone pranked with Ultra Smelling | `flybuzzing` (none if the game lacks it) |
+| `sfx_stink_splash` | 0.5 s | Ultra Smelling poured on someone | `slosh` |

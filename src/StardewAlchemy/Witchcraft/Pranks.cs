@@ -13,7 +13,8 @@ namespace StardewAlchemy.Witchcraft;
 /// <summary>
 /// Pranks (design plan phase 5, art list rows 45-49): use a prank brew on a villager (the action button while holding
 /// it) or on another player. Harmless: no friendship change, nothing breaks, and players can turn pranks on themselves
-/// off (config <c>PranksOnMe</c>). Sleepy Syrup works as a prank too.
+/// off (config <c>PranksOnMe</c>). Sleepy Syrup works as a prank too. Ultra Smelling and the Super Fart Bomb last until the
+/// target goes to bed (user, 2026-12-15): stink wisps rising off them, or big fart clouds from behind every few seconds.
 /// </summary>
 internal static class Pranks
 {
@@ -31,7 +32,8 @@ internal static class Pranks
         public Character Target = null!;
         public GameLocation Location = null!;
         public string Kind = "";
-        public double Until, Next;
+        public int Potency;
+        public double Until, Next, NextReaction;
     }
 
     private static readonly List<Running> running = new();
@@ -51,7 +53,12 @@ internal static class Pranks
         harmony.Patch(AccessTools.Method(typeof(NPC), nameof(NPC.draw), new[] { typeof(SpriteBatch), typeof(float) }),
             postfix: new HarmonyMethod(typeof(Pranks), nameof(After_NpcDraw)));
         helper.Events.GameLoop.UpdateTicked += (_, _) => Tick();
-        helper.Events.GameLoop.DayStarted += (_, _) => GiveHatsBack();
+        helper.Events.GameLoop.DayStarted += (_, _) =>
+        {
+            // Everyone wakes up fresh: the all-day pranks end with the night.
+            running.Clear();
+            GiveHatsBack();
+        };
         helper.Events.GameLoop.SaveLoaded += (_, _) => ShareOptOut();
         helper.Events.Input.ButtonPressed += OnButtonPressed;
         helper.Events.Multiplayer.ModMessageReceived += OnMessage;
@@ -124,23 +131,42 @@ internal static class Pranks
                 break;
             case "SqueakyPowder":
             case "SneezingSnuff":
+            case "UltraSmelling":
+            case "SuperFartBomb":
                 running.RemoveAll(r => r.Target == target && r.Kind == kind);
-                running.Add(new Running { Target = target, Location = location, Kind = kind, Until = now + BrewEffects.PrankMinutes(potency) * 700, Next = now });
+                running.Add(new Running
+                {
+                    Target = target, Location = location, Kind = kind, Potency = potency, Next = now, NextReaction = now + 1500,
+                    Until = BrewEffects.PrankLastsAllDay(kind) ? double.MaxValue : now + BrewEffects.PrankMinutes(potency) * 700,
+                });
                 break;
             case "SleepySyrup":
                 if (target is Farmer f && BrewEffects.For("SleepySyrup", potency) is { } e)
                     Witchcraft.ApplyBuff(f, e, potency);
                 break;
         }
-        Play(location, kind switch { "ToadJar" => "croak", "SqueakyPowder" => "toyPiano", "SneezingSnuff" => "cough", "HatSwapCharm" => "wand", _ => "yoba" }, "dwop");
+        // The fart bomb's first blast is its own sound (the first fart, from Tick).
+        if (kind != "SuperFartBomb")
+            Play(location, kind switch { "ToadJar" => "croak", "SqueakyPowder" => "toyPiano", "SneezingSnuff" => "cough", "HatSwapCharm" => "wand", "UltraSmelling" => "slosh", _ => "yoba" }, "dwop");
     }
 
     private static double WitchNow => Game1.currentGameTime?.TotalGameTime.TotalMilliseconds ?? 0;
 
-    private static void Play(GameLocation? location, string cue, string fallback)
+    private static void Play(GameLocation? location, string cue, string? fallback, int? pitch = null)
     {
-        string name = Game1.soundBank != null && Game1.soundBank.Exists(cue) ? cue : fallback;
-        location?.playSound(name);
+        string? name = Game1.soundBank != null && Game1.soundBank.Exists(cue) ? cue : fallback;
+        if (name != null)
+            location?.playSound(name, pitch: pitch);
+    }
+
+    /// <summary>Whether the art team's sheet is in the mod's sprites yet (else the prank shows a tinted stand-in).</summary>
+    private static readonly Dictionary<string, bool> hasArt = new();
+
+    private static bool HasArt(string sheet)
+    {
+        if (!hasArt.TryGetValue(sheet, out bool has))
+            hasArt[sheet] = has = File.Exists(Path.Combine(helper.DirectoryPath, "assets", "sprites", sheet + ".png"));
+        return has;
     }
 
     /// <summary>The little rain cloud over someone's head, then toads that drop around them and hop away.</summary>
@@ -167,7 +193,8 @@ internal static class Pranks
 
     private static void Tick()
     {
-        if (!Context.IsWorldReady)
+        // Cutscenes show everyone as they are (story scenes must never inherit a prank).
+        if (!Context.IsWorldReady || Game1.eventUp)
             return;
         double now = WitchNow;
         for (int i = running.Count - 1; i >= 0; i--)
@@ -181,6 +208,16 @@ internal static class Pranks
             }
             if (now < r.Next || at != Game1.currentLocation)
                 continue;
+            if (r.Kind == "SuperFartBomb")
+            {
+                Fart(r, at, now);
+                continue;
+            }
+            if (r.Kind == "UltraSmelling")
+            {
+                Stink(r, at, now);
+                continue;
+            }
             r.Next = now + (r.Kind == "SneezingSnuff" ? 3500 : 2500) + Game1.random.Next(1500);
             var head = r.Target.getStandingPosition() + new Vector2(-32, -170);
             bool sneeze = r.Kind == "SneezingSnuff";
@@ -199,6 +236,79 @@ internal static class Pranks
         }
     }
 
+    /// <summary>
+    /// One fart: a big cloud out of the target's backside (behind them, whichever way they face) that drifts away, swells and
+    /// fades, with a couple of small puffs after it, a low squelch, a little hop, and villagers close by not amused.
+    /// </summary>
+    private static void Fart(Running r, GameLocation at, double now)
+    {
+        var (min, max) = BrewEffects.FartGapMs(r.Potency);
+        r.Next = now + Game1.random.Next(min, max);
+        var target = r.Target;
+        float scale = BrewEffects.FartCloudScale(r.Potency);
+        // Behind is opposite the facing: facing down the cloud billows out behind the body, facing up it comes at the camera.
+        (Vector2 offset, Vector2 drift, bool front) = target.FacingDirection switch
+        {
+            0 => (new Vector2(0, -36), new Vector2(0, 0.9f), true),
+            1 => (new Vector2(-30, -44), new Vector2(-1.4f, -0.15f), false),
+            3 => (new Vector2(30, -44), new Vector2(1.4f, -0.15f), false),
+            _ => (new Vector2(0, -52), new Vector2(0, -0.5f), false),
+        };
+        var butt = target.getStandingPosition() + offset;
+        float depth = (target.StandingPixel.Y + (front ? 6 : -6)) / 10000f;
+        bool art = HasArt("fart-cloud");
+        // Stand-in until row 185 exists: the cauldron smoke tinted a murky green-brown.
+        string sheet = art ? "fart-cloud" : "smoke-puff";
+        int frames = art ? 6 : 8;
+        var tint = art ? Color.White : new Color(150, 160, 70);
+        for (int i = 0; i < 3; i++)
+        {
+            float s = i == 0 ? scale : scale * 0.45f;
+            var jitter = i == 0 ? Vector2.Zero : new Vector2(Game1.random.Next(-12, 13), Game1.random.Next(-10, 11));
+            at.temporarySprites.Add(new TemporaryAnimatedSprite(Ids.Texture(sheet), new Rectangle(0, 0, 32, 32), 1600f / frames, frames, 0,
+                butt + jitter - new Vector2(16 * s, 16 * s), false, Game1.random.NextDouble() < 0.5, depth, 0.01f, tint, s, 0.012f, 0f, 0f)
+            {
+                delayBeforeAnimationStart = i * 140,
+                motion = drift * (i == 0 ? 1f : 1.5f),
+            });
+        }
+        if (target is NPC npc) npc.shake(200);
+        target.jump(3f);
+        Play(at, "slimeHit", "dwop", Game1.random.Next(300, 900));
+        ReactNearby(r, at, now);
+    }
+
+    /// <summary>The stink: green wisps rising off the target all day, and now and then a buzz of flies.</summary>
+    private static void Stink(Running r, GameLocation at, double now)
+    {
+        r.Next = now + BrewEffects.StinkGapMs(r.Potency) + Game1.random.Next(300);
+        var target = r.Target;
+        bool art = HasArt("stink-lines");
+        // Stand-in until row 184 exists: the sneeze puff tinted green.
+        string sheet = art ? "stink-lines" : "sneeze-puff";
+        var tint = art ? Color.White : new Color(140, 200, 70) * 0.85f;
+        var at0 = target.getStandingPosition() + new Vector2(Game1.random.Next(-40, 9), -40 - Game1.random.Next(80));
+        at.temporarySprites.Add(new TemporaryAnimatedSprite(Ids.Texture(sheet), new Rectangle(0, 0, 16, 16), 180f, 4, 1, at0, false,
+            Game1.random.NextDouble() < 0.5, (target.StandingPixel.Y + 8) / 10000f, 0.011f, tint, 4f, 0f, 0f, 0f)
+        {
+            motion = new Vector2((float)(Game1.random.NextDouble() - 0.5) * 0.6f, -0.9f),
+        });
+        if (Game1.random.NextDouble() < 0.04)
+            Play(at, "flybuzzing", null);
+        ReactNearby(r, at, now);
+    }
+
+    /// <summary>Villagers within three tiles of a stinky or farting target pull a face (not too often).</summary>
+    private static void ReactNearby(Running r, GameLocation at, double now)
+    {
+        if (now < r.NextReaction)
+            return;
+        r.NextReaction = now + 4000 + Game1.random.Next(3000);
+        var near = at.characters.Where(c => c != r.Target && c.IsVillager && Vector2.Distance(c.Tile, r.Target.Tile) <= 3f).ToList();
+        if (near.Count > 0)
+            near[Game1.random.Next(near.Count)].doEmote(Game1.random.NextDouble() < 0.5 ? 12 : 36);
+    }
+
     /// <summary>A villager wearing a swapped hat: drawn on their head.</summary>
     private static void After_NpcDraw(NPC __instance, SpriteBatch b, float alpha)
     {
@@ -215,6 +325,9 @@ internal static class Pranks
             monitor.LogOnce("Couldn't draw a swapped hat: " + ex.Message, LogLevel.Warn);
         }
     }
+
+    /// <summary>Ends every running prank on this machine (play tests clean up with this).</summary>
+    public static void StopAll() => running.Clear();
 
     /// <summary>Takes every swapped hat off the villagers (play tests clean up with this).</summary>
     public static void ClearVillagerHats() => villagerHats.Clear();

@@ -28,7 +28,8 @@ internal static class WitchPlayTests
         tests.AddScenario("witch-notebook", "Abigail's notebook (Episode 1) opens the book at the mystery from its item", NotebookTest);
         tests.AddScenario("witch-grimoire", "The Grimoire opens from its item, its chapters open as you go, and every open chapter draws", GrimoireTest);
         tests.AddScenario("witch-grimoire-deck", "On a Steam Deck screen (1280x800), at UI zoom 100% and 125%, the Grimoire and Abigail's notebook fit: tabs, close button and every page inside the screen", DeckFitTest);
-        tests.AddCoverage("pranks", "Pranks (phase 5)", new[] { "witch-pranks" });
+        tests.AddScenario("witch-stink-fart", "Ultra Smelling and the Super Fart Bomb: stink wisps and big fart clouds from behind, on a villager and on you, all day until bedtime", StinkFartTest);
+        tests.AddCoverage("pranks", "Pranks (phase 5)", new[] { "witch-pranks", "witch-stink-fart" });
         tests.AddCoverage("grimoire", "The Grimoire guide book", new[] { "witch-grimoire" });
     }
 
@@ -312,6 +313,70 @@ internal static class WitchPlayTests
             Pranks.ClearVillagerHats();
             who.modData.Remove(Pranks.HatKey);
             who.hat.Value = oldHat;
+            t.HoldNothing();
+        }
+    }
+
+    private static IEnumerable<object?> StinkFartTest(IPlayTest t)
+    {
+        Clear(t);
+        var who = Who;
+        Werewolf.Revert(who, quiet: true);
+        Pranks.StopAll();
+        t.StandAt(t.Tile(3, 3), 1);
+        var npc = new NPC(new AnimatedSprite("Characters\\Abigail", 0, 16, 32), t.Tile(5, 3) * 64f, 2, "Abigail");
+        var bystander = new NPC(new AnimatedSprite("Characters\\Sam", 0, 16, 32), t.Tile(6, 4) * 64f, 2, "Sam");
+        t.Location.characters.Add(npc);
+        t.Location.characters.Add(bystander);
+        int points = who.friendshipData.TryGetValue("Abigail", out var f) ? f.Points : 0;
+        bool Shows(string sheet, string standIn, int from) =>
+            t.Location.temporarySprites.Skip(from).Any(s => s.textureName == Ids.Texture(sheet) || s.textureName == Ids.Texture(standIn));
+        try
+        {
+            t.Step("ultra smelling on a villager");
+            t.Check("Ultra Smelling has a picture", ItemRegistry.GetDataOrErrorItem(WitchItems.UltraSmelling.QualifiedId) is { IsErrorItem: false });
+            t.Hold(WitchItems.UltraSmelling.QualifiedId);
+            int sprites = t.Location.temporarySprites.Count;
+            t.Check("the villager is pranked", npc.checkAction(who, t.Location));
+            t.Check("the bottle is used", who.ActiveObject == null);
+            t.Check("it runs", Pranks.Active.Contains("Abigail:UltraSmelling"), string.Join(", ", Pranks.Active));
+            yield return t.WaitTicks(60);
+            t.Check("stink wisps rise off them", Shows("stink-lines", "sneeze-puff", sprites));
+            yield return t.Screenshot("abigail stinks");
+
+            t.Step("super fart bomb on a villager, every facing");
+            t.Hold(WitchItems.SuperFartBomb.QualifiedId);
+            sprites = t.Location.temporarySprites.Count;
+            t.Check("the villager is bombed", npc.checkAction(who, t.Location));
+            t.Check("it runs", Pranks.Active.Contains("Abigail:SuperFartBomb"), string.Join(", ", Pranks.Active));
+            yield return t.WaitTicks(5);
+            t.Check("a fart cloud comes out at once", Shows("fart-cloud", "smoke-puff", sprites));
+            foreach (int facing in new[] { 2, 1, 0, 3 })
+            {
+                npc.faceDirection(facing);
+                sprites = t.Location.temporarySprites.Count;
+                yield return t.WaitUntil(() => Shows("fart-cloud", "smoke-puff", sprites), "the next fart", 600);
+                yield return t.WaitTicks(25);
+                yield return t.Screenshot("abigail farts facing " + facing);
+            }
+
+            t.Step("on you, from a friend");
+            Pranks.Start(who, "SuperFartBomb", 2);
+            t.Check("you fart too", Pranks.Active.Contains(who.Name + ":SuperFartBomb"), string.Join(", ", Pranks.Active));
+            who.faceDirection(0);
+            yield return t.WaitTicks(30);
+            yield return t.Screenshot("you fart, gold bomb, facing up");
+
+            t.Step("still going (they end when the day does)");
+            yield return t.WaitTicks(300);
+            t.Check("both still run", Pranks.Active.Contains("Abigail:SuperFartBomb") && Pranks.Active.Contains("Abigail:UltraSmelling"), string.Join(", ", Pranks.Active));
+            t.Check("friendship unchanged", (who.friendshipData.TryGetValue("Abigail", out f) ? f.Points : 0) == points);
+        }
+        finally
+        {
+            Pranks.StopAll();
+            t.Location.characters.Remove(npc);
+            t.Location.characters.Remove(bystander);
             t.HoldNothing();
         }
     }
