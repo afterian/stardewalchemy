@@ -329,24 +329,28 @@ internal static class WitchPlayTests
         t.Location.characters.Add(npc);
         t.Location.characters.Add(bystander);
         int points = who.friendshipData.TryGetValue("Abigail", out var f) ? f.Points : 0;
-        bool Shows(string sheet, string standIn, int from) =>
-            t.Location.temporarySprites.Skip(from).Any(s => s.textureName == Ids.Texture(sheet) || s.textureName == Ids.Texture(standIn));
+        // New sprites since a snapshot (not by count: older sprites expire and leave the list, so a count would skip new ones).
+        HashSet<TemporaryAnimatedSprite> Snapshot() => new(t.Location.temporarySprites);
+        bool Shows(string sheet, string standIn, HashSet<TemporaryAnimatedSprite> before) =>
+            t.Location.temporarySprites.Any(s => !before.Contains(s) && (s.textureName == Ids.Texture(sheet) || s.textureName == Ids.Texture(standIn)));
         try
         {
             t.Step("ultra smelling on a villager");
             t.Check("Ultra Smelling has a picture", ItemRegistry.GetDataOrErrorItem(WitchItems.UltraSmelling.QualifiedId) is { IsErrorItem: false });
             t.Hold(WitchItems.UltraSmelling.QualifiedId);
-            int sprites = t.Location.temporarySprites.Count;
+            var sprites = Snapshot();
             t.Check("the villager is pranked", npc.checkAction(who, t.Location));
             t.Check("the bottle is used", who.ActiveObject == null);
             t.Check("it runs", Pranks.Active.Contains("Abigail:UltraSmelling"), string.Join(", ", Pranks.Active));
-            yield return t.WaitTicks(60);
+            // A wisp lives about as long as the gap to the next, so there are moments with none: wait for one, don't sample.
+            yield return t.WaitTicks(30);
+            yield return t.WaitUntil(() => Shows("stink-lines", "sneeze-puff", sprites), "stink wisps", 180);
             t.Check("stink wisps rise off them", Shows("stink-lines", "sneeze-puff", sprites));
             yield return t.Screenshot("abigail stinks");
 
             t.Step("super fart bomb on a villager, every facing");
             t.Hold(WitchItems.SuperFartBomb.QualifiedId);
-            sprites = t.Location.temporarySprites.Count;
+            sprites = Snapshot();
             t.Check("the villager is bombed", npc.checkAction(who, t.Location));
             t.Check("it runs", Pranks.Active.Contains("Abigail:SuperFartBomb"), string.Join(", ", Pranks.Active));
             yield return t.WaitTicks(5);
@@ -354,7 +358,7 @@ internal static class WitchPlayTests
             foreach (int facing in new[] { 2, 1, 0, 3 })
             {
                 npc.faceDirection(facing);
-                sprites = t.Location.temporarySprites.Count;
+                sprites = Snapshot();
                 yield return t.WaitUntil(() => Shows("fart-cloud", "smoke-puff", sprites), "the next fart", 600);
                 yield return t.WaitTicks(25);
                 yield return t.Screenshot("abigail farts facing " + facing);

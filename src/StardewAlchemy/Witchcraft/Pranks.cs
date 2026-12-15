@@ -407,7 +407,7 @@ internal static class Pranks
                 helper.Multiplayer.SendMessage(new PrankMessage { Kind = "HatBack", Hat = mine, From = who.UniqueMultiplayerID }, MessageType + "Hat",
                     new[] { helper.ModRegistry.ModID }, new[] { m.From });
             }
-            Game1.addHUDMessage(HUDMessage.ForCornerTextbox(T("prank.got-you", new { name = Game1.getFarmerMaybeOffline(m.From)?.Name ?? "?" })));
+            Game1.addHUDMessage(HUDMessage.ForCornerTextbox(T("prank.got-you", new { name = Game1.GetPlayer(m.From)?.Name ?? "?" })));
         }
         else if (e.Type == MessageType + "Hat")
         {
