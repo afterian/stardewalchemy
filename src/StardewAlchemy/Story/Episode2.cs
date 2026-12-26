@@ -122,11 +122,19 @@ internal static class Episode2
     /// <summary>True while Linus is missing for this player (2.5 seen at a day end, until he comes back in 3.4).</summary>
     public static bool LinusHidden(Farmer who) => S.Has(who, Ids.LinusMissing) && !S.Has(who, Ids.LinusReturns);
 
-    private static bool Before_NpcDraw(NPC __instance) => !(__instance.Name == "Linus" && !Game1.eventUp && Context.IsWorldReady && LinusHidden(Game1.player));
+    /// <summary>Villagers who are missing for this player: Linus, and Abigail while she's on her own trail (5.1-5.4).</summary>
+    private static bool Hidden(string npc, Farmer who) => npc switch
+    {
+        "Linus" => LinusHidden(who),
+        "Abigail" => Episode5.AbigailHidden(who),
+        _ => false,
+    };
+
+    private static bool Before_NpcDraw(NPC __instance) => !(!Game1.eventUp && Context.IsWorldReady && Hidden(__instance.Name, Game1.player));
 
     private static bool Before_NpcCheckAction(NPC __instance, Farmer who, ref bool __result)
     {
-        if (__instance.Name != "Linus" || Game1.eventUp || !who.IsLocalPlayer || !LinusHidden(who))
+        if (Game1.eventUp || !who.IsLocalPlayer || !Hidden(__instance.Name, who))
             return true;
         __result = false;
         return false;

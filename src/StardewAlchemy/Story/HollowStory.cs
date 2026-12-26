@@ -30,6 +30,9 @@ internal static class HollowStory
     {
         /// <summary>A picture to draw instead of the sparkle (sheet, x, y, w, h, frames), such as a paw print.</summary>
         public (string Sheet, int X, int Y, int W, int H, int Frames)? Sprite { get; init; }
+
+        /// <summary>The sparkle too, over the picture, so a small thing on the ground stands out.</summary>
+        public bool Sparkle { get; init; }
     }
 
     public static readonly List<Clue> Clues = new();
@@ -261,7 +264,8 @@ internal static class HollowStory
                 float pulse = 0.75f + 0.25f * (float)Math.Sin(ms / (near ? 150 : 400));
                 e.SpriteBatch.Draw(Game1.content.Load<Texture2D>(Core.Witchcraft.Ids.Texture(sp.Sheet)), pos, new Rectangle(sp.X, sp.Y, sp.W, sp.H),
                     new Color(190, 220, 255) * pulse, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
-                continue;
+                if (!clue.Sparkle)
+                    continue;
             }
             e.SpriteBatch.Draw(Game1.content.Load<Texture2D>(Core.Witchcraft.Ids.Texture("clue-sparkle")), pos, new Rectangle(frame * 16, 0, 16, 16),
                 Game1.isDarkOut(Game1.currentLocation) ? new Color(160, 200, 255) : Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);

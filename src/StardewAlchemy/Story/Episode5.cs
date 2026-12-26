@@ -29,10 +29,9 @@ internal static class Episode5
         S.LetterKeys[Ids.CarolineLetter] = "story.e5-caroline-letter";
         S.QuestObjectives[Ids.QuestFullMoon] = who =>
             who != null && S.Has(who, Ids.AbigailGone) ? S.T("story.quest.fullmoon.gone")
-            : who != null && S.Has(who, Ids.FullMoonRetry) ? S.T("story.quest.fullmoon.retry")
             : S.T("story.quest.fullmoon.objective");
 
-        // 5.1 Abigail is gone: Pierre's shop, any evening from 8 PM, from the day after the promise (user, 2026-12-25: no Hollow Moon needed).
+        // 5.1 Abigail is gone: Pierre's shop, at any time of day, from the day after the promise (user, 2026-12-25: no Hollow Moon needed; 2026-12-26: not only at night).
         S.Scenes.Add(new S.Scene(Ids.AbigailGone, Episode1Scenes.RoomLocation,
             AbigailWaits,
             () => Sc.AbigailGone(Line),
@@ -44,7 +43,10 @@ internal static class Episode5
             },
             TitleKey: "story.episode.5"));
 
-        // 5.2 The chase: eight marks through Cindersap that night, each lighting the next.
+        // 5.2 The chase: eight marks through Cindersap, each lighting the next, with a paw print on every tile between them.
+        // By day or night, for as many days as it takes (user, 2026-12-26).
+        AbigailsTrail.Register(helper, monitor);
+        helper.Events.GameLoop.DayStarted += (_, _) => DayStarted(Game1.player);
         for (int i = 0; i < Sc.Trail.Length; i++)
         {
             int n = i + 1;
@@ -52,7 +54,7 @@ internal static class Episode5
             var mark = Sc.Marks[i];
             S.Clues.Add(new S.Clue(Ids.TrailMark(n), "Forest", x, y,
                 who => S.Has(who, Ids.AbigailGone) && !S.Has(who, Ids.TrailMark(n)) && (n == 1 || S.Has(who, Ids.TrailMark(n - 1))) && !(n == 6 && addsSpawned),
-                who => Inspect(who, n)) { Sprite = (mark.Sheet, mark.X, mark.Y, mark.W, mark.H, 1) });
+                who => Inspect(who, n)) { Sprite = (mark.Sheet, mark.X, mark.Y, mark.W, mark.H, 1), Sparkle = true });
         }
         S.Watchers.Add(who =>
         {
@@ -87,8 +89,11 @@ internal static class Episode5
     /// <summary>After dark for the story: 8 PM to 2 AM, any night.</summary>
     public static bool Night => Game1.timeOfDay >= 2000;
 
-    /// <summary>Scene 5.1 can play now: promised on an earlier day, and it's night.</summary>
-    public static bool AbigailWaits(Farmer who) => who.hasQuest(Ids.QuestFullMoon) && !S.Has(who, Ids.AbigailGone) && Night && S.Today > Episode4.PromiseDay(who);
+    /// <summary>Scene 5.1 can play now: promised on an earlier day.</summary>
+    public static bool AbigailWaits(Farmer who) => who.hasQuest(Ids.QuestFullMoon) && !S.Has(who, Ids.AbigailGone) && S.Today > Episode4.PromiseDay(who);
+
+    /// <summary>Abigail is out on her own trail, for this player only: from her note until they find her in the den.</summary>
+    public static bool AbigailHidden(Farmer who) => S.Has(who, Ids.AbigailGone) && !S.Has(who, Ids.Confront);
 
     /// <summary>Pierre's locks at closing time and all Wednesday: while scene 5.1 waits inside, the door is open for this player.</summary>
     private static bool Before_LockedDoorWarp(Point tile, string locationName)
@@ -185,17 +190,32 @@ internal static class Episode5
         });
     }
 
+    /// <summary>The trail keeps from day to day; only shadow wolves still out at mark 6 go, and rise again at the next look.</summary>
     public static void DayEnding(Farmer who)
     {
-        if (!who.hasQuest(Ids.QuestFullMoon) || !S.Has(who, Ids.AbigailGone) || S.Has(who, Ids.DenEntrance) || S.Has(who, Ids.Victory))
-            return;
-        // Fainted or gave up on the trail: Abigail came home; the chase starts over on any later evening.
-        who.eventsSeen.Remove(Ids.AbigailGone);
-        who.mailReceived.Remove(Ids.AbigailGone + "_Done");
-        for (int n = 1; n <= Sc.Trail.Length; n++)
-            who.mailReceived.Remove(Ids.TrailMark(n));
+        if (addsSpawned)
+            Game1.getLocationFromName("Forest")?.characters.RemoveWhere(HollowWolfFight.IsAdd);
         addsSpawned = false;
-        S.Set(who, Ids.FullMoonRetry);
+    }
+
+    private static void DayStarted(Farmer who)
+    {
+        addsSpawned = false;
+        // The day ended between the last mark and the waterfall scene: let the last mark be looked at again.
+        if (S.Has(who, Ids.Trail) && !S.Has(who, Ids.DenEntrance))
+        {
+            who.mailReceived.Remove(Ids.Trail);
+            who.mailReceived.Remove(Ids.TrailMark(8));
+        }
+        // Up to 0.8.3 a night's end took the trail away and sent the player back to Pierre's: give those saves the trail back.
+        if (!S.Has(who, Ids.FullMoonRetry))
+            return;
+        who.mailReceived.Remove(Ids.FullMoonRetry);
+        if (!who.hasQuest(Ids.QuestFullMoon) || S.Has(who, Ids.AbigailGone))
+            return;
+        who.eventsSeen.Add(Ids.AbigailGone);
+        S.Set(who, Ids.AbigailGone + "_Done");
         S.RefreshQuests();
+        monitor.Log("Story: Abigail's trail is open again after an earlier try.", LogLevel.Debug);
     }
 }

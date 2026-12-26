@@ -169,7 +169,7 @@ From the story script in [docs/story/](story/00-conventions.md). Each row says w
 | # | File | Size | Frames | Used for |
 | --- | --- | --- | --- | --- |
 | 50 | `clue-items.png` | 16x16 | 7: Strange Grey Fur, Grey Fur Tuft, Torn Diary Page, Silver Shot, Hollow Wolf Fur, Abigail's Note, Abigail's Lure | Story items (the Strange Grey Fur starts the story; episodes 1, 3, 4, 5) |
-| 51 | `paw-prints.png` | 16x16 | 4 facings (down, right, up, left), plus the same 4 as a glowing variant | The trails in scenes 2.3 and 5.2; the glowing variant is the one you can inspect at night |
+| 51 | `paw-prints.png` | 16x16 | 4 facings (down, right, up, left), plus the same 4 as a glowing variant | The trails in scenes 2.3 and 5.2; the glowing variant is the one you can inspect at night. **Still to draw (2026-12-26): the file has only the 4 plain prints. In scene 5.2 the glowing ones now lie on every tile, by day too, so they must stand out on grass, dirt and in the dark; code lights up the plain ones until then** |
 | 52 | `hester-seal.png` | 16x16 | 3: whole, broken on the ground, a broken shard as an item | The broken seal at the den entrance (scene 5.3) |
 | 53 | `witch.png` | 16x32 | 4 x 4 facings | Optional: the Witch in her hut, only for players who have met her in the base game (story scene "The Witch remembers"). Lower priority than the rest of this batch |
 | 85 | `witch-portraits.png` | 64x64 | 6: neutral, happy, sad, annoyed, sly, surprised | Optional: the Witch's dialogue portraits for the same scene (vanilla portrait sheet layout, 2 across) |

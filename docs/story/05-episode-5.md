@@ -54,6 +54,8 @@ den behind the waterfall, and the two of you face the Hollow Wolf.
 
 ### Scene 5.2: The chase
 
+**Changed 2026-12-26 (user): the trail can be followed by day or night, over as many days as it takes, with a glowing paw print on every tile from the town and farm roads to the next mark. Scene 5.1 also plays at any time of day. Fainting or going to bed no longer ends the trail.**
+
 - **Id:** `SA_F5_Trail`
 - **Trigger:** enter Cindersap Forest after `SA_E5_AbigailGone`, on the same night.
 - **Direction**

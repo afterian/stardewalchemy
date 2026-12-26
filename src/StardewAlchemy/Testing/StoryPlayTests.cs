@@ -30,8 +30,8 @@ internal static class StoryPlayTests
         tests.AddScenario("story-clint", "4.1: Clint takes 2 iron bars and 3 quartz and has 30 silver shot (and a slingshot) the next day", Clint, launchedOnly: true);
         tests.AddScenario("story-clint-counter", "4.1: in his shop Clint is behind the counter; the counter reaches the silver talk (hand-in and pick-up), and is the shop while the shot is being made", ClintCounter, launchedOnly: true);
         tests.AddScenario("story-silver-ammo", "4.1: the silver shot loads into every slingshot from the backpack, fires as silver shot, and other items still don't fit", SilverAmmo);
-        tests.AddScenario("story-abigail-evening", "5.1: with no full Hollow Moon, Pierre's door is shut on the promise's own evening, opens after closing time the next one and the scene plays; giving up the trail lets you try again the next evening", AbigailEvening, launchedOnly: true);
-        tests.AddScenario("story-trail", "5.2-5.3: the trail lights mark by mark, shadow wolves at mark 6, and the den opens behind the falling water", TrailTest, launchedOnly: true);
+        tests.AddScenario("story-abigail-evening", "5.1: with no full Hollow Moon, Pierre's door is shut on the promise's own evening, opens by day and after closing time from the next day and the scene plays; the trail is still there the next morning", AbigailEvening, launchedOnly: true);
+        tests.AddScenario("story-trail", "5.2-5.3: a walkable paw print on every tile by day and night, the trail lights mark by mark, shadow wolves at mark 6, and the den opens behind the falling water", TrailTest, launchedOnly: true);
         tests.AddScenario("story-den-fight", "5.4-5.5: entering the den plays the confrontation and the Hollow Wolf fight; the Dodger bot wins without a telegraphed hit", DenFight, launchedOnly: true);
         tests.AddScenario("story-den-statue", "5.5: the Statue bot takes every attack; each hit's damage matches the attack table", DenStatue, launchedOnly: true);
         tests.AddScenario("story-gate", "The release gate: with StoryEpisodes 1, Episode 2's quest, letter and scene wait, and a note says so once", Gate);
@@ -472,12 +472,12 @@ internal static class StoryPlayTests
         Who.mailReceived.Remove(Ids.AbigailGone + "_Done");
         string promiseDay = Core.BuildInfo.UniqueId + "/PromiseDay";
 
-        IEnumerable<object?> TryDoor()
+        IEnumerable<object?> TryDoor(int clock)
         {
             // Outside first: inside the shop the scene would start as soon as the clock says so.
             foreach (var s in Visit(t, "Town", 43, 58, 0))
                 yield return s;
-            foreach (var s in t.SetClock(2200))
+            foreach (var s in t.SetClock(clock))
                 yield return s;
             // A night thought can pop up as the clock moves: read it first, as a player has to.
             foreach (var s in ClickThrough(t))
@@ -489,31 +489,42 @@ internal static class StoryPlayTests
         }
 
         Who.modData[promiseDay] = HollowStory.Today.ToString();
-        foreach (var s in TryDoor())
+        foreach (var s in TryDoor(2200))
             yield return s;
         t.Check("the promise's own evening: the shop is locked as usual", Game1.currentLocation.Name == "Town", t.State());
         t.CloseMenu();
 
         Who.modData[promiseDay] = (HollowStory.Today - 1).ToString();
         t.Check("the Hollow Moon isn't full", HollowStory.Moon(Who)?.PhaseOn(HollowStory.Today) != MoonPhase.Full);
-        for (int evening = 1; evening <= 2; evening++)
+        foreach (int clock in new[] { 1000, 2200 })
         {
-            foreach (var s in TryDoor())
+            foreach (var s in TryDoor(clock))
                 yield return s;
-            yield return t.WaitUntil(() => Game1.eventUp, $"evening {evening}: the door opens at 10 PM and the scene starts", 600);
-            t.Check($"evening {evening}: in Pierre's shop", Game1.currentLocation.Name == "SeedShop", t.State());
+            yield return t.WaitUntil(() => Game1.eventUp, $"{clock}: the door opens and the scene starts", 600);
+            t.Check($"{clock}: in Pierre's shop", Game1.currentLocation.Name == "SeedShop", t.State());
             Game1.CurrentEvent.skipEvent();
             yield return t.WaitUntil(() => !Game1.eventUp && HollowStory.Has(Who, Ids.AbigailGone + "_Done"), "the scene's end", 900);
             yield return t.WaitTicks(30);
             t.CloseMenu(); // Abigail's note
-            if (evening == 2)
+            if (clock == 2200)
                 break;
             Who.mailReceived.Add(Ids.TrailMark(1));
             foreach (var s in t.NewDay())
                 yield return s;
-            t.Check("giving up the trail: she's home again and wants to retry", !HollowStory.Has(Who, Ids.AbigailGone) && !HollowStory.Has(Who, Ids.TrailMark(1)) && HollowStory.Has(Who, Ids.FullMoonRetry));
+            t.Check("the trail is still there the next day", HollowStory.Has(Who, Ids.AbigailGone) && HollowStory.Has(Who, Ids.TrailMark(1)) && AbigailsTrail.Shows(Who));
+
+            // A save from 0.8.3 or before, where the night's end took the trail away.
+            Who.eventsSeen.Remove(Ids.AbigailGone);
+            Who.mailReceived.Remove(Ids.AbigailGone + "_Done");
+            Who.mailReceived.Remove(Ids.TrailMark(1));
+            Who.mailReceived.Add(Ids.FullMoonRetry);
+            foreach (var s in t.NewDay())
+                yield return s;
+            t.Check("an older save gets its trail back", AbigailsTrail.Shows(Who) && AbigailsTrail.NextMark(Who) == 1 && !HollowStory.Has(Who, Ids.FullMoonRetry));
             if (Utility.isFestivalDay())
                 yield break;
+            Who.eventsSeen.Remove(Ids.AbigailGone);
+            Who.mailReceived.Remove(Ids.AbigailGone + "_Done");
         }
         foreach (var s in t.GoHome())
             yield return s;
@@ -524,10 +535,48 @@ internal static class StoryPlayTests
         if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
         t.KeepProgress();
         ToEpisode5(trailDone: false);
-        foreach (var s in t.SetClock(2130))
+        // By day; the screenshots after mark 3 are at night.
+        foreach (var s in t.SetClock(1000))
             yield return s;
+        foreach (var s in Visit(t, "Forest", Episode5Scenes.Trail[0].X, Episode5Scenes.Trail[0].Y + 1, 0))
+            yield return s;
+        var legs = AbigailsTrail.Legs(Game1.currentLocation);
+        t.Check("prints lead in from the town and the farm", legs[0].Count == 2, legs[0].Count.ToString());
+        for (int n = 0; n < legs.Count; n++)
+            foreach (var leg in legs[n])
+            {
+                t.Check($"leg {n} has a way", leg.Count > 0);
+                if (leg.Count == 0)
+                    continue;
+                t.Log($"leg {n}: {leg.Count} prints, ({leg[0].X},{leg[0].Y}) to ({leg[^1].X},{leg[^1].Y})");
+                t.Check($"leg {n}: a print on every tile", leg.Zip(leg.Skip(1)).All(p => Math.Abs(p.First.X - p.Second.X) + Math.Abs(p.First.Y - p.Second.Y) == 1));
+                var stuck = leg.Where(p => Game1.currentLocation.isCollidingPosition(new Rectangle(p.X * 64 + 8, p.Y * 64 + 32, 48, 28), Game1.viewport, true, 0, false, Who)).ToList();
+                t.Check($"leg {n}: every print can be walked", stuck.Count == 0, string.Join(" ", stuck.Select(p => $"{p.X},{p.Y}")));
+            }
+        t.Check("Abigail is out while she's on the trail", Episode5.AbigailHidden(Who));
+        foreach (int leg in new[] { 0, 1 })
+        {
+            var mid = legs[0][leg][legs[0][leg].Count / 2];
+            foreach (var s in Visit(t, "Forest", mid.X, mid.Y, 2))
+                yield return s;
+            yield return t.Screenshot($"the way in by day, {(leg == 0 ? "town" : "farm")}", 1280, 800);
+        }
         for (int i = 0; i < Episode5Scenes.Trail.Length; i++)
         {
+            if (i == 3)
+            {
+                foreach (var s in t.SetClock(2130))
+                    yield return s;
+                foreach (var s in ClickThrough(t))
+                    yield return s;
+            }
+            if (i > 0)
+            {
+                var mid = legs[i][0][legs[i][0].Count / 2];
+                foreach (var s in Visit(t, "Forest", mid.X, mid.Y, 2))
+                    yield return s;
+                yield return t.Screenshot($"on the way to mark {i + 1}, {(i < 3 ? "day" : "night")}", 1280, 800);
+            }
             var (x, y) = Episode5Scenes.Trail[i];
             foreach (var s in Visit(t, "Forest", x, y + 1, 0))
                 yield return s;
