@@ -174,7 +174,7 @@ From the story script in [docs/story/](story/00-conventions.md). Each row says w
 | 53 | `witch.png` | 16x32 | 4 x 4 facings | Optional: the Witch in her hut, only for players who have met her in the base game (story scene "The Witch remembers"). Lower priority than the rest of this batch |
 | 85 | `witch-portraits.png` | 64x64 | 6: neutral, happy, sad, annoyed, sly, surprised | Optional: the Witch's dialogue portraits for the same scene (vanilla portrait sheet layout, 2 across) |
 | 86 | `hollow-wolf.png` | 64x64 | stand + walk 4 x 4 facings | The boss moving (scene 5.5). Feet on the bottom row, centred |
-| 87 | `hollow-wolf-attacks.png` | 64x64 | per attack, 4 facings: lunge (windup 2, strike 3, recover 2), swipe (windup 2, strike 2, recover 1), leap (crouch 2, air 2, land 2), howl (4), last leap (climb 3, hold 1, land 2) | The boss's attacks; each windup pose must read as that attack (the telegraph) |
+| 87 | `hollow-wolf-attacks.png` | 64x64 | per attack, 4 facings: lunge (windup 2, strike 3, recover 2), swipe (windup 2, strike 2, recover 1), leap (crouch 2, air 2, land 2), howl (4), last leap (climb 3, hold 1, land 2) | The boss's attacks; each windup pose must read as that attack (the telegraph). **Wanted (2026-12-26):** the eyes in the yellow of row 86 (239, 208, 120) in every facing that shows them; the code lights up that colour in the dark, and these frames have dim eyes |
 | 88 | `hollow-wolf-states.png` | 64x64 | stagger 2, pant (tired) 2 loop, stunned 2 loop, defeat lie-down 3 | Stagger, Act 3 rests, the stun after the Last Leap, the defeat |
 | 89 | `hollow-wolf-eyes.png` | 32x16 | 4 (blink, look left, look right, glare), tintable | Eyes in the dark: the boss outside moonlight, sightings in episodes 1-5 (the code tints them red for the epilogue's other creature) |
 | 90 | `hollow-wolf-spirit.png` | 64x64 | 8 | The defeat turning into a spirit and fading (scene 5.6) |
@@ -183,7 +183,7 @@ From the story script in [docs/story/](story/00-conventions.md). Each row says w
 | 93 | `telegraph-zones.png` | 16x16 | line, circle, half circle, cone edge (tintable) | Marked attack zones on the ground. Alchemy draws its own (no Baddies art) |
 | 94 | `moon-shaft.png` | 48x48 | 4, loops | A shaft of moonlight in the den |
 | 95 | `hollow-den.png` | tilesheet, 16x16 tiles | as needed | The Hollow Den map (about 20 x 16 tiles): cave floor, walls, roof cracks, grass nests |
-| 96 | `den-crack.png` | 32x48 | 2: hidden, open | The crack behind the waterfall in Cindersap |
+| 96 | `den-crack.png` | 32x48 | 2: hidden, open | The crack behind the waterfall in Cindersap. **Needs a new version (2026-12-26):** the den moved to the brown cliff west of the river (tiles 9-10, 61-63), and the delivered art is a square of blue river rock. Wanted: a dark opening about 20 x 30 pixels, feet on the bottom row, in the forest cliff's browns, transparent all around it. The code draws a stand-in until then |
 | 97 | `claw-marks.png` | 16x32 | 1 | On the tree by Linus's tent (scene 2.6) |
 | 98 | `moon-phases.png` | 12x12 | 4: new, waxing, full, waning | The player's own Hollow Moon icon by the clock and in the Grimoire |
 | 99 | `linus-changing.png` | 64x64 portraits (4) and 16x32 sprite | portraits: shaken, growling, scared, relieved; sprite: walk 4 x 4 facings (unsteady), sitting wrapped in a blanket (2, shaking loop), hand over mouth (1), sitting back (1), eye-flash overlay (2) | Linus while he is changing (scenes 3.4, 4.4) |

@@ -21,6 +21,12 @@ public static class HollowWolf
     public const string DenLocation = BuildInfo.UniqueId + "_HollowDen";
     public const int Width = 20, Height = 16;
 
+    /// <summary>
+    /// The way in from Cindersap: the crack is 2 x 3 tiles of the south-facing cliff west of the river (its bottom-left
+    /// tile), behind falling water, with open grass in front of it. You stand on the Enter tile, or the one to its left.
+    /// </summary>
+    public const int CrackX = 9, CrackY = 63, EnterX = 10, EnterY = 64;
+
     public static readonly BossAttack Lunge = new("lunge", 1, 3, ZoneShape.Line, 7, 2, 700, 1000, 400, 1500, 20);
     public static readonly BossAttack Swipe = new("swipe", 1, 3, ZoneShape.HalfCircle, 2, 0, 500, 900, 300, 1000, 15);
     public static readonly BossAttack Leap = new("leap", 2, 3, ZoneShape.Circle, 2, 0, 600, 1100, 500, 2000, 25);
@@ -99,11 +105,13 @@ public static class HollowWolf
         switch (a.Shape)
         {
             case ZoneShape.Line:
-                for (int i = 1; i <= a.Length; i++)
-                    for (int w = 0; w < a.Width; w++)
+                // Every tile the band covers, so a slanted charge is marked without gaps (up to 0.8.4 it had holes you could be hit beside).
+                for (int x = -a.Length; x <= a.Length; x++)
+                    for (int y = -a.Length; y <= a.Length; y++)
                     {
-                        double ox = -dy * (w - (a.Width - 1) / 2.0), oy = dx * (w - (a.Width - 1) / 2.0);
-                        tiles.Add(((int)Math.Round(bx + dx * i + ox), (int)Math.Round(by + dy * i + oy)));
+                        double along = x * dx + y * dy, across = -x * dy + y * dx;
+                        if (along > 0.5 && along < a.Length + 0.5 && across > -0.5 && across < a.Width - 0.5)
+                            tiles.Add((bx + x, by + y));
                     }
                 break;
             case ZoneShape.HalfCircle:

@@ -41,6 +41,7 @@ internal static class HollowWolfFight
     private static Vector2 strikeFrom, strikeTo;
     private static int attacksThisAct, facing = 2;
     private static bool lastLeapDone, struck;
+    private static int shownMax, darkHits;
     private static readonly HashSet<int> lureUsed = new();
     public static bool ManeBroken => ManeHealth <= 0;
     public static bool ClawsBroken => ClawHealth <= 0;
@@ -75,10 +76,50 @@ internal static class HollowWolfFight
             postfix: new HarmonyMethod(typeof(HollowWolfFight), nameof(After_SlingshotCanAttach)));
         harmony.Patch(AccessTools.Method(typeof(BasicProjectile), nameof(BasicProjectile.behaviorOnCollisionWithMonster)),
             prefix: new HarmonyMethod(typeof(HollowWolfFight), nameof(Before_ProjectileHit)));
+        harmony.Patch(BoxMethod(), postfix: new HarmonyMethod(typeof(HollowWolfFight), nameof(After_BoundingBox)));
         helper.Events.GameLoop.UpdateTicked += (_, _) => Tick();
         helper.Events.Display.RenderedStep += OnRenderedStep;
         helper.Events.Display.RenderedHud += (_, e) => DrawBar(e.SpriteBatch);
-        helper.Events.Display.RenderedWorld += (_, e) => DrawAbigail(e.SpriteBatch);
+        helper.Events.Display.RenderedWorld += (_, e) => DrawShout(e.SpriteBatch);
+    }
+
+    private static System.Reflection.MethodInfo BoxMethod()
+    {
+        for (var type = typeof(Monster); type != null; type = type.BaseType)
+            if (AccessTools.DeclaredMethod(type, nameof(Character.GetBoundingBox), Type.EmptyTypes) is { } found)
+                return found;
+        throw new MissingMethodException("Character.GetBoundingBox");
+    }
+
+    /// <summary>
+    /// The wolf is drawn four tiles wide, but its stand-in monster is one tile, so most blows that landed on the picture
+    /// missed. Its box covers the body now, around the same middle (its tile must not change).
+    /// </summary>
+    private static void After_BoundingBox(Character __instance, ref Rectangle __result)
+    {
+        if (Boss != null && ReferenceEquals(__instance, Boss))
+            __result = new Rectangle((int)__instance.Position.X + 32 - BoxWidth / 2, (int)__instance.Position.Y + 32 - BoxHeight / 2, BoxWidth, BoxHeight);
+    }
+
+    public const int BoxWidth = 160, BoxHeight = 128;
+
+    /// <summary>
+    /// The monster itself carries the fight's real health, so anything that shows it (Mod Master's health labels, other
+    /// mods) is right; it used to say 999999 all fight. It stays at 1 or more, so the game never kills it before our ending.
+    /// If something else changes its maximum (Mod Master's health dial), the fight follows.
+    /// </summary>
+    private static void SyncHealth()
+    {
+        if (Boss == null)
+            return;
+        if (Boss.MaxHealth != shownMax)
+        {
+            Health = Math.Max(1, (int)((long)Health * Boss.MaxHealth / Math.Max(1, MaxHealth)));
+            MaxHealth = shownMax = Boss.MaxHealth;
+        }
+        int shown = Math.Max(1, Health);
+        if (Boss.Health != shown)
+            Boss.Health = shown;
     }
 
     public static bool IsBoss(Character? c) => c is Monster m && m.modData.TryGetValue(TagKey, out string? v) && v == W.BossId;
@@ -102,17 +143,19 @@ internal static class HollowWolfFight
         var boss = new Monster("Shadow Brute", new Vector2(W.BossSpawn.X, W.BossSpawn.Y) * 64f)
         {
             DamageToFarmer = 0,
-            Health = 999999,
-            MaxHealth = 999999,
+            Health = MaxHealth,
+            MaxHealth = MaxHealth,
         };
         boss.modData[TagKey] = W.BossId;
         boss.focusedOnFarmers = true;
+        shownMax = MaxHealth;
+        darkHits = 0;
         den.characters.Add(boss);
         Boss = boss;
         abigail = new Vector2(W.FarmerSpawn.X + 2, W.FarmerSpawn.Y - 3) * 64f;
         nextShot = Ms + 2000;
         Active = true;
-        Enter(Phase.Idle, 1200);
+        Enter(Phase.Idle, 2000);
         Shout(HollowStory.T("story.e5-fight.light"));
         monitor.Log($"Hollow Wolf fight started: {MaxHealth} health, {Difficulty}.", LogLevel.Debug);
     }
@@ -198,6 +241,7 @@ internal static class HollowWolfFight
         // The clock stands still in the den, so a long fight never ends in passing out at 2 AM.
         if (Context.IsMainPlayer)
             Game1.gameTimeInterval = 0;
+        SyncHealth();
         KeepLights(den);
         KeepOnMap(den, who);
         TickAbigail(who);
@@ -230,10 +274,11 @@ internal static class HollowWolfFight
             case Phase.Sniff:
             case Phase.Recover:
                 if (PhaseDone)
-                    Enter(Phase.Idle, Act == 2 ? 400 : 700);
+                    Enter(Phase.Idle, Act == 2 ? 700 : 1100);
                 break;
             case Phase.Idle:
                 FaceToward(who.Tile);
+                Prowl(who);
                 if (PhaseDone && !Staggered)
                     Choose(who);
                 break;
@@ -257,6 +302,23 @@ internal static class HollowWolfFight
                 break;
         }
     }
+
+    /// <summary>Between attacks it stalks toward you, so it's never a statue across the den.</summary>
+    private static void Prowl(Farmer who)
+    {
+        prowling = false;
+        var to = who.Position - Boss!.Position;
+        if (to.Length() < 64 * 2.5f || Staggered)
+            return;
+        to.Normalize();
+        var next = Boss.Position + to * (Act == 2 ? 3f : 2.2f);
+        if (!HollowDen.Walkable((int)((next.X + 32) / 64), (int)((next.Y + 32) / 64)))
+            return;
+        Boss.Position = next;
+        prowling = true;
+    }
+
+    private static bool prowling;
 
     private static void Choose(Farmer who)
     {
@@ -367,7 +429,7 @@ internal static class HollowWolfFight
 
     // ---- Damage to the boss ----
 
-    /// <summary>Hits on the boss go through our rules (moonlight, stagger, parts); its own health is never touched.</summary>
+    /// <summary>Hits on the boss go through our rules (moonlight, stagger, parts).</summary>
     private static bool Before_TakeDamage(Monster __instance, int damage, Farmer who, ref int __result)
     {
         try
@@ -404,6 +466,17 @@ internal static class HollowWolfFight
         else if (Now == Phase.Recover && (Attack == W.Lunge || Attack == W.Swipe) && !ClawsBroken)
             ClawHealth -= dealt;
         Health -= dealt;
+        SyncHealth();
+        if (fromPlayer && Now != Phase.Defeated)
+        {
+            // Blow after blow in the dark: Abigail says what's wrong.
+            darkHits = BossInLight ? 0 : darkHits + 1;
+            if (darkHits >= 4 && Ms > shoutUntil)
+            {
+                darkHits = 0;
+                Shout(HollowStory.T("story.e5-fight.light"));
+            }
+        }
         monitor.Log($"Hollow Wolf: took {dealt} (raw {raw}, {(BossInLight ? "in the moonlight" : "in the dark")}, {Now}); {Health}/{MaxHealth} left.", LogLevel.Trace);
         if (BossInLight)
             flashUntil = Ms + 120;
@@ -593,7 +666,7 @@ internal static class HollowWolfFight
     // ---- Drawing ----
 
     /// <summary>The den's darkness during the fight (subtracted from white: this leaves a dim moonlit blue).</summary>
-    public static readonly Color DenAmbient = new(150, 145, 85);
+    public static readonly Color DenAmbient = new(90, 85, 40);
 
     private static void KeepLights(GameLocation den)
     {
@@ -646,6 +719,8 @@ internal static class HollowWolfFight
 
     private static void OnRenderedStep(object? sender, RenderedStepEventArgs e)
     {
+        if (e.Step == RenderSteps.World_Sorted)
+            DrawAbigail(e.SpriteBatch);
         if (e.Step != RenderSteps.World_Background || Game1.currentLocation?.Name != W.DenLocation || Boss == null)
             return;
         var b = e.SpriteBatch;
@@ -674,6 +749,12 @@ internal static class HollowWolfFight
             float left = (float)Math.Clamp(1 - Elapsed / Math.Max(1, phaseMs), 0, 1);
             float pulse = 0.45f + 0.35f * (float)Math.Abs(Math.Sin(ms / (80 + 220 * left)));
             int frame = Attack?.Shape switch { ZoneShape.Line => 0, ZoneShape.HalfCircle => 2, ZoneShape.Cone => 3, _ => 1 };
+            // A plain tint under the art's thin lines, so the whole marked shape reads at a glance.
+            foreach (var t in (Now is Phase.Hold or Phase.Strike ? zone : new List<(int X, int Y)>()).Concat(AddZones()))
+            {
+                var tile = Game1.GlobalToLocal(Game1.viewport, new Vector2(t.X, t.Y) * 64f);
+                b.Draw(Game1.staminaRect, new Rectangle((int)tile.X, (int)tile.Y, 64, 64), new Color(120, 165, 255) * (pulse * 0.45f));
+            }
             foreach (var t in Now is Phase.Hold or Phase.Strike ? zone : new List<(int X, int Y)>())
                 b.Draw(zones, Game1.GlobalToLocal(Game1.viewport, new Vector2(t.X, t.Y) * 64f), new Rectangle(frame * 16, 0, 16, 16), new Color(190, 215, 255) * pulse, 0f, Vector2.Zero, 4f, SpriteEffects.None, 0f);
             foreach (var t in AddZones())
@@ -721,6 +802,30 @@ internal static class HollowWolfFight
         }
     }
 
+    private static readonly Dictionary<Texture2D, Texture2D> eyeSheets = new();
+
+    /// <summary>
+    /// Only the eyes of a wolf sheet, with a faint glow around them, to light up in the dark: they sit in the head in every
+    /// pose, and aren't there when it faces away.
+    /// </summary>
+    private static Texture2D EyesOf(Texture2D sheet)
+    {
+        if (eyeSheets.TryGetValue(sheet, out var known) && !known.IsDisposed)
+            return known;
+        int w = sheet.Width, h = sheet.Height;
+        var from = new Color[w * h];
+        sheet.GetData(from);
+        bool Eye(int x, int y) => x >= 0 && y >= 0 && x < w && y < h && from[y * w + x] is { A: > 200, R: > 200, G: > 170, B: < 150 };
+        var to = new Color[w * h];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                to[y * w + x] = Eye(x, y) ? new Color(255, 226, 96)
+                    : Eye(x - 1, y) || Eye(x + 1, y) || Eye(x, y - 1) || Eye(x, y + 1) ? new Color(255, 170, 40) * 0.5f : Color.Transparent;
+        var tex = new Texture2D(Game1.graphics.GraphicsDevice, w, h);
+        tex.SetData(to);
+        return eyeSheets[sheet] = tex;
+    }
+
     private static void DrawBoss(SpriteBatch b, Monster boss)
     {
         var feet = Game1.GlobalToLocal(Game1.viewport, boss.Position + new Vector2(32, 64));
@@ -757,16 +862,14 @@ internal static class HollowWolfFight
         else
         {
             sheet = Game1.content.Load<Texture2D>(Core.Witchcraft.Ids.Texture("hollow-wolf"));
-            col = 0;
+            col = Now == Phase.Idle && prowling ? 1 + (int)(Ms / 140 % 4) : 0;
         }
         if (dark)
         {
             // Outside the moonlight: a dark shape with glowing eyes (row 89), so you can always see where it is and what
             // it's doing, but only the moonlight shows it properly.
             b.Draw(sheet, feet, new Rectangle(col * 64, row * 64, 64, 64), new Color(80, 88, 130), 0f, new Vector2(32, 63), 4f, SpriteEffects.None, layer);
-            var eyes = Game1.content.Load<Texture2D>(Core.Witchcraft.Ids.Texture("hollow-wolf-eyes"));
-            int f = Now is Phase.Windup or Phase.Hold ? 3 : (int)(Ms / 900 % 3);
-            b.Draw(eyes, feet + new Vector2(0, -180), new Rectangle(f * 32, 0, 32, 16), Color.White, 0f, new Vector2(16, 8), 4f, SpriteEffects.None, layer + 0.0001f);
+            b.Draw(EyesOf(sheet), feet, new Rectangle(col * 64, row * 64, 64, 64), Color.White, 0f, new Vector2(32, 63), 4f, SpriteEffects.None, layer + 0.0001f);
             return;
         }
         var tint = Ms < flashUntil ? Color.White * 2f : Color.White;
@@ -791,10 +894,20 @@ internal static class HollowWolfFight
         int col = shooting ? 2 + (int)((W.AbigailShotMs - (nextShot - Ms)) / 140 % 3) : (int)(Ms / 300 % 2);
         var pos = Game1.GlobalToLocal(Game1.viewport, abigail);
         b.Draw(tex, pos, new Rectangle(col * 16, row * 32, 16, 32), Color.White, 0f, new Vector2(8, 31), 4f, SpriteEffects.None, abigail.Y / 10000f);
+    }
+
+    /// <summary>Abigail's shout, over everything and always whole on the screen.</summary>
+    private static void DrawShout(SpriteBatch b)
+    {
+        if (!Active || Game1.currentLocation?.Name != W.DenLocation || Game1.eventUp)
+            return;
+        var pos = Game1.GlobalToLocal(Game1.viewport, abigail);
         if (Ms < shoutUntil && shout.Length > 0)
         {
             var size = Game1.smallFont.MeasureString(shout);
             var at = pos + new Vector2(-size.X / 2, -200);
+            at.X = Math.Clamp(at.X, 24, Math.Max(24, Game1.viewport.Width - size.X - 24));
+            at.Y = Math.Clamp(at.Y, 24, Math.Max(24, Game1.viewport.Height - size.Y - 24));
             CauldronMenuNineSlice(b, new Rectangle((int)at.X - 16, (int)at.Y - 12, (int)size.X + 32, (int)size.Y + 24));
             b.DrawString(Game1.smallFont, shout, at, Game1.textColor);
         }
@@ -808,15 +921,25 @@ internal static class HollowWolfFight
         if (!Active || Game1.currentLocation?.Name != W.DenLocation || Game1.eventUp)
             return;
         var bar = Game1.content.Load<Texture2D>(Core.Witchcraft.Ids.Texture("boss-bar"));
-        float scale = 4f;
-        var at = new Vector2((Game1.uiViewport.Width - 160 * scale) / 2, 24);
-        int fill = (int)(160 * Math.Clamp(Health / (float)MaxHealth, 0, 1));
-        b.Draw(bar, at, new Rectangle(0, 16, fill, 16), Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 1f);
+        const float scale = 4f;
+        // The game's item bar jumps to the top while the farmer is low on the screen: take its place at the bottom then,
+        // so the wolf above you is never behind both.
+        bool under = Game1.onScreenMenus.OfType<StardewValley.Menus.Toolbar>().FirstOrDefault() is { } items && Game1.displayHUD && items.yPositionOnScreen < Game1.uiViewport.Height / 2;
+        var at = new Vector2((int)(Game1.uiViewport.Width - 160 * scale) / 2, under ? Game1.uiViewport.Height - 112 : 16);
+        BarArea = new Rectangle((int)at.X, (int)at.Y, (int)(160 * scale), (int)(16 * scale));
         b.Draw(bar, at, new Rectangle(0, 0, 160, 16), Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 1f);
+        // The fill (128 x 8 at 16, 20 in the sheet) goes in the frame's window, over its black.
+        int fill = Health <= 0 ? 0 : Math.Max(1, (int)(128 * Math.Clamp(Health / (float)MaxHealth, 0, 1)));
+        b.Draw(bar, at + new Vector2(16, 4) * scale, new Rectangle(16, 20, fill, 8), Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 1f);
         int mood = Act - 1;
         b.Draw(bar, at + new Vector2(-14 * scale, 2 * scale), new Rectangle(mood * 12, 32, 12, 12), Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 1f);
-        string name = HollowStory.T("story.e5-fight.name");
+        string name = $"{HollowStory.T("story.e5-fight.name")}   {Health} / {MaxHealth}";
         var size = Game1.smallFont.MeasureString(name);
-        Utility.drawTextWithShadow(b, name, Game1.smallFont, new Vector2(Game1.uiViewport.Width / 2 - size.X / 2, at.Y + 16 * scale + 4), Color.White);
+        var text = new Vector2((int)(Game1.uiViewport.Width / 2 - size.X / 2), at.Y + 16 * scale + 2);
+        b.DrawString(Game1.smallFont, name, text + new Vector2(2, 2), Color.Black);
+        b.DrawString(Game1.smallFont, name, text, Color.White);
     }
+
+    /// <summary>Where the health bar was last drawn (UI pixels), for the play tests.</summary>
+    internal static Rectangle BarArea { get; private set; }
 }

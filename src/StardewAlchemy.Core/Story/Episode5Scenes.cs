@@ -3,8 +3,8 @@ namespace StardewAlchemy.Core.Story;
 /// <summary>Event scripts for Episode 5: The Hollow Moon (docs/story/05-episode-5.md). The fight itself is code (HollowWolfFight).</summary>
 public static class Episode5Scenes
 {
-    /// <summary>The eight trail marks through Cindersap, from the north entrance to the river cliffs by the den (scene 5.2).</summary>
-    public static readonly (int X, int Y)[] Trail = { (68, 9), (60, 18), (52, 27), (37, 41), (29, 47), (20, 60), (14, 74), (9, 88) };
+    /// <summary>The eight trail marks through Cindersap, from the north entrance to the cliff with the den (scene 5.2).</summary>
+    public static readonly (int X, int Y)[] Trail = { (68, 9), (60, 18), (52, 27), (37, 41), (29, 47), (23, 54), (16, 60), (10, 65) };
 
     /// <summary>What each mark looks like: a paw print, or something Abigail dropped (sheet, x, y, w, h).</summary>
     public static readonly (string Sheet, int X, int Y, int W, int H)[] Marks =
@@ -54,11 +54,11 @@ public static class Episode5Scenes
         {
             "none",
             $"{x} {y - 1}",
-            $"farmer {x + 2} {y} 3",
+            $"farmer {x + 3} {y} 3",
             "skippable",
-            "ambientLight 200 200 110",
-            Ev.Sprite("waterfall-spray", 0, 0, 64, 64, 120, 4, 8, x - 3, y - 3),
-            "move farmer -1 0 3",
+            "ambientLight 100 100 50",
+            Ev.Sprite("waterfall-spray", 0, 0, 64, 64, 120, 4, 12, x - 2, y - 3),
+            "move farmer -3 0 0",
             Ev.Sprite("drips", 0, 0, 8, 16, 150, 4, 10, x - 1, y - 2),
             Ev.Sprite("hester-seal", 16, 0, 16, 16, 60000, 1, 0, x - 1, y),
             "pause 600",
@@ -85,13 +85,13 @@ public static class Episode5Scenes
             $"{f.X} {f.Y - 3}",
             $"farmer {f.X} {f.Y} 0 Abigail {a.X} {a.Y + 1} 2",
             "skippable",
-            "ambientLight 150 145 85", // as the fight: moody but readable
+            "ambientLight 90 85 40", // as the fight: moody but readable
             "move farmer 0 -2 0",
             Ev.PoseAs("Abigail", "abigail-slingshot", 0, 0),
             "viewport move 0 -1 3000",
             Say("Abigail", k(1)),
             Say("Abigail", k(2)),
-            Ev.Sprite("hollow-wolf-eyes", 0, 0, 32, 16, 600, 4, 0, a.X - 1, a.Y - 2, extra: new[] { "hold_last_frame" }),
+            Ev.Sprite("hollow-wolf-eyes", 0, 0, 32, 16, 500, 4, 0, a.X - 1, a.Y - 2), // they close as it steps into the light
             "pause 2000",
             Ev.Sprite("hollow-wolf-reveal", 0, 0, 64, 64, 220, 8, 0, HollowWolf.BossSpawn.X - 1.5f, HollowWolf.BossSpawn.Y - 3, extra: new[] { "hold_last_frame" }),
             "pause 1800",
@@ -118,7 +118,7 @@ public static class Episode5Scenes
             $"{p.X} {p.Y}",
             $"farmer {p.X} {p.Y + 4} 0 Abigail {p.X + 2} {p.Y + 4} 0",
             "skippable",
-            "ambientLight 150 145 85", // readable, as the fight
+            "ambientLight 90 85 40", // readable, as the fight
             Ev.Sprite("hollow-wolf-states", 384, 0, 64, 64, 400, 3, 0, p.X - 1.5f, p.Y - 3, extra: new[] { "hold_last_frame" }),
             "pause 1500",
             Ev.Sprite("hollow-wolf-spirit", 0, 0, 64, 64, 350, 8, 0, p.X - 1.5f, p.Y - 3, extra: new[] { "hold_last_frame" }),

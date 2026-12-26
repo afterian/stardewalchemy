@@ -133,7 +133,7 @@ internal static class Episode5
             {
                 S.Set(who, Ids.Trail);
                 // 5.3 Behind the falling water: a short scene, then the crack is open.
-                S.Start(new S.Scene(Ids.DenEntrance, "Forest", _ => true, () => Sc.DenEntrance(Line, HollowDen.CrackX + 1, HollowDen.CrackY + 1), w => { }));
+                S.Start(new S.Scene(Ids.DenEntrance, "Forest", _ => true, () => Sc.DenEntrance(Line, HollowDen.EnterX, HollowDen.EnterY), w => { }));
             });
         talk.Run();
     }
@@ -149,6 +149,7 @@ internal static class Episode5
             DelayedAction.functionAfterDelay(() => S.Start(new S.Scene(Ids.Confront, W.DenLocation, _ => true, () => Sc.Confront(Line), w =>
             {
                 w.addItemByMenuIfNecessary(ItemRegistry.Create("(O)" + Ids.AbigailsLure));
+                S.Set(w, DenRedone);
                 HollowWolfFight.Start(w.currentLocation);
             })), 400);
         else
@@ -198,9 +199,20 @@ internal static class Episode5
         addsSpawned = false;
     }
 
+    /// <summary>The confrontation was seen with the den as it is since 0.8.5.</summary>
+    private static readonly string DenRedone = Ids.P + "F5_DenRedone";
+
     private static void DayStarted(Farmer who)
     {
         addsSpawned = false;
+        // Up to 0.8.4 the den's camera sat in a corner, so the confrontation played mostly off screen: a save that met the
+        // wolf there but hasn't beaten it sees the scene again on the way in.
+        if (S.Has(who, Ids.Confront) && !S.Has(who, Ids.Victory) && !S.Has(who, DenRedone))
+        {
+            who.eventsSeen.Remove(Ids.Confront);
+            who.mailReceived.Remove(Ids.Confront);
+            who.mailReceived.Remove(Ids.Confront + "_Done");
+        }
         // The day ended between the last mark and the waterfall scene: let the last mark be looked at again.
         if (S.Has(who, Ids.Trail) && !S.Has(who, Ids.DenEntrance))
         {

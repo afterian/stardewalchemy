@@ -33,11 +33,13 @@ internal static class StoryPlayTests
         tests.AddScenario("story-abigail-evening", "5.1: with no full Hollow Moon, Pierre's door is shut on the promise's own evening, opens by day and after closing time from the next day and the scene plays; the trail is still there the next morning", AbigailEvening, launchedOnly: true);
         tests.AddScenario("story-trail", "5.2-5.3: a walkable paw print on every tile by day and night, the trail lights mark by mark, shadow wolves at mark 6, and the den opens behind the falling water", TrailTest, launchedOnly: true);
         tests.AddScenario("story-den-fight", "5.4-5.5: entering the den plays the confrontation and the Hollow Wolf fight; the Dodger bot wins without a telegraphed hit", DenFight, launchedOnly: true);
+        tests.AddScenario("story-den-way-in", "5.3-5.5 as on a Steam Deck: the last mark, the falls, walking into the crack, the confrontation, and a camera that follows the farmer in the fight", DenPlayTests.WayIn, launchedOnly: true);
+        tests.AddScenario("story-den-health", "5.5: swings from every side take the wolf's health down, on the monster and in the bar, through three acts to the end; losing wakes you outside", DenPlayTests.Health, launchedOnly: true);
         tests.AddScenario("story-den-statue", "5.5: the Statue bot takes every attack; each hit's damage matches the attack table", DenStatue, launchedOnly: true);
         tests.AddScenario("story-gate", "The release gate: with StoryEpisodes 1, Episode 2's quest, letter and scene wait, and a note says so once", Gate);
         tests.AddScenario("den-practice", "The den practice button: straight into the Hollow Wolf fight from a fresh story; win, lose or walk out puts you back, and the story never changes", DenPracticeTest, launchedOnly: true);
         tests.AddCoverage("story-episodes-4-6", "The Hollow Moon: episodes 4-6",
-            new[] { "story-clint", "scene-wizard-brews", "story-silver-ammo", "scene-promise", "scene-abigail-gone", "story-abigail-evening", "story-trail", "story-den-fight", "story-den-statue",
+            new[] { "story-clint", "scene-wizard-brews", "story-silver-ammo", "scene-promise", "scene-abigail-gone", "story-abigail-evening", "story-trail", "story-den-way-in", "story-den-health", "story-den-fight", "story-den-statue",
                 "scene-linus-free", "scene-wizard-lesson", "scene-saloon", "scene-notebook" });
         tests.AddCoverage("story-episode-1", "The Hollow Moon: prologue and episode 1",
             new[] { "story-fur", "story-intro", "story-abigail-hint", "scene-abigail-room", "story-witnesses", "story-abigail-tuft", "story-tuft", "story-plan", "scene-stakeout" });
@@ -50,14 +52,14 @@ internal static class StoryPlayTests
 
     private static Farmer Who => Game1.player;
 
-    private static IEnumerable<object?> Visit(IPlayTest t, string location, int x, int y, int facing)
+    internal static IEnumerable<object?> Visit(IPlayTest t, string location, int x, int y, int facing)
     {
         Game1.warpFarmer(location, x, y, facing);
         yield return t.WaitUntil(() => Game1.currentLocation?.Name == location && !Game1.isWarping && Game1.fadeToBlackAlpha <= 0, "arrive at " + location, 600);
         yield return t.WaitTicks(10);
     }
 
-    private static IEnumerable<object?> ClickThrough(IPlayTest t)
+    internal static IEnumerable<object?> ClickThrough(IPlayTest t)
     {
         for (int i = 0; i < 120 && (Game1.activeClickableMenu != null || Game1.dialogueUp || Conversation.Active > 0); i++)
         {
@@ -319,7 +321,7 @@ internal static class StoryPlayTests
         Ids.DraughtScene, Ids.LinusDraught, Ids.Promise,
     };
 
-    private static void ToEpisode5(bool trailDone)
+    internal static void ToEpisode5(bool trailDone)
     {
         StoryService.Reset(Who);
         foreach (string f in UpToEpisode4)

@@ -44,7 +44,7 @@ public static class CutsceneCatalog
         new Cutscene("epilogue", "6.6 The first Hollow Moon", "Farm", HollowIds.Epilogue, t => Episode6Scenes.Epilogue(t, 64, 15), ExtraCommands: Ev.Commands),
         new Cutscene("witch-a", "The Witch remembers (during the story)", Episode6Scenes.WitchHutLocation, HollowIds.WitchScene, t => Episode6Scenes.Witch(t, false), ExtraCommands: Ev.Commands),
         new Cutscene("witch-b", "The Witch remembers (after the story)", Episode6Scenes.WitchHutLocation, HollowIds.WitchScene + "B", t => Episode6Scenes.Witch(t, true), ExtraCommands: Ev.Commands),
-        new Cutscene("den-entrance", "5.3 Behind the falling water", "Forest", HollowIds.DenEntrance, t => Episode5Scenes.DenEntrance(t, 7, 89), ExtraCommands: Ev.Commands),
+        new Cutscene("den-entrance", "5.3 Behind the falling water", "Forest", HollowIds.DenEntrance, t => Episode5Scenes.DenEntrance(t, HollowWolf.EnterX, HollowWolf.EnterY), ExtraCommands: Ev.Commands),
     };
 
     public static Cutscene? Get(string id) => All.FirstOrDefault(c => c.Id.Equals(id, StringComparison.OrdinalIgnoreCase));

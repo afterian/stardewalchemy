@@ -86,6 +86,8 @@ den behind the waterfall, and the two of you face the Hollow Wolf.
 
 ### Scene 5.3: Behind the falling water
 
+**Changed 2026-12-26 (user): the way in is a dark opening behind a waterfall in the south-facing cliff west of the river, not at the river cliffs. The trail's last marks lead there. You walk up into it, or press the action button.**
+
 - **Id:** `SA_E5_DenEntrance`
 - **Trigger:** inspect the eighth mark.
 - **Beats:** the farmer walks into the waterfall. Behind it is a crack in the cliff. On the ground is a broken stone
