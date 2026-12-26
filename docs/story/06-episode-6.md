@@ -171,6 +171,8 @@ fur into your first real witchcraft, and Abigail gives you her notebook. The las
 
 ### Scene 6.6: The first Hollow Moon (epilogue)
 
+**Changed 2026-12-25 (user): no quest needs the Hollow Moon. The epilogue plays on any night from 8 PM.**
+
 - **Id:** `SA_E6_Epilogue`
 - **Trigger:** the first time the player drinks a Werewolf Draught on one of their full Hollow Moon nights after
   `SA_F6_Complete`, outdoors on the Farm. (Their cycle carries on every 14 days from the fight night. If they drink one

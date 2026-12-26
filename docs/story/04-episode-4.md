@@ -6,6 +6,8 @@ Goal: get ready for the full Hollow Moon. Clint makes silver shot, you grow wolf
 off Linus's change, Linus smells out the den, and Abigail makes you promise to go together. The three preparation
 steps can be done in any order; the countdown quest `SA_Q4_Countdown` ticks each one off.
 
+**Changed 2026-12-25 (user): no quest needs the Hollow Moon. No countdown, no sleeping charm letter; the promise is for "tomorrow night".**
+
 ### Scene 4.1: Silver from Clint
 
 - **Id:** `SA_F4_SilverOrdered`, then `SA_F4_SilverShot`

@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using StardewAlchemy.Core.Story;
 using StardewAlchemy.Story;
+using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using Ids = StardewAlchemy.Core.Story.HollowIds;
@@ -28,13 +29,15 @@ internal static class StoryPlayTests
             new[] { "scene-wizard-lore", "story-tracks", "scene-lake", "scene-empty-tent", "story-linus-gone" });
         tests.AddScenario("story-clint", "4.1: Clint takes 2 iron bars and 3 quartz and has 30 silver shot (and a slingshot) the next day", Clint, launchedOnly: true);
         tests.AddScenario("story-clint-counter", "4.1: in his shop Clint is behind the counter; the counter reaches the silver talk (hand-in and pick-up), and is the shop while the shot is being made", ClintCounter, launchedOnly: true);
-        tests.AddScenario("story-trail", "5.2-5.3: the full-moon trail lights mark by mark, shadow wolves at mark 6, and the den opens behind the falling water", TrailTest, launchedOnly: true);
+        tests.AddScenario("story-silver-ammo", "4.1: the silver shot loads into every slingshot from the backpack, fires as silver shot, and other items still don't fit", SilverAmmo);
+        tests.AddScenario("story-abigail-evening", "5.1: with no full Hollow Moon, Pierre's door is shut on the promise's own evening, opens after closing time the next one and the scene plays; giving up the trail lets you try again the next evening", AbigailEvening, launchedOnly: true);
+        tests.AddScenario("story-trail", "5.2-5.3: the trail lights mark by mark, shadow wolves at mark 6, and the den opens behind the falling water", TrailTest, launchedOnly: true);
         tests.AddScenario("story-den-fight", "5.4-5.5: entering the den plays the confrontation and the Hollow Wolf fight; the Dodger bot wins without a telegraphed hit", DenFight, launchedOnly: true);
         tests.AddScenario("story-den-statue", "5.5: the Statue bot takes every attack; each hit's damage matches the attack table", DenStatue, launchedOnly: true);
         tests.AddScenario("story-gate", "The release gate: with StoryEpisodes 1, Episode 2's quest, letter and scene wait, and a note says so once", Gate);
         tests.AddScenario("den-practice", "The den practice button: straight into the Hollow Wolf fight from a fresh story; win, lose or walk out puts you back, and the story never changes", DenPracticeTest, launchedOnly: true);
         tests.AddCoverage("story-episodes-4-6", "The Hollow Moon: episodes 4-6",
-            new[] { "story-clint", "scene-wizard-brews", "scene-promise", "scene-abigail-gone", "story-trail", "story-den-fight", "story-den-statue",
+            new[] { "story-clint", "scene-wizard-brews", "story-silver-ammo", "scene-promise", "scene-abigail-gone", "story-abigail-evening", "story-trail", "story-den-fight", "story-den-statue",
                 "scene-linus-free", "scene-wizard-lesson", "scene-saloon", "scene-notebook" });
         tests.AddCoverage("story-episode-1", "The Hollow Moon: prologue and episode 1",
             new[] { "story-fur", "story-intro", "story-abigail-hint", "scene-abigail-room", "story-witnesses", "story-abigail-tuft", "story-tuft", "story-plan", "scene-stakeout" });
@@ -329,7 +332,7 @@ internal static class StoryPlayTests
         Who.eventsSeen.Add(Ids.AbigailGone);
         Who.mailReceived.Add(Ids.AbigailGone + "_Done");
         HollowStory.AddQuest(Who, Ids.QuestFullMoon);
-        HollowStory.SetMoon(Who, new HollowMoon(HollowStory.Today - HollowMoon.FirstFull));
+        HollowStory.SetMoon(Who, new HollowMoon(HollowStory.Today)); // not full: the story doesn't need it
         if (trailDone)
         {
             for (int n = 1; n <= Episode5Scenes.Trail.Length; n++)
@@ -426,6 +429,96 @@ internal static class StoryPlayTests
             yield return s;
     }
 
+    private static IEnumerable<object?> SilverAmmo(IPlayTest t)
+    {
+        const string silver = "(O)" + Ids.SilverShot;
+        foreach (string id in new[] { "(W)32", "(W)33" })
+        {
+            t.ClearBackpack();
+            var sling = (StardewValley.Tools.Slingshot)t.Hold(id);
+            t.Give(silver, 30);
+            t.Check($"{id}: strange fur still doesn't fit", !sling.canThisBeAttached(ItemRegistry.Create<StardewValley.Object>("(O)" + Ids.StrangeFur)));
+            // The backpack the player's own way: pick the shot up, right-click the slingshot.
+            var page = new StardewValley.Menus.InventoryMenu(0, 0, true);
+            var shot = Who.Items.First(i => i?.QualifiedItemId == silver);
+            Who.Items[Who.Items.IndexOf(shot)] = null;
+            var slot = page.inventory[Who.Items.IndexOf(sling)].bounds.Center;
+            var left = page.rightClick(slot.X, slot.Y, shot);
+            t.Check($"{id}: 30 silver shot load in the backpack", left == null && sling.attachments[0]?.QualifiedItemId == silver && sling.attachments[0].Stack == 30,
+                $"left {left?.Stack}, loaded {sling.attachments[0]?.QualifiedItemId} x{sling.attachments[0]?.Stack}");
+            if (sling.attachments[0] == null)
+                continue;
+            int before = Game1.currentLocation.projectiles.Count;
+            sling.pullStartTime = Game1.currentGameTime.TotalGameTime.TotalSeconds - 1; // fully drawn
+            sling.canPlaySound = false;
+            sling.aimPos.Set((int)Who.Position.X, (int)Who.Position.Y + 300);
+            sling.PerformFire(Game1.currentLocation, Who);
+            var fired = Game1.currentLocation.projectiles.Skip(before).OfType<StardewValley.Projectiles.BasicProjectile>().FirstOrDefault();
+            t.Check($"{id}: it fires as silver shot (what staggers the Hollow Wolf)", fired != null && ItemRegistry.QualifyItemId(fired.itemId.Value) == silver, fired?.itemId.Value ?? "nothing fired");
+            t.Check($"{id}: one shot used", sling.attachments[0]?.Stack == 29, sling.attachments[0]?.Stack.ToString() ?? "none");
+            Game1.currentLocation.projectiles.Clear();
+            yield return t.WaitTicks(2);
+        }
+        t.ClearBackpack();
+    }
+
+    private static IEnumerable<object?> AbigailEvening(IPlayTest t)
+    {
+        if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
+        if (Utility.isFestivalDay()) { t.Skip("story scenes never start on a festival day"); yield break; }
+        t.KeepProgress();
+        ToEpisode5(trailDone: false);
+        Who.eventsSeen.Remove(Ids.AbigailGone);
+        Who.mailReceived.Remove(Ids.AbigailGone + "_Done");
+        string promiseDay = Core.BuildInfo.UniqueId + "/PromiseDay";
+
+        IEnumerable<object?> TryDoor()
+        {
+            // Outside first: inside the shop the scene would start as soon as the clock says so.
+            foreach (var s in Visit(t, "Town", 43, 58, 0))
+                yield return s;
+            foreach (var s in t.SetClock(2200))
+                yield return s;
+            // A night thought can pop up as the clock moves: read it first, as a player has to.
+            foreach (var s in ClickThrough(t))
+                yield return s;
+            t.Require("nothing open in front of the door", Context.IsPlayerFree, (Game1.activeClickableMenu as StardewValley.Menus.DialogueBox)?.getCurrentString() ?? t.State());
+            Game1.currentLocation.lockedDoorWarp(new Point(6, 29), "SeedShop", 900, 2100, null, 0);
+            yield return t.WaitTicks(120);
+            t.Log("after the door: " + ((Game1.activeClickableMenu as StardewValley.Menus.DialogueBox)?.getCurrentString() ?? "no dialogue"));
+        }
+
+        Who.modData[promiseDay] = HollowStory.Today.ToString();
+        foreach (var s in TryDoor())
+            yield return s;
+        t.Check("the promise's own evening: the shop is locked as usual", Game1.currentLocation.Name == "Town", t.State());
+        t.CloseMenu();
+
+        Who.modData[promiseDay] = (HollowStory.Today - 1).ToString();
+        t.Check("the Hollow Moon isn't full", HollowStory.Moon(Who)?.PhaseOn(HollowStory.Today) != MoonPhase.Full);
+        for (int evening = 1; evening <= 2; evening++)
+        {
+            foreach (var s in TryDoor())
+                yield return s;
+            yield return t.WaitUntil(() => Game1.eventUp, $"evening {evening}: the door opens at 10 PM and the scene starts", 600);
+            t.Check($"evening {evening}: in Pierre's shop", Game1.currentLocation.Name == "SeedShop", t.State());
+            Game1.CurrentEvent.skipEvent();
+            yield return t.WaitUntil(() => !Game1.eventUp && HollowStory.Has(Who, Ids.AbigailGone + "_Done"), "the scene's end", 900);
+            yield return t.WaitTicks(30);
+            t.CloseMenu(); // Abigail's note
+            if (evening == 2)
+                break;
+            Who.mailReceived.Add(Ids.TrailMark(1));
+            foreach (var s in t.NewDay())
+                yield return s;
+            t.Check("giving up the trail: she's home again and wants to retry", !HollowStory.Has(Who, Ids.AbigailGone) && !HollowStory.Has(Who, Ids.TrailMark(1)) && HollowStory.Has(Who, Ids.FullMoonRetry));
+            if (Utility.isFestivalDay())
+                yield break;
+        }
+        foreach (var s in t.GoHome())
+            yield return s;
+    }
+
     private static IEnumerable<object?> TrailTest(IPlayTest t)
     {
         if (api.ApiVersion < 4) { t.Skip("needs test API 4"); yield break; }
@@ -440,7 +533,7 @@ internal static class StoryPlayTests
                 yield return s;
             t.Check($"mark {i + 1} shows", HollowStory.ClueNear(Who, new Vector2(x, y)) != null, t.State());
             if (i == 0)
-                yield return t.Screenshot("the trail's first mark on the full Hollow Moon night");
+                yield return t.Screenshot("the trail's first mark");
             t.Action(new Vector2(x, y));
             if (i == 5)
             {

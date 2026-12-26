@@ -79,6 +79,7 @@ Moon is their own.
 
 - **It starts** when the player picks up the Strange Grey Fur (scene P.0). From then the player's moon cycle is
   14 days long and counted from that day, so two players who started on different days see different moons.
+- **Changed 2026-12-25 (user): no quest needs the Hollow Moon. Scenes that named the full moon play on any evening; the moon is lore, the icon and the Grimoire page only. This overrides the countdowns below and in episodes 3-6.**
 - **The story never waits for a cycle.** Where a scene needs "the full moon", the story sets that player's next full
   Hollow Moon a fixed number of nights ahead: scene 3.4 sets it **7 nights** after Linus returns (the countdown). After the
   fight, the cycle carries on every 14 days from the fight night (used by the epilogue and later werewolf flavour).

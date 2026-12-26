@@ -28,9 +28,7 @@ internal static class Episode4
             silver = Mark(who != null && HasSilver(who)),
             draught = Mark(who != null && HasDraught(who)),
             linus = Mark(who != null && LinusHelped(who)),
-            nights = who == null ? 7 : Episode2.Nights(who),
         });
-        S.QuestObjectives[Ids.QuestFullMoon] = who => S.T("story.quest.fullmoon.objective", new { nights = who == null ? 2 : Episode2.Nights(who) });
 
         // 4.1 Silver from Clint: the order, then the next day's hand-over.
         S.Talks.Add(new S.Talk("Clint", (who, _) => who.hasQuest(Ids.QuestCountdown) && !HasSilver(who), (who, npc) =>
@@ -114,17 +112,14 @@ internal static class Episode4
             S.Start(scene);
         }));
 
-        // 4.5 Abigail's promise: everything ready, in Town 6-10 PM, not raining, not on the full night.
+        // 4.5 Abigail's promise: everything ready, in Town 6-10 PM, not raining.
         S.Scenes.Add(new S.Scene(Ids.Promise, Sc.TownLocation,
-            who => Ready(who) && Game1.timeOfDay is >= 1800 and < 2200 && !Game1.IsRainingHere(who.currentLocation)
-                   && !(S.Moon(who)?.IsFullNight(S.Today, Game1.timeOfDay) ?? false),
+            who => Ready(who) && Game1.timeOfDay is >= 1800 and < 2200 && !Game1.IsRainingHere(who.currentLocation),
             () => Sc.Promise(Line),
             who =>
             {
                 S.CompleteQuest(who, Ids.QuestCountdown);
-                var moon = S.Moon(who) ?? new HollowMoon(S.Today);
-                if (moon.NightsToFull(S.Today) < 2)
-                    S.SetMoon(who, moon with { FullDay = S.Today + 2 });
+                who.modData[PromiseDayKey] = S.Today.ToString();
                 S.AddQuest(who, Ids.QuestFullMoon);
                 S.RefreshQuests();
             }));
@@ -135,24 +130,19 @@ internal static class Episode4
 
     private static string Mark(bool done) => S.T(done ? "story.done" : "story.todo");
 
-    private const string SilverDayKey = Core.BuildInfo.UniqueId + "/SilverDay", BrewDayKey = Core.BuildInfo.UniqueId + "/BrewDay";
+    private const string SilverDayKey = Core.BuildInfo.UniqueId + "/SilverDay", BrewDayKey = Core.BuildInfo.UniqueId + "/BrewDay",
+        PromiseDayKey = Core.BuildInfo.UniqueId + "/PromiseDay";
     private static int SilverDay(Farmer who) => who.modData.TryGetValue(SilverDayKey, out string? s) && int.TryParse(s, out int d) ? d : int.MaxValue;
     private static int BrewDay(Farmer who) => who.modData.TryGetValue(BrewDayKey, out string? s) && int.TryParse(s, out int d) ? d : int.MaxValue;
 
+    /// <summary>The day of the promise (long ago for saves from before it was kept).</summary>
+    public static int PromiseDay(Farmer who) => who.modData.TryGetValue(PromiseDayKey, out string? s) && int.TryParse(s, out int d) ? d : -1;
+
     public static void DayEnding(Farmer who)
     {
-        if (!who.hasQuest(Ids.QuestCountdown) || S.Moon(who) is not { } moon)
-            return;
-        int nights = moon.NightsToFull(S.Today);
-        // 4.2 safety: the Wizard sends grown wolfsbane when time is short.
-        if (nights <= 6 && !S.Has(who, Ids.WizardBrews) && who.Items.CountId(WitchItems.Wolfsbane.QualifiedId) < 3)
+        // 4.2 safety: the Wizard sends grown wolfsbane from the second night (the player has had the seeds since the warden scene).
+        if (who.hasQuest(Ids.QuestCountdown) && S.Today > (long)Episode3.WardenDay(who) + 1
+            && !S.Has(who, Ids.WizardBrews) && who.Items.CountId(WitchItems.Wolfsbane.QualifiedId) < 3)
             S.SendTomorrow(who, Ids.WizardWolfsbaneLetter);
-        // The countdown runs out before the promise: the Wizard's sleeping charm holds Linus for one more moon (once, then it just holds).
-        if (nights == 0 && !S.Has(who, Ids.Promise))
-        {
-            S.SetMoon(who, moon with { FullDay = S.Today + 7 });
-            if (!S.Has(who, Ids.CharmLetter))
-                S.SendTomorrow(who, Ids.CharmLetter);
-        }
     }
 }

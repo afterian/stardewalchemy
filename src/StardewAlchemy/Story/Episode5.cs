@@ -1,3 +1,4 @@
+using HarmonyLib;
 using Microsoft.Xna.Framework;
 using StardewAlchemy.Core.Story;
 using StardewModdingAPI;
@@ -19,19 +20,21 @@ internal static class Episode5
     private static readonly Func<string, string> Line = k => S.T(k);
     private static bool addsSpawned;
 
-    public static void Register(IModHelper modHelper, IMonitor modMonitor)
+    public static void Register(IModHelper modHelper, IMonitor modMonitor, Harmony harmony)
     {
         helper = modHelper;
         monitor = modMonitor;
+        harmony.Patch(AccessTools.Method(typeof(GameLocation), nameof(GameLocation.lockedDoorWarp)),
+            prefix: new HarmonyMethod(typeof(Episode5), nameof(Before_LockedDoorWarp)));
         S.LetterKeys[Ids.CarolineLetter] = "story.e5-caroline-letter";
         S.QuestObjectives[Ids.QuestFullMoon] = who =>
             who != null && S.Has(who, Ids.AbigailGone) ? S.T("story.quest.fullmoon.gone")
             : who != null && S.Has(who, Ids.FullMoonRetry) ? S.T("story.quest.fullmoon.retry")
-            : S.T("story.quest.fullmoon.objective", new { nights = who == null ? 2 : Episode2.Nights(who) });
+            : S.T("story.quest.fullmoon.objective");
 
-        // 5.1 Abigail is gone: Pierre's shop, 8-11 PM on the full Hollow Moon night.
+        // 5.1 Abigail is gone: Pierre's shop, any evening from 8 PM, from the day after the promise (user, 2026-12-25: no Hollow Moon needed).
         S.Scenes.Add(new S.Scene(Ids.AbigailGone, Episode1Scenes.RoomLocation,
-            who => who.hasQuest(Ids.QuestFullMoon) && FullNight(who) && (Game1.timeOfDay is >= 2000 and < 2300 || S.Has(who, Ids.CarolineLetter)),
+            AbigailWaits,
             () => Sc.AbigailGone(Line),
             who =>
             {
@@ -60,9 +63,6 @@ internal static class Episode5
                 S.Set(who, Ids.TrailMark(6));
                 Conversation.With().Think(S.T("story.e5-mark.6")).Run();
             }
-            // Caroline writes at once if the player hasn't come by 11 PM.
-            if (who.hasQuest(Ids.QuestFullMoon) && FullNight(who) && Game1.timeOfDay >= 2300 && !S.Has(who, Ids.AbigailGone) && !S.Has(who, Ids.CarolineLetter) && !who.mailbox.Contains(Ids.CarolineLetter))
-                who.mailbox.Add(Ids.CarolineLetter);
         });
         helper.Events.GameLoop.UpdateTicked += (_, e) =>
         {
@@ -84,7 +84,30 @@ internal static class Episode5
         };
     }
 
-    public static bool FullNight(Farmer who) => S.Moon(who)?.IsFullNight(S.Today, Game1.timeOfDay) ?? false;
+    /// <summary>After dark for the story: 8 PM to 2 AM, any night.</summary>
+    public static bool Night => Game1.timeOfDay >= 2000;
+
+    /// <summary>Scene 5.1 can play now: promised on an earlier day, and it's night.</summary>
+    public static bool AbigailWaits(Farmer who) => who.hasQuest(Ids.QuestFullMoon) && !S.Has(who, Ids.AbigailGone) && Night && S.Today > Episode4.PromiseDay(who);
+
+    /// <summary>Pierre's locks at closing time and all Wednesday: while scene 5.1 waits inside, the door is open for this player.</summary>
+    private static bool Before_LockedDoorWarp(Point tile, string locationName)
+    {
+        try
+        {
+            if (locationName != Episode1Scenes.RoomLocation || !S.StoryAllowed(Game1.player) || !AbigailWaits(Game1.player) || !S.Released(Game1.player, Ids.AbigailGone))
+                return true;
+            Game1.player.completelyStopAnimatingOrDoingAction();
+            Game1.playSound("doorClose");
+            Game1.warpFarmer(locationName, tile.X, tile.Y, false);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            monitor.LogOnce("Opening Pierre's door for the story failed: " + ex, LogLevel.Error);
+            return true;
+        }
+    }
 
     private static void ReadNote(Farmer who) => Game1.activeClickableMenu = new LetterViewerMenu(S.T("story.e5-note").Replace("@", who.Name));
 
@@ -164,23 +187,15 @@ internal static class Episode5
 
     public static void DayEnding(Farmer who)
     {
-        if (S.Moon(who) is not { } moon || !who.hasQuest(Ids.QuestFullMoon) || S.Has(who, Ids.Victory))
+        if (!who.hasQuest(Ids.QuestFullMoon) || !S.Has(who, Ids.AbigailGone) || S.Has(who, Ids.DenEntrance) || S.Has(who, Ids.Victory))
             return;
-        // The full night ended without the story moving on: the moon comes back in 3 nights.
-        if (moon.PhaseOn(S.Today) == MoonPhase.Full && !S.Has(who, Ids.DenEntrance))
-        {
-            S.SetMoon(who, moon with { FullDay = S.Today + 3 });
-            if (S.Has(who, Ids.AbigailGone))
-            {
-                // Fainted or gave up on the trail: Abigail came home; the chase waits for the next full moon.
-                who.eventsSeen.Remove(Ids.AbigailGone);
-                who.mailReceived.Remove(Ids.AbigailGone + "_Done");
-                for (int n = 1; n <= Sc.Trail.Length; n++)
-                    who.mailReceived.Remove(Ids.TrailMark(n));
-                S.Set(who, Ids.FullMoonRetry);
-            }
-            who.mailReceived.Remove(Ids.CarolineLetter);
-            S.RefreshQuests();
-        }
+        // Fainted or gave up on the trail: Abigail came home; the chase starts over on any later evening.
+        who.eventsSeen.Remove(Ids.AbigailGone);
+        who.mailReceived.Remove(Ids.AbigailGone + "_Done");
+        for (int n = 1; n <= Sc.Trail.Length; n++)
+            who.mailReceived.Remove(Ids.TrailMark(n));
+        addsSpawned = false;
+        S.Set(who, Ids.FullMoonRetry);
+        S.RefreshQuests();
     }
 }

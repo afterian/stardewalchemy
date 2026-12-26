@@ -9,6 +9,8 @@ den behind the waterfall, and the two of you face the Hollow Wolf.
 
 ### Scene 5.1: Abigail is gone
 
+**Changed 2026-12-25 (user): no quest needs the Hollow Moon. 5.1 plays on any evening from 8 PM, from the day after the promise, and Pierre's door is open for it. No Caroline letter; giving up the trail means trying again the next evening.**
+
 - **Id:** `SA_E5_AbigailGone`
 - **Trigger:** enter Pierre's General Store between 8 PM and 11 PM on the player's full Hollow Moon night named by `SA_Q5_FullMoon` (the
   store's back door is open that night for the story). If the player hasn't come by 11 PM, Caroline sends a letter that

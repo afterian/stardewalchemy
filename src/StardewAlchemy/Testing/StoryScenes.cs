@@ -164,7 +164,7 @@ internal static class StoryScenes
                 StardewAlchemy.Story.HollowStory.SetMoon(Game1.player, new HollowMoon((int)Game1.Date.TotalDays - 3));
             },
             Trigger: t => Tent(t),
-            Expect: "+event {mod}_E3_LinusReturns, +mail {mod}_E3_LinusReturns_Done, +quest {mod}_Q4_Countdown, ~modData {mod}/HollowMoon",
+            Expect: "+event {mod}_E3_LinusReturns, +mail {mod}_E3_LinusReturns_Done, +quest {mod}_Q4_Countdown",
             Answers: "1,1", LaunchedOnly: true),
         new SceneTest("wizard-brews", "4.3 The Wizard brews the draught", HollowIds.WizardBrews,
             Prepare: t =>
@@ -204,10 +204,10 @@ internal static class StoryScenes
                 Game1.player.eventsSeen.Add(HollowIds.DraughtScene);
                 Game1.player.eventsSeen.Add(HollowIds.LinusDraught);
                 StardewAlchemy.Story.HollowStory.AddQuest(Game1.player, HollowIds.QuestCountdown);
-                StardewAlchemy.Story.HollowStory.SetMoon(Game1.player, new HollowMoon((int)Game1.Date.TotalDays, (int)Game1.Date.TotalDays + 5));
+                StardewAlchemy.Story.HollowStory.SetMoon(Game1.player, new HollowMoon((int)Game1.Date.TotalDays - HollowMoon.FirstFull));
             },
             Trigger: t => Graveyard(t),
-            Expect: "+event {mod}_E4_Promise, +mail {mod}_E4_Promise_Done, -quest {mod}_Q4_Countdown, +quest {mod}_Q5_FullMoon",
+            Expect: "+event {mod}_E4_Promise, +mail {mod}_E4_Promise_Done, -quest {mod}_Q4_Countdown, +quest {mod}_Q5_FullMoon, +modData {mod}/PromiseDay",
             Answers: "1,1", LaunchedOnly: true),
         new SceneTest("abigail-gone", "5.1 Abigail is gone", HollowIds.AbigailGone,
             Prepare: t =>
@@ -227,7 +227,7 @@ internal static class StoryScenes
                 Game1.player.eventsSeen.Add(HollowIds.LinusDraught);
                 Game1.player.eventsSeen.Add(HollowIds.Promise);
                 StardewAlchemy.Story.HollowStory.AddQuest(Game1.player, HollowIds.QuestFullMoon);
-                StardewAlchemy.Story.HollowStory.SetMoon(Game1.player, new HollowMoon((int)Game1.Date.TotalDays - 7));
+                StardewAlchemy.Story.HollowStory.SetMoon(Game1.player, new HollowMoon((int)Game1.Date.TotalDays));
             },
             Trigger: t => Store(t),
             Expect: "+event {mod}_E5_AbigailGone, +mail {mod}_E5_AbigailGone_Done, +item (O){mod}_AbigailsNote",

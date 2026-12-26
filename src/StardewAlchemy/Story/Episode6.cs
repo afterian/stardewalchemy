@@ -113,10 +113,10 @@ internal static class Episode6
 
     public static int VictoryDay(Farmer who) => who.modData.TryGetValue(VictoryDayKey, out string? s) && int.TryParse(s, out int d) ? d : int.MaxValue;
 
-    /// <summary>6.6 The first Hollow Moon: drinking the Werewolf Draught outdoors on the farm on a full Hollow Moon night, after the story.</summary>
+    /// <summary>6.6 The first Hollow Moon: drinking the Werewolf Draught outdoors on the farm on any night (from 8 PM), after the story.</summary>
     public static void AfterDraught(Farmer who)
     {
-        if (!S.Has(who, Ids.StoryComplete) || who.eventsSeen.Contains(Ids.Epilogue) || who.currentLocation is not Farm || !Episode5.FullNight(who))
+        if (!S.Has(who, Ids.StoryComplete) || who.eventsSeen.Contains(Ids.Epilogue) || who.currentLocation is not Farm || !Episode5.Night)
             return;
         int x = who.TilePoint.X, y = who.TilePoint.Y;
         DelayedAction.functionAfterDelay(() =>

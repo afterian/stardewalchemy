@@ -98,7 +98,7 @@ internal static class HollowStory
         Episode2.Register(harmony);
         Episode3.Register(helper);
         Episode4.Register();
-        Episode5.Register(helper, monitor);
+        Episode5.Register(helper, monitor, harmony);
         Episode6.Register(helper);
     }
 
@@ -451,7 +451,7 @@ internal static class HollowStory
             who.removeQuest(q);
         foreach (string item in Ids.AllItems)
             who.Items.ReduceId("(O)" + item, 999);
-        foreach (string key in new[] { "/WardenDay", "/SilverDay", "/BrewDay", "/VictoryDay", "/AbigailChatDay" })
+        foreach (string key in new[] { "/WardenDay", "/SilverDay", "/BrewDay", "/PromiseDay", "/VictoryDay", "/AbigailChatDay" })
             who.modData.Remove(Core.BuildInfo.UniqueId + key);
         RefreshQuests();
         who.modData.Remove(Ids.MoonKey);

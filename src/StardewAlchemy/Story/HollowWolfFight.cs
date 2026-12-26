@@ -71,6 +71,8 @@ internal static class HollowWolfFight
             prefix: new HarmonyMethod(typeof(HollowWolfFight), nameof(Before_MonsterDraw)));
         harmony.Patch(AccessTools.Method(typeof(Monster), nameof(Monster.takeDamage), new[] { typeof(int), typeof(int), typeof(int), typeof(bool), typeof(double), typeof(Farmer) }),
             prefix: new HarmonyMethod(typeof(HollowWolfFight), nameof(Before_TakeDamage)));
+        harmony.Patch(AccessTools.Method(typeof(StardewValley.Tools.Slingshot), "canThisBeAttached", new[] { typeof(StardewValley.Object), typeof(int) }),
+            postfix: new HarmonyMethod(typeof(HollowWolfFight), nameof(After_SlingshotCanAttach)));
         harmony.Patch(AccessTools.Method(typeof(BasicProjectile), nameof(BasicProjectile.behaviorOnCollisionWithMonster)),
             prefix: new HarmonyMethod(typeof(HollowWolfFight), nameof(Before_ProjectileHit)));
         helper.Events.GameLoop.UpdateTicked += (_, _) => Tick();
@@ -430,6 +432,13 @@ internal static class HollowWolfFight
         Enter(Phase.Stunned, W.StaggerMs);
         zone.Clear();
         Shout(HollowStory.T(Game1.random.NextDouble() < 0.5 ? "story.e5-fight.now" : "story.e5-fight.open"));
+    }
+
+    /// <summary>The slingshot only takes the base game's own ammo (a fixed list of ids, plus eggs, fruit and vegetables): let the silver shot in.</summary>
+    private static void After_SlingshotCanAttach(StardewValley.Object o, ref bool __result)
+    {
+        if (o?.QualifiedItemId == "(O)" + HollowIds.SilverShot)
+            __result = true;
     }
 
     private static bool Before_ProjectileHit(BasicProjectile __instance, NPC n)

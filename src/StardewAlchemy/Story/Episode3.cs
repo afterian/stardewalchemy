@@ -24,7 +24,7 @@ internal static class Episode3
         S.QuestObjectives[Ids.QuestLinus] = who => who == null ? S.T("story.quest.linus.objective")
             : S.Has(who, Ids.WizardWarden) ? S.T("story.quest.linus.alive")
             : S.Has(who, Ids.Pages) ? S.T("story.quest.linus.pages") : S.T("story.quest.linus.objective");
-        S.QuestObjectives[Ids.QuestCountdown] = who => S.T("story.quest.countdown.objective", new { nights = who == null ? 7 : Episode2.Nights(who) });
+        S.QuestObjectives[Ids.QuestCountdown] = _ => S.T("story.quest.countdown.objective");
 
         // 3.1 Page I by the empty tent; II from Gus; III from Gunther (talks if they're in reach, else the walk-in scenes below).
         S.Clues.Add(new S.Clue(Ids.GotPage(1), Episode2Scenes.MountainLocation, Sc.Page1X, Sc.Page1Y,
@@ -88,8 +88,6 @@ internal static class Episode3
             who =>
             {
                 S.CompleteQuest(who, Ids.QuestLinus);
-                var moon = S.Moon(who) ?? new HollowMoon(S.Today);
-                S.SetMoon(who, moon with { FullDay = S.Today + 7 });
                 S.AddQuest(who, Ids.QuestCountdown);
                 S.RefreshQuests();
             }));
